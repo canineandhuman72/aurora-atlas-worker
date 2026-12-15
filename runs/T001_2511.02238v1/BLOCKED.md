@@ -77,5 +77,5 @@ Rerunning G4 on the current files cannot pass.
 ## Candidate fix, tested in scratch space and not applied
 
 - Proposed change to `scripts/gates.py`: in `LOOSE`, remove the trailing `(?!\d)`, so the pattern becomes `(?<![\d.,])\d[\d,]*(?:\.\d+)?%?`.
-- Test: a copy of the pattern was run against the same text; `scripts/gates.py` was not changed. On E1 body lines 1 to 960 only line 615 changes its token set. There, the 12 distinct values that were read without their `%` (4.52 to 9.48, as listed above) now carry it. Rerunning the G4 presence logic with the copy gives 0 failures in place of 28, in both the E1 and the E2 windows.
+- Test: a copy of the pattern was run against the same text; `scripts/gates.py` was not changed. On E1 body lines 1 to 960 only line 615 changes its token set. There, the 12 distinct values that were read without their `%` (4.52 to 13.91, as listed above) now carry it. Rerunning the G4 presence logic with the copy gives 0 failures in place of 28, in both the E1 and the E2 windows.
 - Not tested: G3, G5, G7 and G8, which were not run. Applying the change is Leo's decision.
