@@ -59,7 +59,7 @@ def lines(run, name):
     return open(p, encoding="utf-8").read().split("\n") if os.path.exists(p) else None
 
 
-LOOSE = re.compile(r"(?<![\d.,])\d[\d,]*(?:\.\d+)?%?(?!\d)")
+LOOSE = re.compile(r"(?<![\d.,])\d[\d,]*(?:\.\d+)?%?")
 
 
 def tokens_in(line):
