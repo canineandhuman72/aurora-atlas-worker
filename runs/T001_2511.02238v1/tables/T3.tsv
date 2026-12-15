@@ -1,0 +1,13 @@
+#table	T3
+#caption_e1_line	865
+#e1_lines	796-864
+#e2_lines	597-629
+#avg_rule	DL Avg.	DL Nov.	DL Fea.
+#avg_rule	NLP Avg.	NLP Nov.	NLP Fea.
+#avg_rule	CV Avg.	CV Nov.	CV Fea.
+#avg_rule	General AI Avg.	General AI Nov.	General AI Fea.
+#avg_rule	Overall Avg.	Overall Nov.	Overall Fea.
+Method	DL Nov.	DL Fea.	DL Avg.	NLP Nov.	NLP Fea.	NLP Avg.	CV Nov.	CV Fea.	CV Avg.	General AI Nov.	General AI Fea.	General AI Avg.	Overall Nov.	Overall Fea.	Overall Avg.
+Deep Ideation(full)	3.79	3.86	3.83	3.70	3.92	3.81	3.81	3.89	3.85	3.73	3.90	3.82	3.76	3.88	3.82
+w/o Evolve	3.74	3.68	3.71	3.59	3.82	3.71	3.64	3.80	3.72	3.66	3.74	3.70	3.66	3.76	3.71
+w/o Critic Model.	3.61	3.64	3.63	3.43	3.63	3.53	3.58	3.63	3.61	3.52	3.62	3.57	3.54	3.63	3.59

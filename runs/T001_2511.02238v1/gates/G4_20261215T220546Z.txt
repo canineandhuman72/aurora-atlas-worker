@@ -1,0 +1,37 @@
+T1.tsv: 9 rows, 135 numeric cells checked
+FINDING T1.tsv Scimon NLP Avg.=3.24 vs mean 3.4800: IMPOSSIBLE
+FINDING T1.tsv Accepted Papers CV Avg.=3.78 vs mean 3.7950: IMPOSSIBLE
+FINDING T1.tsv Scimon CV Avg.=3.76 vs mean 2.7600: IMPOSSIBLE
+T2.tsv: 8 rows, 120 numeric cells checked
+FINDING T2.tsv MOOSE-Chem General AI Avg.=3.39 vs mean 3.4150: IMPOSSIBLE
+T3.tsv: 3 rows, 45 numeric cells checked
+PROBLEMS:
+T1.tsv: Improvement↑ cell 7.37% not in E1 lines 471-615
+T1.tsv: Improvement↑ cell 7.37% not in E2 lines 425-495
+T1.tsv: Improvement↑ cell 5.75% not in E1 lines 471-615
+T1.tsv: Improvement↑ cell 5.75% not in E2 lines 425-495
+T1.tsv: Improvement↑ cell 10.92% not in E1 lines 471-615
+T1.tsv: Improvement↑ cell 10.92% not in E2 lines 425-495
+T1.tsv: Improvement↑ cell 4.52% not in E1 lines 471-615
+T1.tsv: Improvement↑ cell 4.52% not in E2 lines 425-495
+T1.tsv: Improvement↑ cell 6.23% not in E1 lines 471-615
+T1.tsv: Improvement↑ cell 6.23% not in E2 lines 425-495
+T1.tsv: Improvement↑ cell 9.48% not in E1 lines 471-615
+T1.tsv: Improvement↑ cell 9.48% not in E2 lines 425-495
+T1.tsv: Improvement↑ cell 9.48% not in E1 lines 471-615
+T1.tsv: Improvement↑ cell 9.48% not in E2 lines 425-495
+T1.tsv: Improvement↑ cell 6.58% not in E1 lines 471-615
+T1.tsv: Improvement↑ cell 6.58% not in E2 lines 425-495
+T1.tsv: Improvement↑ cell 13.91% not in E1 lines 471-615
+T1.tsv: Improvement↑ cell 13.91% not in E2 lines 425-495
+T1.tsv: Improvement↑ cell 7.80% not in E1 lines 471-615
+T1.tsv: Improvement↑ cell 7.80% not in E2 lines 425-495
+T1.tsv: Improvement↑ cell 9.24% not in E1 lines 471-615
+T1.tsv: Improvement↑ cell 9.24% not in E2 lines 425-495
+T1.tsv: Improvement↑ cell 9.48% not in E1 lines 471-615
+T1.tsv: Improvement↑ cell 9.48% not in E2 lines 425-495
+T1.tsv: Improvement↑ cell 8.67% not in E1 lines 471-615
+T1.tsv: Improvement↑ cell 8.67% not in E2 lines 425-495
+T1.tsv: Improvement↑ cell 8.68% not in E1 lines 471-615
+T1.tsv: Improvement↑ cell 8.68% not in E2 lines 425-495
+GATE G4 FAIL 28
