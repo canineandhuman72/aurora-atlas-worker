@@ -1,6 +1,7 @@
 #table	T2
 #caption_e1_line	865
-#e1_lines	867-959
+#e1_lines	866-959
+#note	E1 line 866 is the last caption line (metric cutoffs 'Hitrate@5/10/15.'); it sits inside the window only so its two cutoff tokens are covered here, because a two-line caption tail cannot carry a 5-word quote in the number log
 #e2_lines	920-1017
 Method	Paper–Baseline R@10	Paper–Baseline R@20	Paper–Baseline R@30	Paper–Baseline HR@5	Paper–Baseline HR@10	Paper–Baseline HR@15	Paper–Dataset R@10	Paper–Dataset R@20	Paper–Dataset R@30	Paper–Dataset HR@5	Paper–Dataset HR@10	Paper–Dataset HR@15
 BM25 [47]	0.2080	0.2971	0.3417	0.4239	0.5171	0.5730	0.1334	0.1906	0.2192	0.3143	0.4107	0.4685
