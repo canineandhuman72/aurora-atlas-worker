@@ -1,0 +1,10 @@
+T1.tsv: 9 rows, 135 numeric cells checked
+FINDING T1.tsv Scimon NLP Avg.=3.24 vs mean 3.4800: IMPOSSIBLE
+FINDING T1.tsv Accepted Papers CV Avg.=3.78 vs mean 3.7950: IMPOSSIBLE
+FINDING T1.tsv Scimon CV Avg.=3.76 vs mean 2.7600: IMPOSSIBLE
+T2.tsv: 8 rows, 120 numeric cells checked
+FINDING T2.tsv MOOSE-Chem General AI Avg.=3.39 vs mean 3.4150: IMPOSSIBLE
+T3.tsv: 3 rows, 45 numeric cells checked
+PROBLEMS:
+none
+GATE G4 PASS
