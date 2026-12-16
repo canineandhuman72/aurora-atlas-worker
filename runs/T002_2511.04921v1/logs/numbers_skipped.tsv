@@ -1,0 +1,132 @@
+value	e1_line	reason	note
+17	58	NAME	digits in venue name Conference’17 (ACM template)
+978	60	ID	ISBN prefix 978 in ACM block
+10.1145	61	ID	DOI prefix 10.1145 (ACM)
+2025	66	CITE	year inside the ACM reference-format record of this paper
+10	68	CITE	page count inside the ACM reference-format record
+10.1145	68	ID	DOI prefix 10.1145 (ACM)
+21	73	REFNUM	citation number inside square brackets
+36	73	REFNUM	citation number inside square brackets
+45	73	REFNUM	citation number inside square brackets
+46	73	REFNUM	citation number inside square brackets
+49	73	REFNUM	citation number inside square brackets
+50	73	REFNUM	citation number inside square brackets
+23	75	REFNUM	citation number inside square brackets
+24	75	REFNUM	citation number inside square brackets
+39	75	REFNUM	citation number inside square brackets
+62	75	REFNUM	citation number inside square brackets
+31	76	REFNUM	citation number inside square brackets
+57	76	REFNUM	citation number inside square brackets
+60	76	REFNUM	citation number inside square brackets
+59	77	REFNUM	citation number inside square brackets
+32	79	REFNUM	citation number inside square brackets
+53	79	REFNUM	citation number inside square brackets
+33	81	REFNUM	citation number inside square brackets
+34	81	REFNUM	citation number inside square brackets
+38	81	REFNUM	citation number inside square brackets
+58	81	REFNUM	citation number inside square brackets
+2023	91	NAME	digits in dataset name RecBaselines2023
+35	92	REFNUM	citation number inside square brackets
+26	93	REFNUM	citation number, bracket spans a line break
+27	94	REFNUM	citation number, bracket spans a line break
+54	94	REFNUM	citation number, bracket spans a line break
+26	95	REFNUM	citation number inside square brackets
+27	95	REFNUM	citation number inside square brackets
+54	96	REFNUM	citation number inside square brackets
+17	96	REFNUM	citation number inside square brackets
+44	96	REFNUM	citation number inside square brackets
+35	97	REFNUM	citation number inside square brackets
+35	100	REFNUM	citation number inside square brackets
+54	102	REFNUM	citation number inside square brackets
+26	103	REFNUM	citation number inside square brackets
+27	103	REFNUM	citation number inside square brackets
+2511.04921	105	ID	arXiv identifier of this paper
+17	107	NAME	digits in venue name Conference’17 (ACM template)
+19	146	REFNUM	citation number inside square brackets
+26	146	REFNUM	citation number inside square brackets
+29	146	REFNUM	citation number inside square brackets
+30	146	REFNUM	citation number inside square brackets
+44	146	REFNUM	citation number inside square brackets
+2.1	227	SECTION	section heading number
+18	231	REFNUM	citation number inside square brackets
+43	231	REFNUM	citation number inside square brackets
+53	232	REFNUM	citation number inside square brackets
+40	235	REFNUM	citation number inside square brackets
+28	236	REFNUM	citation number inside square brackets
+38	237	REFNUM	citation number inside square brackets
+58	237	REFNUM	citation number inside square brackets
+34	237	REFNUM	citation number inside square brackets
+33	237	REFNUM	citation number inside square brackets
+52	237	REFNUM	citation number inside square brackets
+48	238	REFNUM	citation number inside square brackets
+32	238	REFNUM	citation number inside square brackets
+17	243	NAME	digits in venue name Conference’17 (ACM template)
+100	260	DUP	same value already logged as N024 on this line
+100	260	DUP	same value already logged as N024 on this line
+2.2	266	SECTION	section heading number
+20	272	REFNUM	citation number inside square brackets
+22	272	REFNUM	citation number inside square brackets
+2023	273	NAME	digits in dataset name RecBaselines2023
+35	276	REFNUM	citation number inside square brackets
+27	277	REFNUM	citation number inside square brackets
+54	281	REFNUM	citation number inside square brackets
+2.3	290	SECTION	section heading number
+26	297	REFNUM	citation number inside square brackets
+27	297	REFNUM	citation number inside square brackets
+17	329	REFNUM	citation number inside square brackets
+44	329	REFNUM	citation number inside square brackets
+54	334	REFNUM	citation number inside square brackets
+35	337	REFNUM	citation number inside square brackets
+3.1	346	SECTION	section heading number
+17	356	NAME	digits in venue name Conference’17 (ACM template)
+3.2	400	SECTION	section heading number
+41	406	REFNUM	citation number inside square brackets
+3.3	410	SECTION	section heading number
+4.1	425	SECTION	section heading number
+15	434	REFNUM	citation number inside square brackets
+55	436	REFNUM	citation number inside square brackets
+25	436	REFNUM	citation number inside square brackets
+55	463	REFNUM	citation number inside square brackets
+10	468	REFNUM	citation number inside square brackets
+13	468	REFNUM	citation number inside square brackets
+17	471	NAME	digits in venue name Conference’17 (ACM template)
+11	477	REFNUM	citation number inside square brackets
+4.2	480	SECTION	section heading number
+14	500	REFNUM	citation number inside square brackets
+56	506	REFNUM	citation number inside square brackets
+16	517	REFNUM	citation number inside square brackets
+42	517	REFNUM	citation number inside square brackets
+37	518	REFNUM	citation number inside square brackets
+12	521	REFNUM	citation number inside square brackets
+4.3	539	SECTION	section heading number
+17	567	NAME	digits in venue name Conference’17 (ACM template)
+5.1	615	SECTION	section heading number
+19	619	REFNUM	citation number, bracket spans a line break
+25	619	REFNUM	citation number, bracket spans a line break
+26	619	REFNUM	citation number, bracket spans a line break
+29	620	REFNUM	citation number, bracket spans a line break
+30	620	REFNUM	citation number, bracket spans a line break
+44	620	REFNUM	citation number, bracket spans a line break
+55	620	REFNUM	citation number, bracket spans a line break
+51	634	REFNUM	citation number inside square brackets
+5.2	671	SECTION	section heading number
+41	702	REFNUM	citation number inside square brackets
+17	719	NAME	digits in venue name Conference’17 (ACM template)
+61	721	REFNUM	citation number inside square brackets
+5.3	762	SECTION	section heading number
+41	786	REFNUM	citation number inside square brackets
+6.1	830	SECTION	section heading number
+25	833	NAME	digits in baseline name BM25
+47	833	REFNUM	citation number inside square brackets
+44	834	REFNUM	citation number inside square brackets
+19	835	REFNUM	citation number inside square brackets
+30	836	REFNUM	citation number inside square brackets
+29	836	REFNUM	citation number inside square brackets
+100	845	NAME	digits in GPU name A100
+6.2	847	SECTION	section heading number
+25	855	NAME	digits in baseline name BM25
+25	859	NAME	digits in baseline name BM25
+20	861	DUP	same value already logged as N090 on this line
+17	863	NAME	digits in venue name Conference’17 (ACM template)
+6.3	966	SECTION	section heading number
+17	1078	NAME	digits in venue name Conference’17 (ACM template)

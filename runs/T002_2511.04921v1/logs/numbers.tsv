@@ -1,0 +1,156 @@
+num_id	value	e1_line	e2_line	e3_line	kind	quote
+N001	85%	45	91	62	result	rankings. The dataset we curated covers 85% of the datasets and
+N002	5.85%	48	94	62	result	baseline with average gains of +5.85% in Recall@20, +8.30% in
+N003	20	48	94	62	setting	baseline with average gains of +5.85% in Recall@20, +8.30% in
+N004	8.30%	48	94	62	result	baseline with average gains of +5.85% in Recall@20, +8.30% in
+N005	7.90%	49	95	62	result	HitRate@5, and +7.90% in HitRate@10. Taken together, our results
+N006	10	49	95	62	setting	HitRate@5, and +7.90% in HitRate@10. Taken together, our results
+N007	2025	59	106	78	date	© 2025 Copyright held by the owner/author(s). Publication rights licensed to
+N008	2025	105	114	78	date	arXiv:2511.04921v1 [cs.CL] 7 Nov 2025
+N009	2017	107	156	NA	date	Conference’17, July 2017, Washington, DC, USA
+N010	2015	196	173	85	date	corpus linking papers (2015-2025, ten flagship AI venues) to base-
+N011	2025	196	173	85	date	corpus linking papers (2015-2025, ten flagship AI venues) to base-
+N012	5.85%	200	177	85	result	provements across the two tasks of +5.85% in Recall@20, +8.30%
+N013	20	200	177	85	setting	provements across the two tasks of +5.85% in Recall@20, +8.30%
+N014	8.30%	200	177	85	result	provements across the two tasks of +5.85% in Recall@20, +8.30%
+N015	7.90%	201	178	85	result	in HitRate@5, and +7.90% in HitRate@10. Ablations show that
+N016	10	201	178	85	setting	in HitRate@5, and +7.90% in HitRate@10. Ablations show that
+N017	85%	208	187	62	result	Our dataset covers roughly 85% of the baselines and datasets
+N018	8.30%	222	204	103	result	the two tasks, HitRate@5 improves by 8.30%, HitRate@10
+N019	10	222	204	103	setting	the two tasks, HitRate@5 improves by 8.30%, HitRate@10
+N020	7.90%	223	205	103	result	by 7.90%, and Recall@20 by 5.85% over the strongest prior
+N021	20	223	205	103	setting	by 7.90%, and Recall@20 by 5.85% over the strongest prior
+N022	5.85%	223	205	103	result	by 7.90%, and Recall@20 by 5.85% over the strongest prior
+N023	2017	243	271	NA	date	Conference’17, July 2017, Washington, DC, USA
+N024	100	260	277	75	setting	chain-derived top-100, same conference-derived top-100, embedding top- 100. Chain-derived candidates recover
+N025	60.14%	261	278	76	result	60.14% of baselines and 78.61% of datasets while occupying 2.52%
+N026	78.61%	261	278	76	result	60.14% of baselines and 78.61% of datasets while occupying 2.52% and 5.63% of the
+N027	2.52%	261	278	76	result	60.14% of baselines and 78.61% of datasets while occupying 2.52% and 5.63% of the respective chain-derived pools, indicating
+N028	5.63%	261	278	76	result	baselines and 78.61% of datasets while occupying 2.52% and 5.63% of the respective chain-derived pools, indicating
+N029	2017	356	400	NA	date	Conference’17, July 2017, Washington, DC, USA
+N030	108,825	384	407	122	data	108,825 AI Research Papers 116,970 Baselines 396474
+N031	116,970	385	407	122	data	116,970 Baselines 396474 Connections 68,316 Datasets 274158
+N032	396474	385	495	NA	data	116,970 Baselines 396474 Connections 68,316 Datasets 274158
+N033	68,316	386	495	122	data	68,316 Datasets 274158 Connections 1
+N034	274158	386	495	NA	data	68,316 Datasets 274158 Connections 1
+N035	108,825	393	407	122	data	108,825 papers, 116,970 baseline entities, 68,316 dataset entities, and their
+N036	116,970	393	407	122	data	108,825 papers, 116,970 baseline entities, 68,316 dataset entities, and their respective cross-entity
+N037	68,316	393	407	122	data	108,825 papers, 116,970 baseline entities, 68,316 dataset entities, and their respective cross-entity connections.
+N038	2015	467	492	233	date	2015 and 2025 across ten prominent artificial intelligence confer-
+N039	2025	467	492	233	date	2015 and 2025 across ten prominent artificial intelligence confer-
+N040	2017	471	271	NA	date	Conference’17, July 2017, Washington, DC, USA
+N041	2015	498	585	243	date	papers and corresponding metadata published between 2015 and
+N042	2025	499	586	243	date	2025 from prominent AI academic repositories, including Open-
+N043	108,825	543	531	257	data	comprises 108,825 research papers published between 2015 and 2025
+N044	2015	543	531	257	date	comprises 108,825 research papers published between 2015 and 2025
+N045	2025	543	531	257	date	comprises 108,825 research papers published between 2015 and 2025
+N046	116,970	545	533	257	data	116,970 distinct baseline methods and 68,316 evaluation datasets.
+N047	68,316	545	533	257	data	116,970 distinct baseline methods and 68,316 evaluation datasets.
+N048	13%	547	535	257	result	the completeness ratio of repository links achieving 13%.
+N049	70%	552	541	259	result	consistently remains above 70% in recent years, with several periods
+N050	90%	553	542	259	result	even exceeding the 90% threshold. This indicates that our dataset
+N051	2017	567	603	NA	date	Conference’17, July 2017, Washington, DC, USA
+N052	2017	719	707	NA	date	Conference’17, July 2017, Washington, DC, USA
+N053	20	841	889	551	setting	the top 20 candidates to Stage-2 for reasoning-augmented
+N054	20	851	901	556	setting	triever improves Recall@20 from 0.4218 (SymTax) to 0.4523 (+0.0305,
+N055	0.4218	851	901	556	result	triever improves Recall@20 from 0.4218 (SymTax) to 0.4523 (+0.0305,
+N056	0.4523	851	901	556	result	triever improves Recall@20 from 0.4218 (SymTax) to 0.4523 (+0.0305,
+N057	0.0305	851	901	556	result	triever improves Recall@20 from 0.4218 (SymTax) to 0.4523 (+0.0305,
+N058	7.23%	852	902	556	result	+7.23%), and the full two-stage model further lifts precision-oriented
+N059	0.5476	853	903	556	result	metrics: HitRate@5 from 0.5476 to 0.5933 (+0.0457, +8.35%) and
+N060	0.5933	853	903	556	result	metrics: HitRate@5 from 0.5476 to 0.5933 (+0.0457, +8.35%) and
+N061	0.0457	853	903	556	result	metrics: HitRate@5 from 0.5476 to 0.5933 (+0.0457, +8.35%) and
+N062	8.35%	853	903	556	result	metrics: HitRate@5 from 0.5476 to 0.5933 (+0.0457, +8.35%) and
+N063	10	854	904	557	setting	HitRate@10 from 0.6453 to 0.6938 (+0.0485, +7.52%). Relative to
+N064	0.6453	854	904	556	result	HitRate@10 from 0.6453 to 0.6938 (+0.0485, +7.52%). Relative to
+N065	0.6938	854	904	556	result	HitRate@10 from 0.6453 to 0.6938 (+0.0485, +7.52%). Relative to
+N066	0.0485	854	904	556	result	HitRate@10 from 0.6453 to 0.6938 (+0.0485, +7.52%). Relative to
+N067	7.52%	854	904	556	result	HitRate@10 from 0.6453 to 0.6938 (+0.0485, +7.52%). Relative to
+N068	20	855	905	557	setting	BM25, Recall@20 rises from 0.2971 to 0.4523 (+52.2%). On the
+N069	0.2971	855	905	556	result	BM25, Recall@20 rises from 0.2971 to 0.4523 (+52.2%). On the
+N070	0.4523	855	905	556	result	BM25, Recall@20 rises from 0.2971 to 0.4523 (+52.2%). On the
+N071	52.2%	855	905	556	result	BM25, Recall@20 rises from 0.2971 to 0.4523 (+52.2%). On the
+N072	20	856	906	557	setting	dataset side, our retriever increases Recall@20 over SymTax from
+N073	0.2873	857	907	557	result	0.2873 to 0.3001 (+0.0128, +4.46%), while the full model reaches
+N074	0.3001	857	907	557	result	0.2873 to 0.3001 (+0.0128, +4.46%), while the full model reaches
+N075	0.0128	857	907	557	result	0.2873 to 0.3001 (+0.0128, +4.46%), while the full model reaches
+N076	4.46%	857	907	557	result	0.2873 to 0.3001 (+0.0128, +4.46%), while the full model reaches
+N077	0.4557	858	908	557	result	HitRate@5 0.4557 vs. 0.4210 (+0.0347, +8.24%) and HitRate@10
+N078	0.4210	858	908	557	result	HitRate@5 0.4557 vs. 0.4210 (+0.0347, +8.24%) and HitRate@10
+N079	0.0347	858	908	557	result	HitRate@5 0.4557 vs. 0.4210 (+0.0347, +8.24%) and HitRate@10
+N080	8.24%	858	908	557	result	HitRate@5 0.4557 vs. 0.4210 (+0.0347, +8.24%) and HitRate@10
+N081	10	858	908	557	setting	HitRate@5 0.4557 vs. 0.4210 (+0.0347, +8.24%) and HitRate@10
+N082	0.5549	859	909	557	result	0.5549 vs. 0.5125 (+0.0424, +8.27%). Compared to BM25, Recall@20
+N083	0.5125	859	909	557	result	0.5549 vs. 0.5125 (+0.0424, +8.27%). Compared to BM25, Recall@20
+N084	0.0424	859	909	557	result	0.5549 vs. 0.5125 (+0.0424, +8.27%). Compared to BM25, Recall@20
+N085	8.27%	859	909	557	result	0.5549 vs. 0.5125 (+0.0424, +8.27%). Compared to BM25, Recall@20
+N086	20	859	909	557	setting	0.5549 vs. 0.5125 (+0.0424, +8.27%). Compared to BM25, Recall@20
+N087	0.1906	860	910	557	result	improves from 0.1906 to 0.3001 (+57.5%). As expected, reranking the
+N088	0.3001	860	910	557	result	improves from 0.1906 to 0.3001 (+57.5%). As expected, reranking the
+N089	57.5%	860	910	557	result	improves from 0.1906 to 0.3001 (+57.5%). As expected, reranking the
+N090	20	861	911	557	setting	top-20 does not change Recall@20 but consistently boosts HitRate,
+N091	2017	863	913	NA	date	Conference’17, July 2017, Washington, DC, USA
+N092	10	865	918	353	setting	Comparison on paper-baseline and paper-dataset recommendation with conservatively estimated Recall@10/20/30
+N093	20	865	917	353	setting	Comparison on paper-baseline and paper-dataset recommendation with conservatively estimated Recall@10/20/30
+N094	30	865	917	353	setting	Comparison on paper-baseline and paper-dataset recommendation with conservatively estimated Recall@10/20/30
+N095	0.4250	960	1019	557	result	especially for datasets (from 0.4250 to 0.4557 at @5, +7.22%; and
+N096	0.4557	960	1019	557	result	especially for datasets (from 0.4250 to 0.4557 at @5, +7.22%; and
+N097	7.22%	960	1019	557	result	especially for datasets (from 0.4250 to 0.4557 at @5, +7.22%; and
+N098	0.5308	961	1020	557	result	from 0.5308 to 0.5549 at @10, +4.54%). These gains align with
+N099	0.5549	961	1020	557	result	from 0.5308 to 0.5549 at @10, +4.54%). These gains align with our
+N100	10	961	1020	557	setting	from 0.5308 to 0.5549 at @10, +4.54%). These gains align with our
+N101	4.54%	961	1020	557	result	from 0.5308 to 0.5549 at @10, +4.54%). These gains align with our
+N102	0.0807	970	1030	563	result	over “w/o CP” yields +0.0807 Recall@20 (+21.72%), +0.0998 Hi-
+N103	20	970	1030	563	setting	over “w/o CP” yields +0.0807 Recall@20 (+21.72%), +0.0998 Hi-
+N104	21.72%	970	1030	563	result	over “w/o CP” yields +0.0807 Recall@20 (+21.72%), +0.0998 Hi-
+N105	0.0998	970	1030	563	result	over “w/o CP” yields +0.0807 Recall@20 (+21.72%), +0.0998 Hi-
+N106	21.15%	971	1031	563	result	tRate@5 (+21.15%), and +0.1066 HitRate@10 (+18.73%); adding
+N107	0.1066	971	1031	563	result	tRate@5 (+21.15%), and +0.1066 HitRate@10 (+18.73%); adding
+N108	10	971	1031	563	setting	tRate@5 (+21.15%), and +0.1066 HitRate@10 (+18.73%); adding
+N109	18.73%	971	1031	563	result	tRate@5 (+21.15%), and +0.1066 HitRate@10 (+18.73%); adding
+N110	0.0326	972	1032	563	result	self-description on top of CP still contributes (+0.0326 Recall@20,
+N111	20	972	1032	563	setting	self-description on top of CP still contributes (+0.0326 Recall@20,
+N112	7.77%	973	1033	563	result	+7.77%; +0.0368 @5, +6.88%; +0.0546 @10, +8.79%). The dataset side
+N113	0.0368	973	1033	563	result	+7.77%; +0.0368 @5, +6.88%; +0.0546 @10, +8.79%). The dataset side
+N114	6.88%	973	1033	563	result	+7.77%; +0.0368 @5, +6.88%; +0.0546 @10, +8.79%). The dataset side
+N115	0.0546	973	1033	563	result	+7.77%; +0.0368 @5, +6.88%; +0.0546 @10, +8.79%). The dataset side
+N116	10	973	1033	563	setting	+7.77%; +0.0368 @5, +6.88%; +0.0546 @10, +8.79%). The dataset side
+N117	8.79%	973	1033	563	result	+7.77%; +0.0368 @5, +6.88%; +0.0546 @10, +8.79%). The dataset side
+N118	0.0508	975	1035	563	result	(+0.0508 Recall@20, +20.38%; +0.0958 @5, +29.10%; +0.1146 @10,
+N119	20	975	1035	563	setting	(+0.0508 Recall@20, +20.38%; +0.0958 @5, +29.10%; +0.1146 @10,
+N120	20.38%	975	1035	563	result	(+0.0508 Recall@20, +20.38%; +0.0958 @5, +29.10%; +0.1146 @10,
+N121	0.0958	975	1035	563	result	(+0.0508 Recall@20, +20.38%; +0.0958 @5, +29.10%; +0.1146 @10,
+N122	29.10%	975	1035	563	result	(+0.0508 Recall@20, +20.38%; +0.0958 @5, +29.10%; +0.1146 @10,
+N123	0.1146	975	1035	563	result	(+0.0508 Recall@20, +20.38%; +0.0958 @5, +29.10%; +0.1146 @10,
+N124	10	975	1035	563	setting	(+0.0508 Recall@20, +20.38%; +0.0958 @5, +29.10%; +0.1146 @10,
+N125	27.53%	976	1036	563	result	+27.53%), while self-description brings steady, smaller improve-
+N126	0.0292	977	1037	563	result	ments (+0.0292 Recall@20, +10.78%; +0.0234 @5, +5.83%; +0.0330
+N127	20	977	1037	563	setting	ments (+0.0292 Recall@20, +10.78%; +0.0234 @5, +5.83%; +0.0330
+N128	10.78%	977	1037	563	result	ments (+0.0292 Recall@20, +10.78%; +0.0234 @5, +5.83%; +0.0330
+N129	0.0234	977	1037	563	result	ments (+0.0292 Recall@20, +10.78%; +0.0234 @5, +5.83%; +0.0330
+N130	5.83%	977	1037	563	result	ments (+0.0292 Recall@20, +10.78%; +0.0234 @5, +5.83%; +0.0330
+N131	0.0330	977	1037	563	result	ments (+0.0292 Recall@20, +10.78%; +0.0234 @5, +5.83%; +0.0330
+N132	10	978	1038	563	setting	@10, +6.63%). This confirms that community citation contexts
+N133	6.63%	978	1038	563	result	@10, +6.63%). This confirms that community citation contexts
+N134	0.0688	983	1044	567	result	interaction chains reduces HitRate@5 by 0.0688 (-13.12% relative)
+N135	13.12%	983	1044	567	result	interaction chains reduces HitRate@5 by 0.0688 (-13.12% relative)
+N136	10	984	1045	567	setting	and HitRate@10 by 0.0583 (-9.17% relative); removing SFT yields an
+N137	0.0583	984	1045	567	result	and HitRate@10 by 0.0583 (-9.17% relative); removing SFT yields an
+N138	9.17%	984	1045	567	result	and HitRate@10 by 0.0583 (-9.17% relative); removing SFT yields an
+N139	0.1649	985	1046	567	result	even larger drop (-0.1649 @5, -38.49% relative; -0.1126 @10, 19.37%
+N140	38.49%	985	1046	567	result	even larger drop (-0.1649 @5, -38.49% relative; -0.1126 @10, 19.37%
+N141	0.1126	985	1046	567	result	even larger drop (-0.1649 @5, -38.49% relative; -0.1126 @10, 19.37%
+N142	10	985	1046	567	setting	even larger drop (-0.1649 @5, -38.49% relative; -0.1126 @10, 19.37%
+N143	19.37%	985	1046	567	result	even larger drop (-0.1649 @5, -38.49% relative; -0.1126 @10, 19.37%
+N144	0.0431	986	1047	567	result	relative). The dataset side mirrors this: -0.0431 @5 (-10.45% relative)
+N145	10.45%	986	1047	567	result	relative). The dataset side mirrors this: -0.0431 @5 (-10.45% relative)
+N146	0.0502	987	1048	567	result	and -0.0502 @10 (-9.95% relative) without chains; and -0.0916 @5
+N147	10	987	1048	567	setting	and -0.0502 @10 (-9.95% relative) without chains; and -0.0916 @5
+N148	9.95%	987	1048	567	result	and -0.0502 @10 (-9.95% relative) without chains; and -0.0916 @5
+N149	0.0916	987	1048	567	result	and -0.0502 @10 (-9.95% relative) without chains; and -0.0916 @5
+N150	25.16%	988	1049	567	result	(-25.16% relative) and -0.1301 @10 (-30.63% relative) without SFT.
+N151	0.1301	988	1049	567	result	(-25.16% relative) and -0.1301 @10 (-30.63% relative) without SFT.
+N152	10	988	1049	567	setting	(-25.16% relative) and -0.1301 @10 (-30.63% relative) without SFT.
+N153	30.63%	988	1049	567	result	(-25.16% relative) and -0.1301 @10 (-30.63% relative) without SFT.
+N154	10	997	1059	571	setting	caused a notable drop in HitRate@5 and HitRate@10 for both
+N155	2017	1078	1173	NA	date	Conference’17, July 2017, Washington, DC, USA
