@@ -1,0 +1,62 @@
+claim_id	kind	e1_lines	quote	note
+C001	method	24-26	One key application in AI research is to automate AI experiment design through agentic dataset and baseline retrieval, which have the potential to largely accelerate AI experiments and assist peer	
+C002	method	32-34	Harnessing collective perception embedded in the baseline and dataset citation network, we present a comprehensive framework for baseline and dataset recommendation.	
+C003	method	37-40	Second, we propose a collective perception enhanced retriever. To represent the position of each dataset or baseline within the scholarly network, it concatenates self-descriptions with aggregated citation contexts.	
+C004	method	42-45	develop a reasoning-augmented reranker that exacts interaction chains to construct explicit reasoning chains and finetunes a large language model to produce interpretable justifications and refined rankings.	
+C005	data	45-46	The dataset we curated covers 85% of the datasets and baselines used at top AI conferences over the past five years.	
+C006	result	46-49	On our dataset, the proposed method outperforms the strongest prior baseline with average gains of +5.85% in Recall@20, +8.30% in HitRate@5, and +7.90% in HitRate@10.	
+C007	other	63-64	baseline recommendation, dataset recommendation, citation contexts, reranking, LLM agents	keyword list
+C008	other	66-68	Yu Li, Lehui Li, Qingmin Liao, Fengli Xu, and Yong Li. 2025. AgentExpt: Automating AI Experiment Design with LLM-based Resource Retrieval Agent.	ACM reference format line
+C009	method	165-170	Building on this motivation, to build a massive baseline and dataset recommendation dataset that explicitly links research papers to the baselines and datasets they actually use, we design an automated data-collection pipeline that gathers roughly one hundred thousand accepted papers from the past decade across ten flagship AI venues.	
+C010	method	181-183	it by concatenating its self-description with the aggregate community perception. To efficiently recall relevant candidates, we finetune an embedding model on these representations.	
+C011	method	185-187	develop a reasoning-augmented reranking framework that extracts paper–baseline–paper-dataset and paper–dataset–paper-baseline interaction chains and uses them to construct reasoning chains.	
+C012	result	198-201	Compared with the strongest prior baseline , our method achieves averaged improvements across the two tasks of +5.85% in Recall@20, +8.30% in HitRate@5, and +7.90% in HitRate@10.	
+C013	other	206-207	We construct, to our knowledge, the first large-scale, high-quality dataset for baseline and dataset recommendation.	contribution statement
+C014	method	210-213	We propose a collective perception–enhanced retriever that represents each candidate by jointly encoding its self-description and the community’s perception of how it is positioned and used	
+C015	other	229-231	Recent efforts have explored the use of LLM-based agents to automate scientific research, ranging from idea generation to full paper drafting.	
+C016	data	272-276	For baseline recommendation, RecBaselines2023 is, to our knowledge, the only dataset that recommends baselines conditioned on a paper, but its scope is confined to the recommender systems domain and its scale is limited to on the order of several hundred papers and baselines [35].	
+C017	method	293-295	Prior work spans three main paradigms. A first line treats dataset recommendation as supervised text classification from problem descriptions to a fixed label set of datasets	
+C018	setting	340-341	We formalize baseline and dataset recommendation as a retrieval task in the context of scientific research.	
+C019	setting	348-349	Let Q denote the space of research ideas, B the inventory of available baselines, and D the inventory of datasets.	
+C020	eval_protocol	412-413	Following conventions in information retrieval, we evaluate recommendation performance by comparing the retrieved subsets	
+C021	eval_protocol	419-420	HitRate@k: A binary measure that equals 1 if at least one relevant item is retrieved within the top-k, and 0 otherwise.	
+C022	method	406-408	where Summ(·) is implemented with GPT4o [41] to produce a concise synopsis that preserves the problem setting, assumptions, and evaluation intent.	
+C023	data	466-468	Our pipeline specifically targets research papers published between 2015 and 2025 across ten prominent artificial intelligence conferences: NeurIPS [5], ICML [10], ICLR [9], ACL [2], NAACL [13],	
+C024	method	482-486	The proposed automated pipeline comprises critical stages including paper acquisition and metadata extraction, structured content parsing, candidate entity recognition for baseline methods and datasets, and a rigorous validation process employing both rule-based filtering and large language model (LLM)-based verification.	
+C025	data	500-501	Review [14], arXiv [3], and official conference websites of ten leading AI venues. The collected metadata includes comprehensive	
+C026	method	518-521	For dataset identification, we used the DataStet [37] model to automatically extract dataset entities from the experimental sections, validating them through metadata from platforms like Hugging Face [6] and Kaggle [12].	
+C027	method	524-526	To further enhance extraction accuracy and effectively mitigate false-positive candidates, we introduced a two-stage filtering strategy.	
+C028	data	543-545	comprises 108,825 research papers published between 2015 and 2025 across ten leading artificial intelligence conferences, associated with 116,970 distinct baseline methods and 68,316 evaluation datasets.	
+C029	result	546-547	On average, each paper is linked to 5 baselines and 3 datasets, with the completeness ratio of repository links achieving 13%.	
+C030	result	551-553	For instance, the baseline reuse rate consistently remains above 70% in recent years, with several periods even exceeding the 90% threshold.	
+C031	method	617-619	We aim to recommend experimentally suitable baselines and datasets for a target research idea, rather than merely retrieving items with high topical similarity.	
+C032	method	665-670	We extract paper-baseline–paper-dataset(paper-dataset–paper-baseline) interaction chains from the literature and train a language model to generate reasoning chains over these interactions to rerank the shortlist.	
+C033	method	701-702	Collective Perception(CP) as a citation context summary. For each target t, we use GPT4o [41] to synthesize CP(t) from its pooled	
+C034	method	711-713	Target Representation. We adopt early text-level fusion by concatenating the target’s self-description with its collective perception CP(t):	
+C035	setting	720-722	We finetune a Qwen-based bi-encoder retriever(Qwen3-Embedding-0.6B [61]) with contrastive supervision.	
+C036	method	759-761	This objective pulls each query toward its paired positive while pushing it away from other candidates in the batch, without explicit hard-negative mining.	
+C037	method	768-770	Interaction Chain. Because baselines and datasets do not form direct citation links, we construct interaction chains centered on papers.	
+C038	method	794-796	We retain only the three chains with the largest mD→B(d,b) per candidate baseline and expose these chains and their counts to the LLM as the primary evidence.	
+C039	method	807-809	ReRanker Training. To endow the LLM with interaction-chain reasoning, we finetune it as a listwise reranker via supervised finetuning (SFT).	
+C040	baseline	832-836	Baselines. We compare our method against five representative families: (i) the lexical matching baseline BM25 [47]; (ii) the graph/contrastive approach Textual-GCL [44]; (iii) the scientific-domain encoder SciBERT [19]; (iv) the attention-based model HAtten [30]; and (v) the structure-aware method SymTax [29].	
+C041	setting	840-844	Implementation Details. After Stage-1 retrieval, we pass the top 20 candidates to Stage-2 for reasoning-augmented reranking. For Stage-1 retrieval, we use Qwen3-Embedding-0.6B as the base encoder; for Stage-2 reranking, we fine-tune DeepSeek-R1-Distill-Qwen-7B as the backbone.	
+C042	setting	844-846	All models are trained on a single node with 2×A100 GPUs. Additional training schedules and hyperparameters are provided in the Appendix.	
+C043	result	849-851	On both baseline and dataset recommendation, our method attains the best results in the main comparison. On the baseline side, our retriever improves Recall@20 from 0.4218 (SymTax) to 0.4523 (+0.0305,	
+C044	result	853-854	HitRate@5 from 0.5476 to 0.5933 (+0.0457, +8.35%) and HitRate@10 from 0.6453 to 0.6938 (+0.0485, +7.52%).	
+C045	result	854-855	Relative to BM25, Recall@20 rises from 0.2971 to 0.4523 (+52.2%).	
+C046	result	855-859	On the dataset side, our retriever increases Recall@20 over SymTax from 0.2873 to 0.3001 (+0.0128, +4.46%), while the full model reaches HitRate@5 0.4557 vs. 0.4210 (+0.0347, +8.24%) and HitRate@10 0.5549 vs. 0.5125 (+0.0424, +8.27%).	
+C047	result	859-860	Compared to BM25, Recall@20 improves from 0.1906 to 0.3001 (+57.5%).	
+C048	result	860-861	As expected, reranking the top-20 does not change Recall@20 but consistently boosts HitRate,	
+C049	eval_protocol	865-866	Table 2: Comparison on paper–baseline and paper–dataset recommendation with conservatively estimated Recall@10/20/30 and Hitrate@5/10/15.	
+C050	result	960-961	especially for datasets (from 0.4250 to 0.4557 at @5, +7.22%; and from 0.5308 to 0.5549 at @10, +4.54%).	
+C051	other	961-965	These gains align with our design: collective perception–enhanced retrieval raises recall, and interaction chain–guided reasoning improves precision by selecting components that are experimentally suitable rather than merely topically similar.	authors' interpretation of the results
+C052	result	968-971	Ablation Study of Retriever. Removing collective perception (CP) causes the largest drop. On the baseline side, adding CP over “w/o CP” yields +0.0807 Recall@20 (+21.72%), +0.0998 HitRate@5	
+C053	result	981-983	Ablation Study of Reranker. Both interaction chains and supervised fine-tuning (SFT) are crucial. On the baseline side, removing interaction chains reduces HitRate@5 by 0.0688 (-13.12% relative)	
+C054	result	985-988	even larger drop (-0.1649 @5, -38.49% relative; -0.1126 @10, 19.37% relative). The dataset side mirrors this: -0.0431 @5 (-10.45% relative) and -0.0502 @10 (-9.95% relative) without chains; and -0.0916 @5 (-25.16% relative) and -0.1301 @10 (-30.63% relative) without SFT.	
+C055	limitation	998-1000	the baseline and dataset recommendation tasks. This performance loss shows that while the retriever identifies candidate items, it cannot effectively prioritize the most relevant ones.	authors' statement about the retriever without the reranker (ablation paragraph); no section titled limitations
+C056	result	1067-1070	reasoning, refines rankings and improves both ranking quality and recommendation precision. These results highlight the importance of integrating retrieval and reranking, demonstrating that the reranker significantly enhances the recommendation pipeline’s effectiveness.	
+C057	other	1073-1075	We proposed a unified framework for recommending baselines and datasets. On the data side, we built a large-scale resource linking papers to components across ten AI venues.	
+C058	result	1081-1083	reranker to enhance reasoning and interpretability. Experiments and case studies show consistent improvements over baselines, highlighting the role of community signals and chain reasoning.	
+C059	human_eval	NA	NONE-FOUND	searched E1 lines 1-1083 for: human, annotat, manual, expert, volunteer, user study, participant, survey, rater, judge. Hits: 282 (expert-annotated test set of another work), 457-459 and 494 (manual annotation as a motivation). No human evaluation of this paper's outputs found
+C060	ethics	NA	NONE-FOUND	searched E1 lines 1-1083 for: ethic, bias, privacy, consent, risk, harm, licence/license, copyright, fair, safety. Hits: 30 and 147 (bias in prior systems), 54 and 59 (copyright boilerplate). No ethics statement found
+C061	release	NA	NONE-FOUND	searched E1 lines 1-1083 for: github, code, release, available, open-source, repository, hugging face. Hits: 478 (scholarly knowledge repository), 489, 516, 547 (repository links as dataset metadata), 621 (repository card). No release statement or link to this paper's own code or data found in the body

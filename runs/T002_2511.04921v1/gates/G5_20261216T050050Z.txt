@@ -1,0 +1,4 @@
+claims 61 (58 quoted, floor 27), numbered section headings found 0
+PROBLEMS:
+none
+GATE G5 PASS
