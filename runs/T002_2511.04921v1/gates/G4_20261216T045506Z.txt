@@ -1,0 +1,8 @@
+T1.tsv: 4 rows, 9 numeric cells checked
+T2.tsv: 6 rows, 72 numeric cells checked
+T3.tsv: 6 rows, 18 numeric cells checked
+T4.tsv: 6 rows, 12 numeric cells checked
+T5.tsv: 4 rows, 8 numeric cells checked
+PROBLEMS:
+none
+GATE G4 PASS

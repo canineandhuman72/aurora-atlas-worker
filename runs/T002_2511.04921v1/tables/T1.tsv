@@ -1,0 +1,9 @@
+#table	T1
+#caption_e1_line	299
+#e1_lines	301-326
+#e2_lines	314-352
+Dataset	# Papers	# Baselines	# Datasets	Top conf	Repo links
+AgentExpt	108,825	116,970	68,316	✓	✓
+DataFinder	17,495	N/A	7,000	✗	✗
+RD4SPD	88,000	N/A	1,413	✗	✗
+RecBaselines	903	363	N/A	✗	✗
