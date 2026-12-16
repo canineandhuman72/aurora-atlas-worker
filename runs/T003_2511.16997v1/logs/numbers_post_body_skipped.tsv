@@ -1,0 +1,154 @@
+value	e1_line	reason	note
+100	1209	CITE	volume inside reference entry [1]
+785	1209	CITE	page range start inside reference entry [1]
+792	1209	CITE	page range end inside reference entry [1]
+2017	1209	CITE	year inside reference entry [1]
+2025	1211	CITE	year inside reference entry [2]
+2504.19413	1216	ID	arXiv identifier in reference entry [3]
+2025	1216	CITE	year inside reference entry [3]
+387	1218	CITE	volume inside reference entry [4]
+6739	1218	CITE	issue inside reference entry [4]
+1153	1218	CITE	page range start inside reference entry [4]
+1156	1218	CITE	page range end inside reference entry [4]
+2025	1218	CITE	year inside reference entry [4]
+37	1221	CITE	volume inside reference entry [5]
+22	1221	CITE	issue inside reference entry [5]
+2413523	1221	CITE	article number inside reference entry [5]
+2025	1222	CITE	year inside reference entry [5]
+2502.14802	1227	ID	arXiv identifier in reference entry [6]
+2025	1227	CITE	year inside reference entry [6]
+2025	1231	CITE	ACL 2025 conference name inside reference entry [7]
+13370	1231	CITE	page range start inside reference entry [7]
+13467	1231	CITE	page range end inside reference entry [7]
+2025	1231	DUP	second occurrence of this value on the line; first occurrence is a CITE skip with no num_id. year inside reference entry [7]
+37	1234	CITE	volume inside reference entry [8]
+59532	1234	CITE	page range start inside reference entry [8]
+59569	1234	CITE	page range end inside reference entry [8]
+2024	1234	CITE	year inside reference entry [8]
+2506.06326	1236	ID	arXiv identifier in reference entry [9]
+2025	1236	CITE	year inside reference entry [9]
+10	1237	REFNUM	citation number [10] (list entry)
+33	1240	CITE	volume inside reference entry [10]
+9459	1240	CITE	page range start inside reference entry [10]
+9474	1240	CITE	page range end inside reference entry [10]
+2020	1240	CITE	year inside reference entry [10]
+11	1241	REFNUM	citation number [11] (list entry)
+2410.13185	1243	ID	arXiv identifier in reference entry [11]
+2024	1243	CITE	year inside reference entry [11]
+12	1244	REFNUM	citation number [12] (list entry)
+2408.06292	1247	ID	arXiv identifier in reference entry [12]
+2024	1247	CITE	year inside reference entry [12]
+13	1248	REFNUM	citation number [13] (list entry)
+2023	1249	CITE	year inside reference entry [13]
+14	1250	REFNUM	citation number [14] (list entry)
+2501.14249	1252	ID	arXiv identifier in reference entry [14]
+2025	1252	CITE	year inside reference entry [14]
+15	1253	REFNUM	citation number [15] (list entry)
+2205.01833	1254	ID	arXiv identifier in reference entry [15]
+2022	1254	CITE	year inside reference entry [15]
+16	1255	REFNUM	citation number [16] (list entry)
+2025	1258	CITE	conference year (CHI 2025) inside reference entry [16]
+31	1259	CITE	page range end inside reference entry [16]
+2025	1259	CITE	year inside reference entry [16]
+19	1260	SECTION	page number 19
+17	1262	REFNUM	citation number [17] (list entry)
+109	1263	CITE	volume inside reference entry [17]
+50	1263	CITE	issue inside reference entry [17]
+20198	1263	CITE	page range start inside reference entry [17]
+20199	1263	CITE	page range end inside reference entry [17]
+2012	1263	CITE	year inside reference entry [17]
+18	1264	REFNUM	citation number [18] (list entry)
+625	1267	CITE	volume inside reference entry [18]
+7995	1267	CITE	issue inside reference entry [18]
+468	1267	CITE	page range start inside reference entry [18]
+475	1267	CITE	page range end inside reference entry [18]
+2024	1267	CITE	year inside reference entry [18]
+19	1268	REFNUM	citation number [19] (list entry)
+2409.04600	1270	ID	arXiv identifier in reference entry [19]
+2024	1270	CITE	year inside reference entry [19]
+20	1271	REFNUM	citation number [20] (list entry)
+2503.18102	1272	ID	arXiv identifier in reference entry [20]
+2025	1272	CITE	year inside reference entry [20]
+21	1273	REFNUM	citation number [21] (list entry)
+2504.17192	1274	ID	arXiv identifier in reference entry [21]
+2025	1274	CITE	year inside reference entry [21]
+22	1275	REFNUM	citation number [22] (list entry)
+2409.13740	1279	ID	arXiv identifier in reference entry [22]
+2024	1279	CITE	year inside reference entry [22]
+23	1280	REFNUM	citation number [23] (list entry)
+2304.13343	1282	ID	arXiv identifier in reference entry [23]
+2023	1282	CITE	year inside reference entry [23]
+24	1283	REFNUM	citation number [24] (list entry)
+62	1284	CITE	ordinal (62nd Annual Meeting) inside reference entry [24]
+279	1285	CITE	page range start inside reference entry [24]
+299	1285	CITE	page range end inside reference entry [24]
+2024	1285	CITE	year inside reference entry [24]
+25	1286	REFNUM	citation number [25] (list entry)
+2502.12110	1287	ID	arXiv identifier in reference entry [25]
+2025	1287	CITE	year inside reference entry [25]
+26	1288	REFNUM	citation number [26] (list entry)
+2504.08066	1290	ID	arXiv identifier in reference entry [26]
+2025	1290	CITE	year inside reference entry [26]
+27	1291	REFNUM	citation number [27] (list entry)
+14	1294	CITE	article number inside reference entry [27]
+2025	1294	CITE	year inside reference entry [27]
+28	1295	REFNUM	citation number [28] (list entry)
+38	1297	CITE	volume inside reference entry [28]
+19724	1297	CITE	page range start inside reference entry [28]
+19731	1297	CITE	page range end inside reference entry [28]
+2024	1297	CITE	year inside reference entry [28]
+29	1298	REFNUM	citation number [29] (list entry)
+2404.04326	1299	ID	arXiv identifier in reference entry [29]
+2024	1299	CITE	year inside reference entry [29]
+57	1305	NAME	isotope label 57Fe in the Example 1 question
+20	1311	SECTION	page number 20
+57	1315	NAME	isotope label 57Fe in the Example 1 baseline answer
+57	1345	NAME	isotope label 57Fe in the Example 1 baseline explanation
+21	1369	SECTION	page number 21
+57	1373	NAME	isotope label 57Fe in the Example 1 fused reasoning plan
+57	1394	NAME	isotope label 57Fe in the Example 1 Omnipotent Scientist explanation
+22	1425	SECTION	page number 22
+67	1455	NAME	Ki67 is a protein marker name (Ki67+ cells)
+67	1459	NAME	Ki67 protein marker name
+67	1460	NAME	Ki67 protein marker name
+67	1461	NAME	Ki67 protein marker name
+67	1462	NAME	Ki67 protein marker name
+67	1463	NAME	Ki67 protein marker name
+67	1464	NAME	Ki67 protein marker name
+67	1465	NAME	Ki67 protein marker name
+67	1466	NAME	Ki67 protein marker name
+67	1467	NAME	Ki67 protein marker name
+10	1468	NAME	sgRNA10 label
+67	1468	NAME	Ki67 protein marker name
+67	1469	NAME	Ki67 protein marker name
+23	1475	SECTION	page number 23
+67	1477	NAME	Ki67 protein marker name
+67	1479	NAME	Ki67 protein marker name (Experiment 2 table)
+67	1480	NAME	Ki67 protein marker name (Experiment 2 table)
+67	1481	NAME	Ki67 protein marker name (Experiment 2 table)
+67	1482	NAME	Ki67 protein marker name (Experiment 2 table)
+67	1483	NAME	Ki67 protein marker name (Experiment 2 table)
+67	1484	NAME	Ki67 protein marker name (Experiment 2 table)
+67	1485	NAME	Ki67 protein marker name (Experiment 2 table)
+67	1486	NAME	Ki67 protein marker name (Experiment 2 table)
+67	1505	NAME	Ki67 protein marker name
+67	1506	NAME	Ki67 protein marker name
+67	1506	DUP	second occurrence of this value on the line; first occurrence is a NAME skip with no num_id. repeat of Ki67 on the same line
+67	1510	NAME	Ki67 protein marker name
+67	1520	NAME	Ki67 protein marker name
+67	1520	DUP	second occurrence of this value on the line; first occurrence is a NAME skip with no num_id. repeat of Ki67 on the same line
+67	1522	NAME	Ki67 protein marker name
+67	1524	NAME	Ki67 protein marker name
+67	1525	NAME	Ki67 protein marker name
+67	1527	NAME	Ki67 protein marker name
+24	1532	SECTION	page number 24
+67	1546	NAME	Ki67 protein marker name
+67	1551	NAME	Ki67 protein marker name
+67	1557	NAME	Ki67 protein marker name
+67	1561	NAME	Ki67 protein marker name
+67	1563	NAME	Ki67 protein marker name
+67	1568	NAME	Ki67 protein marker name
+67	1572	NAME	Ki67 protein marker name
+67	1574	NAME	Ki67 protein marker name
+25	1585	SECTION	page number 25
+26	1593	SECTION	page number 26

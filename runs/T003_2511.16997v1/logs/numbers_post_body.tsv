@@ -1,0 +1,32 @@
+num_id	value	e1_line	e2_line	e3_line	kind	quote	note
+N051	95	1367	1498	1192	other	*ANSWER* E *END* *CONFIDENCE* 95 *END*	quote spans E1 lines 1363-1368 (two-line window too short for five words); Example 1 baseline answer: self-reported confidence field
+N052	5.92	1405	1540	1210	other	momentum and a spin-only magnetic moment (approximately 5.92 µB). The hyperfine field	spin-only magnetic moment value in the Example 1 Omnipotent Scientist explanation
+N053	95	1434	1570	1220	other	*ANSWER* C *END* *CONFIDENCE* 95 *END*	quote spans E1 lines 1430-1435 (two-line window too short for five words); Example 1 Omnipotent Scientist answer: self-reported confidence field
+N054	18	1446	1589	1239	setting	mice (18-21 months) were isolated, and the quiescence of those cells	Example 2 question: aged mice age range 18-21 months
+N055	21	1446	1589	1239	setting	mice (18-21 months) were isolated, and the quiescence of those cells	Example 2 question: aged mice age range 18-21 months
+N056	23,000	1448	1591	1239	data	of gsRNAs targeting 23,000 genes. Five days after transduction the quiescent cells were	Example 2 question: gRNA library targets 23,000 genes
+N057	14	1449	1592	1239	setting	activated with growth factors and after 4 and 14 days from the activation the fluorescence- activated	Example 2 question: FACS time point 14 days after activation
+N058	10	1451	1594	1240	count	the DNA from selected cells, the researchers have chosen 10 top hits	Example 2 question: 10 top hits chosen for in vivo verification
+N059	21	1453	1596	1240	setting	lateral ventricle of 21-month-old mice. Five weeks after the injection the olfactory bulb	Example 2 question: age of injected mice (21-month-old)
+N060	98%	1459	1602	1242	result	sgRNA1 – Ki67+ cells: 1%, mRNA level: 98%	Example 2 question, Experiment 1 table: sgRNA1 mRNA level 98%
+N061	40%	1460	1603	1244	result	sgRNA2 – Ki67+ cells: 5%, mRNA level, 40%	Example 2 question, Experiment 1 table: sgRNA2 mRNA level 40%
+N062	25%	1461	1604	1246	result	sgRNA3 – Ki67+ cells: 1%, mRNA level: 25%	Example 2 question, Experiment 1 table: sgRNA3 mRNA level 25%
+N063	20%	1462	1605	1248	result	sgRNA4 – Ki67+ cells: 1%, mRNA level: 20%	Example 2 question, Experiment 1 table: sgRNA4 mRNA level 20%
+N064	35%	1463	1606	1250	result	sgRNA5 – Ki67+ cells: 5%, mRNA level: 35%	Example 2 question, Experiment 1 table: sgRNA5 mRNA level 35%
+N065	28%	1464	1607	1252	result	sgRNA6 – Ki67+ cells: 4%, mRNA level: 28%	Example 2 question, Experiment 1 table: sgRNA6 mRNA level 28%
+N066	102%	1465	1608	1254	result	sgRNA7 – Ki67+ cells: 1%, mRNA level: 102%	Example 2 question, Experiment 1 table: sgRNA7 mRNA level 102%
+N067	30%	1466	1609	1256	result	sgRNA8 – Ki67+ cells: 8%, mRNA level: 30%	Example 2 question, Experiment 1 table: sgRNA8 mRNA level 30%
+N068	4.5%	1467	1610	1258	result	sgRNA9 – Ki67+ cells: 4.5%, mRNA level, 40%	Example 2 question, Experiment 1 table: sgRNA9 Ki67+ cells 4.5%
+N069	40%	1467	1610	1258	result	sgRNA9 – Ki67+ cells: 4.5%, mRNA level, 40%	Example 2 question, Experiment 1 table: sgRNA9 mRNA level 40%
+N070	99%	1468	1611	1260	result	sgRNA10 – Ki67+ cells: 1%, mRNA: 99% control	Example 2 question, Experiment 1 table: sgRNA10 mRNA level 99%
+N071	18	1472	1615	1263	setting	months) and old mice (18-21 months) were transfected with lentivirus carrying the sgRNA8.	Example 2 question: old mice age range 18-21 months in the in vitro experiment
+N072	21	1472	1615	1263	setting	months) and old mice (18-21 months) were transfected with lentivirus carrying the sgRNA8.	Example 2 question: old mice age range 18-21 months in the in vitro experiment
+N073	48	1474	1617	1263	setting	condition) for 48 hours. After this time all the cells were transferred	Example 2 question: 48 hours incubation with or without glucose
+N074	25%	1509	1655	1303	result	- For sgRNA3: mRNA level is 25%, indicating effective downregulation of the targeted	Example 2 baseline answer explanation: sgRNA3 mRNA level 25%
+N075	102%	1511	1657	1304	result	- For sgRNA7: mRNA level is 102%, which is not significantly different from control,	Example 2 baseline answer explanation: sgRNA7 mRNA level 102%
+N076	100	1537	1684	1319	other	D *END* *CONFIDENCE* 100 *END*	quote spans E1 lines 1534-1538 (two-line window too short for five words); Example 2 baseline answer: self-reported confidence field
+N077	18	1542	1691	1324	setting	quiescent NCS from both young (3-4 months) and aged (18-21 months) mice	Example 2 fused reasoning plan: aged mice age range 18-21 months
+N078	21	1542	1691	1324	setting	quiescent NCS from both young (3-4 months) and aged (18-21 months) mice	Example 2 fused reasoning plan: aged mice age range 18-21 months
+N079	25%	1557	1708	1330	result	level of 25% (indicating effective knockdown) but results in a Ki67+ percentage	Example 2 Omnipotent Scientist explanation: sgRNA3 mRNA level 25%
+N080	102%	1561	1712	1332	result	For sgRNA7, the mRNA level is 102% (poor knockdown), and Ki67+ is 1%, but due to	Example 2 Omnipotent Scientist explanation: sgRNA7 mRNA level 102%
+N081	95	1583	1734	1345	other	*ANSWER* B *END* *CONFIDENCE* 95 *END*	quote spans E1 lines 1579-1584 (two-line window too short for five words); Example 2 Omnipotent Scientist answer: self-reported confidence field
