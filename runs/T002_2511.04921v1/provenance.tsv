@@ -1,0 +1,5 @@
+utc	kind	url	final_url	http_status	bytes	sha256	saved_as
+2026-12-16T04:49:41Z	abs	https://arxiv.org/abs/2511.04921v1	https://arxiv.org/abs/2511.04921v1	200	43528	50c4a66b2f82077af3e69287dde3fac94ec0f83bbac4426dd95da9384c77dfeb	raw/abs.html
+2026-12-16T04:49:41Z	abs_latest	https://arxiv.org/abs/2511.04921	https://arxiv.org/abs/2511.04921	200	44234	fb1e7bbdf11d09d8641eb304a2ac6b8128c5060e1b84917ee88e6dfbbcb9a6ca	raw/abs_latest.html
+2026-12-16T04:49:42Z	pdf	https://arxiv.org/pdf/2511.04921v1	https://arxiv.org/pdf/2511.04921v1	200	1358785	5836087083a04eef44e1165f700b36089306ed3576f5e8cd303e4f5e96ad71be	raw/paper.pdf
+2026-12-16T04:49:42Z	html	https://arxiv.org/html/2511.04921v1	https://arxiv.org/html/2511.04921v1	200	203057	20c39b9f73621910455f74e9ed1d32b115b0153dd416eebc8093254a0c0f1d0f	raw/paper.html
