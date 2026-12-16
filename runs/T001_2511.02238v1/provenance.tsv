@@ -3,3 +3,6 @@ utc	kind	url	final_url	http_status	bytes	sha256	saved_as
 2026-12-15T21:51:12Z	abs_latest	https://arxiv.org/abs/2511.02238	https://arxiv.org/abs/2511.02238	200	43897	bbfa8885ae20d8c334e9808b4d189ff656889841b6dd86af6e83b2360b77274e	raw/abs_latest.html
 2026-12-15T21:51:13Z	pdf	https://arxiv.org/pdf/2511.02238v1	https://arxiv.org/pdf/2511.02238v1	200	1173832	75df3228e6067d4ab0680c59233dfd09175f084cb3934f157f88532f016809bf	raw/paper.pdf
 2026-12-15T21:51:13Z	html	https://arxiv.org/html/2511.02238v1	https://arxiv.org/html/2511.02238v1	200	265772	1b2ff142336d18737df265c89763715650c65be8bdf8309a5705ab10052a5848	raw/paper.html
+2026-12-16T04:48:13Z	page	https://github.com/kyZhao-1/Deep-Ideation	https://github.com/kyZhao-1/Deep-Ideation	403	736	bed0a592eb3a63e0454e66e8f0ae81a568cca800a893f61cc8161c26dd9e6219	raw/repo.html
+2026-12-16T04:48:13Z	page	https://github.com/kyZhao-1/Deep-Ideation/issues	https://github.com/kyZhao-1/Deep-Ideation/issues	403	736	bed0a592eb3a63e0454e66e8f0ae81a568cca800a893f61cc8161c26dd9e6219	raw/issues.html
+2026-12-16T04:48:14Z	page	https://github.com/kyZhao-1/Deep-Ideation/commits	https://github.com/kyZhao-1/Deep-Ideation/commits	403	736	bed0a592eb3a63e0454e66e8f0ae81a568cca800a893f61cc8161c26dd9e6219	raw/commits.html

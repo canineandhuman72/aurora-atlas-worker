@@ -79,3 +79,14 @@ Rerunning G4 on the current files cannot pass.
 - Proposed change to `scripts/gates.py`: in `LOOSE`, remove the trailing `(?!\d)`, so the pattern becomes `(?<![\d.,])\d[\d,]*(?:\.\d+)?%?`.
 - Test: a copy of the pattern was run against the same text; `scripts/gates.py` was not changed. On E1 body lines 1 to 960 only line 615 changes its token set. There, the 12 distinct values that were read without their `%` (4.52 to 13.91, as listed above) now carry it. Rerunning the G4 presence logic with the copy gives 0 failures in place of 28, in both the E1 and the E2 windows.
 - Not tested: G3, G5, G7 and G8, which were not run. Applying the change is Leo's decision.
+
+---
+
+## S7 block: repo and release pages not fetched (G7 and G8 not run)
+
+- Stages S0 to S6 passed and are committed: G0, G1, G2, G4 (rerun on unchanged tables after the upstream fix), G3, G5, G6.
+- Links the paper or its abstract page gives: one code link, `https://github.com/kyZhao-1/Deep-Ideation` (abstract, E1 lines 41-42; also in the arXiv HTML). No data or model URL appears in the paper. Other links on the abstract page and the arXiv HTML (Hugging Face docs, DagsHub, Replicate, arXiv tool links) are arXiv page tools, not this paper's resources, so they were not fetched. The three arXiv URLs in the references are at E1 lines 1000 and up, outside the body.
+- Tried: `scripts/fetch_arxiv.py page` for the repository, its issues page and its commits page. GitHub answered HTTP 403 for all three with the message that GitHub access to this repository is not enabled for this session. The rows are the last three rows of provenance.tsv. The 403 bodies are kept as raw/repo.html, raw/issues.html and raw/commits.html, as evidence.
+- Tried: `add_repo` for kyZhao-1/Deep-Ideation with read access, the attach step that GitHub's message names. The permission check denied the call. Per the tool's rule, the same repository was not retried, and no other route to it was used.
+- Not done: logs/repo_facts.tsv (no fact can be written without a saved repository page), G7, G8, MANIFEST.tsv, the zip, and the Drive upload.
+- What unblocks it: GitHub read access to kyZhao-1/Deep-Ideation for this session (attach it, or allow the call). Then rerun the three page fetches under new short names (fetch_arxiv.py never overwrites an existing file, and the 403 files must stay), write logs/repo_facts.tsv from the new pages, run G7 and G8, and finish the run.
