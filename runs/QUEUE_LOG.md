@@ -3,3 +3,4 @@ T002	BLOCKED	G7	S7 repo page for kermitt2/datastet refused (403, read access not
 T003	DONE	GATE G8 PASS	09f63e5075091056119c203ab92272e636abe1d2
 T004	BLOCKED	G7	S7 repo pages for Ayanami0730/deep_research_bench refused by GitHub (403, read access not enabled for this session); add_repo denied by permission check; S0-S6 PASS; resume at S7
 T005	DONE	GATE G8 PASS	afc73c62600b91a181e670afdf8ef60504100df1
+T006	BLOCKED	G7	S7 repo facts not retrievable: 2 GitHub repos denied by add_repo (classifier), refchecker repo pages 403 on all attempts, Zenodo DOI outside fetch allowlist; S0-S6 PASS; resume at S7
