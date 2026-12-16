@@ -1,0 +1,20 @@
+group	E1_count	E2_count	E3_count	E1_lines
+ethics_irb_consent	1	1	1	486
+seed_randomness	1	1	1	97
+variance_ci_tests	0	0	0	
+significance_words	1	1	1	57
+rater_agreement	0	0	0	
+sampling_params	0	0	0	
+cost_tokens_gpu	6	6	3	97,106,107,109,115,259
+leakage_contamination	0	0	0	
+release_availability	6	6	9	12,26,41,389,426,441
+limitations	1	1	1	134
+judges_rubric	0	0	0	
+prior_art_search	0	0	0	
+stop_budget	1	1	1	295
+time_window	0	0	0	
+human_participants	0	0	0	
+version_pins	1	1	5	254
+PROBLEMS:
+none
+GATE G6 PASS
