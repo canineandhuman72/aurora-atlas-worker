@@ -5,7 +5,7 @@
 - Run folder: `runs/T001_2511.02238v1`
 - Tier: FULL (every stage S0 to S8).
 - Branch: `run/T001-2511.02238v1`. Commit message: `T001 2511.02238v1: G8 PASS`.
-- Drive folder for the zip: `Atlas Worker Runs` (skip this step if no Google Drive connector is available,
+- Drive folder for the zip: `Atlas Worker Runs` (id `1Pt970qjVU2XyrTT-x1dQZcqDHKCYc-dM`) (skip this step if no Google Drive connector is available,
   and say so in your final message).
 - Required claim kinds in `claims.tsv`: method, setting, data, baseline, result, eval_protocol, human_eval,
   limitation, release, ethics. Use `NONE-FOUND` rows where the paper has nothing for a kind.
