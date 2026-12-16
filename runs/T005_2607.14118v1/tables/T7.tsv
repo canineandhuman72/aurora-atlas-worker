@@ -1,0 +1,17 @@
+#table	T7
+#caption_e1_line	922
+#e1_lines	923-967
+#e2_lines	1032-1083
+#note	No bold or underline is printed in raw/paper.html tabular A7.T7.2, so no * marks.
+#note	Signed values (e.g. +1.90, -895, -0.066) are not checked by G4, whose numeric pattern is unsigned; they were checked by the transcription match to text/E1.txt lines 923-967.
+#note	Comparison labels keep the printed minus sign ("MMR − fixed"). Bracketed CIs are text cells as printed.
+#note	No #avg_rule: the table prints no average column or row.
+Comparison	Metric	Mean diff.	95% CI	Win count
+MMR − fixed	Strong nondup.	+1.90	[0.20, 3.60]	7/10
+MMR − fixed	Cost / strong	-895	[-1327, -498]	9/10
+MMR − fixed	Duplicate rate	-0.066	[-0.090, -0.042]	10/10
+MMR − random	Strong nondup.	+1.52	[-0.22, 2.82]	9/10
+MMR − random	Cost / strong	-367	[-667, 71]	9/10
+MMR − micro-low	Cost / strong	-690	[-1325, -45]	7/10
+Random − fixed	Cost / strong	-528	[-918, -134]	7/10
+Micro-low − fixed	Cost / strong	-205	[-839, 504]	6/10

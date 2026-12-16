@@ -1,0 +1,17 @@
+#table	T1
+#caption_e1_line	239
+#e1_lines	242-283
+#e2_lines	283-331
+#note	* marks a cell printed bold in raw/paper.html tabular S5.T1.2 (6 cells); no underline is printed in this table. Per-cell split: logs/table_marks.tsv.
+#note	Cell text is the visible text of raw/paper.html with MathML TeX annotations excluded (e.g. "Random-k", not "Random-kk").
+#note	Every cell was matched in order to text/E1.txt lines 242-283 (numbers exactly; text cells ignoring whitespace and hyphens).
+#note	"–" is the printed en dash (no value), kept as printed; it is not an empty cell, so it is not NA.
+#note	G4 checks only unsigned numeric cells, so the k-suffixed values (e.g. 60.7k) are checked by the transcription match only.
+#note	No #avg_rule: the table prints no average column or row.
+Method	Strong nondup. ↑	Cost / strong ↓	Total cost ↓	Dup. rate ↓	Avg. strength ↑
+Raw first-n	0.00	–	60.7k	0.022*	3.882
+Rerank only	0.00	–	77.4k	0.072	2.743
+Fixed refine all	21.80	5387	115.4k	0.238	6.386*
+Random-k refinement	22.18	4859	105.0k*	0.186	5.996
+MMR-k refinement	23.70*	4492*	105.2k	0.172*	6.249
+Micro-low → heavy-k	22.40	5181	113.3k	0.190	6.100

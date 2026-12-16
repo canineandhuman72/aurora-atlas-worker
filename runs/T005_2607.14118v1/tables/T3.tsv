@@ -1,0 +1,13 @@
+#table	T3
+#caption_e1_line	392
+#e1_lines	395-415
+#e2_lines	424-447
+#note	* marks a cell printed bold in raw/paper.html tabular S5.T3.2: Fixed refine all, Composite 7.01 and Mean rank 1.75; no underline is printed.
+#note	Caption (E1 line 392-394) says: "Composite is the mean of 1-9 proxy-quality ratings". The table has no printed average column, so no #avg_rule.
+Strategy	Composite ↑	Mean rank ↓
+Raw first-n	5.34	5.50
+Rerank only	5.29	5.50
+Fixed refine all	7.01*	1.75*
+Random-k refinement	6.91	2.75
+MMR-k refinement	6.77	2.50
+Micro-low → heavy-k	6.77	3.00

@@ -1,0 +1,13 @@
+#table	T9
+#caption_e1_line	1024
+#e1_lines	1025-1082
+#e2_lines	1154-1193
+#note	Text-only table: no bold or underline is printed in raw/paper.html tabular A9.T9.2.1, so no * marks.
+#note	Cell text is the visible text of raw/paper.html. Long cells wrap across several text/E1.txt lines; every cell was matched in order to text/E1.txt lines 1025-1082.
+Pattern	Example title	Research question	Interpretation
+Raw failure	Quality-Cost Evaluation via Corpus Analysis	How can we evaluate LLM-generated ideas in terms of quality and cost using a literature corpus?	Low-scoring raw idea. It repeats the benchmark framing but lacks a concrete method, baseline, and executable measurement plan.
+Rerank failure	Early Signal Analysis for Selecting Executable Plans	Can we use cheap pre-execution signals to predict which LLM-generated experiment plans will lead to successful executions?	Reranking can select a plausible candidate, but the output remains near-duplicate and underspecified without refinement.
+Fixed success	Detection of Near-Duplicate Research Ideas Using Title Embeddings	Can we accurately detect AI-generated research ideas that are too close to existing literature?	Uniform refinement can produce very strong ideas, but it spends the same effort on many candidates and has the highest duplicate rate.
+MMR success	Adaptive Budgeting for High-Stakes Support Responses	How does dynamic allocation of LLM resources affect the quality and cost of support responses in high-stakes scenarios?	MMR selects a diverse high-quality candidate outside the dominant novelty-checking cluster.
+MMR coverage	Cost-Effective Experiment Selection for LLM-generated Plans	What criteria can be used to select LLM-generated experiment plans with the lowest expected cost per executable plan?	MMR adds portfolio coverage of execution-planning topics while maintaining strong specificity.
+Micro-low success	Optimizing Execution Plan Selection for Cheap Pre-Execution Signals	How can we effectively select LLM-generated experiment plans for execution using cheap pre-execution signals?	Micro-low sometimes recovers strong ideas from cheap triage, but is not as stable as MMR overall.

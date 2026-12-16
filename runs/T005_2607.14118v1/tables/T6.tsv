@@ -1,0 +1,18 @@
+#table	T6
+#caption_e1_line	861
+#e1_lines	863-917
+#e2_lines	966-1023
+#note	* marks a cell printed bold in raw/paper.html tabular A6.T6.2 (10 cells, one per topic row); no underline is printed.
+#note	Cell text is the visible text of raw/paper.html; every cell was matched in order to text/E1.txt lines 863-917.
+#note	No #avg_rule: the table prints no average column or row.
+Topic	Fixed	Random-k	MMR-k	Micro-low
+Adaptive support budgeting	1.50	1.96	2.00	2.40*
+Agent evaluation cards	2.80*	1.58	2.20	2.10
+Cognitive scaffolding tasks	2.10*	1.66	1.80	1.60
+Collaborative agent evaluation	3.10	2.78	3.30*	2.90
+Duplicate-aware ideation	2.80	2.88	2.60	3.00*
+Execution-readiness prediction	1.10	2.58	2.90*	1.40
+Execution-trace selection	1.40	1.16	1.30	2.30*
+Ideation quality-cost	2.40	2.66	2.60	3.30*
+Novelty-checking pipeline	2.40*	1.72	1.90	2.10
+Research writing assistance	2.20	3.20*	3.10	1.30

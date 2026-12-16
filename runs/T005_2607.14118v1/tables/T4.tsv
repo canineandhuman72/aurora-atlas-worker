@@ -1,0 +1,12 @@
+#table	T4
+#caption_e1_line	737
+#e1_lines	738-772
+#e2_lines	850-883
+#note	* marks a cell printed bold in raw/paper.html tabular A5.T4.2; all bold cells are in the MMR-k column (4 cells); no underline is printed.
+#note	Cell text is the visible text of raw/paper.html; every cell was matched in order to text/E1.txt lines 738-772.
+#note	No #avg_rule: the table prints no average column or row.
+Threshold	Raw	Rerank	Fixed	Random-k	MMR-k	Micro-low
+5.5	3.90	1.40	23.70	24.26	25.80*	23.80
+6.0	0.00	0.00	21.80	22.18	23.70*	22.40
+6.5	0.00	0.00	20.50	20.30	21.60*	20.90
+7.0	0.00	0.00	17.50	17.24	18.70*	17.00

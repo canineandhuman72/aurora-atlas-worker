@@ -1,0 +1,23 @@
+table	row_label	column	printed_value	mark
+T1	Raw first-n	Dup. rate ↓	0.022	bold
+T1	Fixed refine all	Avg. strength ↑	6.386	bold
+T1	Random-k refinement	Total cost ↓	105.0k	bold
+T1	MMR-k refinement	Strong nondup. ↑	23.70	bold
+T1	MMR-k refinement	Cost / strong ↓	4492	bold
+T1	MMR-k refinement	Dup. rate ↓	0.172	bold
+T3	Fixed refine all	Composite ↑	7.01	bold
+T3	Fixed refine all	Mean rank ↓	1.75	bold
+T4	5.5	MMR-k	25.80	bold
+T4	6.0	MMR-k	23.70	bold
+T4	6.5	MMR-k	21.60	bold
+T4	7.0	MMR-k	18.70	bold
+T6	Adaptive support budgeting	Micro-low	2.40	bold
+T6	Agent evaluation cards	Fixed	2.80	bold
+T6	Cognitive scaffolding tasks	Fixed	2.10	bold
+T6	Collaborative agent evaluation	MMR-k	3.30	bold
+T6	Duplicate-aware ideation	Micro-low	3.00	bold
+T6	Execution-readiness prediction	MMR-k	2.90	bold
+T6	Execution-trace selection	Micro-low	2.30	bold
+T6	Ideation quality-cost	Micro-low	3.30	bold
+T6	Novelty-checking pipeline	Fixed	2.40	bold
+T6	Research writing assistance	Random-k	3.20	bold

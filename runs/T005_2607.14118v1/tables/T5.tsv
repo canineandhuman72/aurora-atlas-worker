@@ -1,0 +1,18 @@
+#table	T5
+#caption_e1_line	800
+#e1_lines	801-855
+#e2_lines	897-954
+#note	No bold or underline is printed in raw/paper.html tabular A6.T5.2, so no * marks.
+#note	Cell text is the visible text of raw/paper.html; every cell was matched in order to text/E1.txt lines 801-855.
+#note	No #avg_rule: the table prints no average column or row.
+Seed	Fixed	Random-k	MMR-k	Micro-low
+0	23	23.6	23	21
+1	26	23.4	24	24
+2	22	21.4	23	18
+3	22	24.8	23	17
+4	20	23.4	26	25
+5	23	20.6	24	28
+6	18	22.2	26	22
+7	22	21.2	18	24
+8	21	22.0	27	19
+9	21	19.2	23	26
