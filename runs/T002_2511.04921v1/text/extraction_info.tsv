@@ -1,0 +1,4 @@
+name	tool	pages	lines	bytes	sha256
+E1	pymupdf 1.26.7	10	1272	55971	7559b88462b4379ee2d7d6f80e4d33bc6303cc68c1b204d1cd1681832fc8dcd9
+E2	pdfminer.six	10	1432	57219	bc15ebc0e43eeb23eb72aa57feefa063f3a4463ade43e164eb08f6b9eba999b0
+E3	html.parser of arXiv HTML	NA	1279	57513	4ff16ad59e047938017ec1eda6aa9eeedbaee761b7b94cc90a3e4e91b0e6887f
