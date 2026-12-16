@@ -1,0 +1,19 @@
+#table	T1
+#caption_e1_line	316
+#e1_lines	317-400
+#e2_lines	468-556
+#note	Symbol-only table: each cell is a check mark or an en dash exactly as printed; no numeric cells.
+Feature	CheckIfExist	Zotero	Mendeley	EndNote	JabRef
+Reference organization	–	✓	✓	✓	✓
+Bibliography formatting	✓	✓	✓	✓	✓
+Word processor integration	–	✓	✓	✓	✓
+Cloud synchronization	–	✓	✓	✓	–
+BibTeX export	✓	✓	✓	✓	✓
+Immediate validation	✓	–	–	–	–
+Hallucination detection	✓	–	–	–	–
+Fake author detection	✓	–	–	–	–
+Batch verification	✓	–	–	–	–
+Multi-source validation	✓	–	–	–	–
+Corrected BibTeX output	✓	–	–	–	–
+Open source	✓	✓	–	–	✓
+Unlimited free usage	✓	✓	✓	–	✓
