@@ -144,3 +144,25 @@ If the paper links no code or data, write one row: `no_links	none	raw/abs.html	c
 A run is done when G8 prints PASS, the run folder is committed and pushed, and nothing was summarised.
 Leo then scores and audits the run. Your quality is measured by misses (numbers or claims you skipped) and
 errors (anything not where you said it is). Thoroughness beats speed every time.
+
+## 8. Queue mode (added 2026-12-15)
+
+When `tasks/QUEUE.md` exists, you work the queue, not a single card:
+
+1. Take the first card in QUEUE.md that has no `DONE` or `BLOCKED` line in `runs/QUEUE_LOG.md`.
+2. Run it exactly as sections 2 to 7 say: every stage, every gate, every line. Queue mode never means
+   lighter work; it only means you do not stop between papers.
+3. Commit and push after **every gate PASS** (message `<TID> <ID>v<N>: G<x> PASS`), so nothing is lost if
+   the session ends. Use your session branch; if you can push to the branch the card names, you may use
+   that instead. One run folder per paper; never mix two papers in one folder.
+4. When the run reaches G8 PASS, append one line to `runs/QUEUE_LOG.md`:
+   `<TID>	DONE	<G8 summary line>	<commit hash>` (the time stamp comes from the gate report, not you).
+5. If a gate fails three times, write the run's `BLOCKED.md` as section 2 says, append
+   `<TID>	BLOCKED	<gate>	<one-line reason>` to `runs/QUEUE_LOG.md`, commit, push, and **go on to the
+   next card**. A BLOCKED paper does not stop the queue. A defect in a script is still never yours to fix.
+6. Stop only when every card has a DONE or BLOCKED line, or when your usage runs out. Before you run out,
+   make sure the last gate you passed is committed and pushed.
+7. Your final message (at the end of the queue) is only the contents of `runs/QUEUE_LOG.md`.
+
+In queue mode, section 2's "stop at the gate" means: do not skip ahead within a paper. It does not mean
+wait for a person between gates or between papers.
