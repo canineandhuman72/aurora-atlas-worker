@@ -1,0 +1,10 @@
+#table	T2
+#caption_e1_line	1571
+#e1_lines	1572-1630
+#e2_lines	1732-1809
+#note	text-only table in the PDF (no numeric cells); cells copied from the arXiv HTML table and checked verbatim against E1
+Stage	Market Mechanism	Technical & Sociotechnical Implementation	Economic Objective
+1. Anchoring	Proof of Ideation	Cryptographic hashing of the algorithmic prompt, context window, and generated experimental blueprint onto an immutable ledger.	Establishes undisputed provenance prior to public evaluation.
+2. Ex-Ante Evaluation	Synthetic Prediction Markets	Multi-agent forecasting, where independent AI critics stake compute credits/tokens on the proposal’s theoretical soundness and physical viability.	Aggregates decentralised information to dynamically price the risk-adjusted value of the idea.
+3. Brokerage & Trade	Epistemic Options via IP-NFTs	Assetisation of the hypothesis using Intellectual Property Non-Fungible Tokens (IP-NFTs) (Ortlepp, 2022) and computable Data Use Agreements (cDUAs).	Bridges computational “Ideator” agents with “Executor” laboratories (e.g., CROs) via fractional licensing.
+4. Validation Payout	Parametric Dividends	Automated release of royalties via smart contract to the originating ideator immediately upon successful physical validation.	Directly financially rewards foundational ideation, separating the cognitive labour of discovery from the physical execution.

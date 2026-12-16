@@ -1,0 +1,10 @@
+#table	T1
+#caption_e1_line	960
+#e1_lines	961-1029
+#e2_lines	1050-1140
+#note	text-only table in the PDF (no numeric cells); cells copied from the arXiv HTML table and checked verbatim against E1
+Access Tier	Modality	Target Data Type	Technical Mechanisms	Economic Model
+Tier 1	Open Access	Foundational knowledge, consensus literature, public databases.	Public APIs, standardised machine-readable data formats.	Free, Public Good.
+Tier 2	Gated	De-identified institutional data, pre-competitive consortium data.	OAuth for Agents, verifiable credentials, centralised access logs.	Subscription, Consortium membership.
+Tier 3	Monetised Queries	Proprietary physical assays, high-value corporate R&D logs.	Differential privacy budgets, Zero-Knowledge Proofs.	Pay-per-query micro-transactions via smart contracts.
+Tier 4	Confidential	Highly sensitive, non-transferable data (e.g., genomics, EHRs).	Secure Enclaves (TEEs), Federated Learning (FL), Secure Multi-Party Computation.	Utility-based royalties.
