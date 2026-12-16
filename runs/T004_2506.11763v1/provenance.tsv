@@ -3,3 +3,6 @@ utc	kind	url	final_url	http_status	bytes	sha256	saved_as
 2026-12-16T05:40:59Z	abs_latest	https://arxiv.org/abs/2506.11763	https://arxiv.org/abs/2506.11763	200	41420	b4ac398ea5fe4ec55ce211eb0a473d74f6e9f7265440eb370dbfacfc5cac8bf1	raw/abs_latest.html
 2026-12-16T05:41:00Z	pdf	https://arxiv.org/pdf/2506.11763v1	https://arxiv.org/pdf/2506.11763v1	200	3677743	d022542332e4198775f23faf9667819a801f49547fad7763211ec110ccb37eeb	raw/paper.pdf
 2026-12-16T05:41:00Z	html	https://arxiv.org/html/2506.11763v1	https://arxiv.org/html/2506.11763v1	200	352581	d8779427016ab2911520ff8b63f7f2d904782c37bff1d534133f5bb6c518f55c	raw/paper.html
+2026-12-16T06:01:53Z	page	https://github.com/Ayanami0730/deep_research_bench	https://github.com/Ayanami0730/deep_research_bench	403	736	bed0a592eb3a63e0454e66e8f0ae81a568cca800a893f61cc8161c26dd9e6219	raw/repo.html
+2026-12-16T06:01:53Z	page	https://github.com/Ayanami0730/deep_research_bench/issues	https://github.com/Ayanami0730/deep_research_bench/issues	403	736	bed0a592eb3a63e0454e66e8f0ae81a568cca800a893f61cc8161c26dd9e6219	raw/repo_issues.html
+2026-12-16T06:01:53Z	page	https://github.com/Ayanami0730/deep_research_bench/commits	https://github.com/Ayanami0730/deep_research_bench/commits	403	736	bed0a592eb3a63e0454e66e8f0ae81a568cca800a893f61cc8161c26dd9e6219	raw/repo_commits.html
