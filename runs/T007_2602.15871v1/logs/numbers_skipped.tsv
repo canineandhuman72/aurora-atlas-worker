@@ -1,0 +1,60 @@
+value	e1_line	reason	note
+1972	33	CITE	citation year, Garfield, 1972
+1973	33	CITE	citation year, Merton, 1973
+1996	36	CITE	citation year, MacRoberts and MacRoberts, 1996
+2025	36	CITE	citation year, Ta¸skın, 2025
+2602.15871	43	ID	arXiv identifier arXiv:2602.15871v1
+27	43	ID	arXiv submission stamp on the identifier line (E1 line 43). E2 splits this rotated margin stamp into single characters in reverse order (E2 lines 1-12), so no E2 line holds it intact
+2026	43	ID	arXiv submission stamp on the identifier line (E1 line 43). E2 splits this rotated margin stamp into single characters in reverse order (E2 lines 1-12), so no E2 line holds it intact
+2023	45	CITE	citation year, Alkaissi and McFarlane, 2023
+2023	46	CITE	citation year, Athaluri et al., 2023
+2024	48	CITE	citation year, Dunford et al., 2024
+2026	52	CITE	citation year, Goldman, 2026
+2017	60	CITE	citation year, Kratochvíl, 2017
+2025	73	CITE	citation year, Zhu et al., 2025
+1973	83	CITE	citation year, Merton, 1973
+2000	85	CITE	citation year, Siebers and Holt, 2000
+2008	86	CITE	citation year, Wager and Middleton, 2008
+2003	89	CITE	citation year, Simkin and Roychowdhury, 2003
+2025	90	CITE	citation year, Jung and Salado, 2025
+2008	91	CITE	citation year, Wright and Armstrong, 2008
+2023	99	CITE	citation year, Ji et al., 2023
+2024	104	CITE	citation year, Agrawal et al., 2024
+2024	105	CITE	citation year, Dunford et al., 2024
+2024	112	CITE	citation year, Strzelecki, 2024
+2020	128	CITE	citation year, Hendricks et al., 2020
+2018	130	CITE	citation year, Ammar et al., 2018
+2022	133	CITE	citation year, Priem et al., 2022
+2025	133	CITE	citation year, Céspedes et al., 2025
+2025	138	CITE	citation year, Céspedes et al., 2025
+10	171	SECTION	Algorithm 1 pseudocode line label (structural numbering, not data)
+11	173	SECTION	Algorithm 1 pseudocode line label (structural numbering, not data)
+12	175	SECTION	Algorithm 1 pseudocode line label (structural numbering, not data)
+13	176	SECTION	Algorithm 1 pseudocode line label (structural numbering, not data)
+14	178	SECTION	Algorithm 1 pseudocode line label (structural numbering, not data)
+15	180	SECTION	Algorithm 1 pseudocode line label (structural numbering, not data)
+16	182	SECTION	Algorithm 1 pseudocode line label (structural numbering, not data)
+17	184	SECTION	Algorithm 1 pseudocode line label (structural numbering, not data)
+18	185	SECTION	Algorithm 1 pseudocode line label (structural numbering, not data)
+19	187	SECTION	Algorithm 1 pseudocode line label (structural numbering, not data)
+20	189	SECTION	Algorithm 1 pseudocode line label (structural numbering, not data)
+21	190	SECTION	Algorithm 1 pseudocode line label (structural numbering, not data)
+22	192	SECTION	Algorithm 1 pseudocode line label (structural numbering, not data)
+23	195	SECTION	Algorithm 1 pseudocode line label (structural numbering, not data)
+24	197	SECTION	Algorithm 1 pseudocode line label (structural numbering, not data)
+25	199	SECTION	Algorithm 1 pseudocode line label (structural numbering, not data)
+26	200	SECTION	Algorithm 1 pseudocode line label (structural numbering, not data)
+27	202	SECTION	Algorithm 1 pseudocode line label (structural numbering, not data)
+28	204	SECTION	Algorithm 1 pseudocode line label (structural numbering, not data)
+29	206	SECTION	Algorithm 1 pseudocode line label (structural numbering, not data)
+30	207	SECTION	Algorithm 1 pseudocode line label (structural numbering, not data)
+31	208	SECTION	Algorithm 1 pseudocode line label (structural numbering, not data)
+32	209	SECTION	Algorithm 1 pseudocode line label (structural numbering, not data)
+80%	231	SECTION	Figure 1 flowchart label 'Score > 80%?' (a threshold, not a section number). Logged here because E1 lines 231-232 hold only 4 words, below the 5-word minimum for a quote
+2025	266	CITE	citation year, Nicholas et al., 2025
+20	280	DUP	repeats N023 (occurrence 1 on this line)
+10	280	DUP	repeats N024 (occurrence 1 on this line)
+20	280	DUP	repeats N023 (occurrence 1 on this line)
+4.1	312	SECTION	subsection heading number 4.1 (Comparison with Existing Tools)
+2026	421	CITE	citation year, Goldman, 2026
+2025	425	CITE	citation year, Ta¸skın, 2025

@@ -1,0 +1,26 @@
+num_id	value	e1_line	e2_line	e3_line	kind	quote
+N001	4,000	49	97	57	count	research conferences. An analysis of over 4,000 research papers accepted and presented
+N002	2025	50	98	57	date	accepted and presented at NeurIPS 2025 uncovered more than 100 AI-hallucinated citations
+N003	100	50	98	57	result	at NeurIPS 2025 uncovered more than 100 AI-hallucinated citations across at least
+N004	53	51	99	57	result	least 53 papers—references that had passed peer review by three or more
+N005	50	55	103	57	result	ICLR, where 50 hallucinated citations were identified before acceptance. Given that NeurIPS
+N006	2025	55	103	57	date	identified before acceptance. Given that NeurIPS 2025 had an acceptance rate of
+N007	24.52%	56	104	57	data	an acceptance rate of 24.52% from over 21,500 submissions, the presence of
+N008	21,500	56	104	57	count	acceptance rate of 24.52% from over 21,500 submissions, the presence of fabricated
+N009	25%	85	137	65	result	25% to 54% of references containing at least one inaccuracy (Siebers and
+N010	54%	85	137	65	result	25% to 54% of references containing at least one inaccuracy (Siebers and
+N011	30%	103	157	67	result	rates ranging from 6% to over 30% depending on model, prompting strategy,
+N012	140	125	182	75	data	providing access to metadata for over 140 mil- lion scholarly works registered
+N013	200	129	186	75	data	fallback source indexing over 200 million academic papers with enhanced metadata including
+N014	70	168	234	127	setting	8: if bestScore < 70 or |issues| > 0 then 9:
+N015	10	193	288	177	setting	bestScore ←bestScore + 10 ▷Multi-source confirmation bonus
+N016	50	209	305	215	setting	32: return {exists : bestScore > 50, confidence, issues, apa, bibtex, sources}
+N017	70%	226	340	81	setting	Score > 70%? Semantic Scholar API
+N018	80%	268	401	227	setting	multi-source bonuses. When title similarity exceeds 80% but author similarity falls below
+N019	90%	268	401	227	setting	80% but author similarity falls below 90%, the confidence is computed as:
+N020	100	270	404	229	setting	confidence = Stitle −0.5 × (100 −Sauthor) (2)
+N021	10	278	420	239	setting	where βms ∈[0, 10] represents the bonus awarded when author information is
+N022	20	279	421	239	setting	applied for detected issues: title mismatches (−20), author mismatches (−20), journal discrepancies
+N023	20	280	423	239	setting	mismatches (−20), journal discrepancies (−10 to −20), and each detected fake author
+N024	10	280	423	239	setting	mismatches (−20), journal discrepancies (−10 to −20), and each detected fake author
+N025	800	300	447	248	setting	processes entries sequentially with rate limiting (800ms intervals) to comply with API
