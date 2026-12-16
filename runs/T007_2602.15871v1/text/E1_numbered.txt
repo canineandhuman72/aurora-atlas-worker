@@ -1,0 +1,504 @@
+L0001| CheckIfExist: Detecting Citation Hallucinations in the Era of
+L0002| AI-Generated Content
+L0003| Diletta Abbonato*
+L0004| Department of Culture, Politics and Society
+L0005| University of Turin
+L0006| Abstract
+L0007| The proliferation of large language models (LLMs) in academic workflows has introduced un-
+L0008| precedented challenges to bibliographic integrity, particularly through reference hallucination—the
+L0009| generation of plausible but non-existent citations. Recent investigations have documented the pres-
+L0010| ence of AI-hallucinated citations even in papers accepted at premier machine learning conferences
+L0011| such as NeurIPS and ICLR, underscoring the urgency of automated verification mechanisms. This
+L0012| paper presents CHECKIFEXIST, an open-source web-based tool designed to provide immediate ver-
+L0013| ification of bibliographic references through multi-source validation against CrossRef, Semantic
+L0014| Scholar, and OpenAlex scholarly databases. While existing reference management tools offer bibli-
+L0015| ographic organization capabilities, they do not provide real-time validation of citation authenticity.
+L0016| Commercial hallucination detection services, though increasingly available, often impose restrictive
+L0017| usage limits on free tiers or require substantial subscription fees. The proposed tool fills this gap
+L0018| by employing a cascading validation architecture with string similarity algorithms to compute multi-
+L0019| dimensional match confidence scores, delivering instant feedback on reference authenticity. The
+L0020| system supports both single-reference verification and batch processing of BibTeX entries through a
+L0021| unified interface, returning validated APA citations and exportable BibTeX records within seconds.
+L0022| Keywords: reference validation, citation verification, bibliographic integrity, LLM hallucination,
+L0023| scientometrics, research reproducibility
+L0024| 1
+L0025| Introduction
+L0026| This paper introduces CheckIfExist, an open-source tool for real-time validation of bibliographic refer-
+L0027| ences against multiple scholarly databases, designed to address the growing problem of citation halluci-
+L0028| nations in AI-generated academic content.1
+L0029| The integrity of scholarly communication fundamentally depends upon the accuracy and verifiability
+L0030| of bibliographic references. Citations serve multiple critical functions within the scientific ecosystem:
+L0031| they acknowledge intellectual debt, enable readers to trace the provenance of ideas, facilitate repro-
+L0032| ducibility through access to source materials, and form the basis for quantitative assessments of re-
+L0033| search impact (Garfield, 1972; Merton, 1973). The emergence of citation analysis as a cornerstone of
+L0034| scientometrics—from journal impact factors to h-indices—has further elevated the importance of cita-
+L0035| tion accuracy, as erroneous references can propagate through citation networks and distort bibliometric
+L0036| indicators (MacRoberts and MacRoberts, 1996; Ta¸skın, 2025).
+L0037| The rapid adoption of large language models in academic workflows has introduced a novel threat to
+L0038| bibliographic integrity: reference hallucination. These AI systems, trained on vast corpora of text, can
+L0039| generate citations that appear superficially plausible—featuring realistic author names, journal titles, and
+L0040| *diletta.abbonato@unito.it
+L0041| 1Available at https://zabbonat.github.io/References-Validation/
+L0042| 1
+L0043| arXiv:2602.15871v1 [cs.CL] 27 Jan 2026
+L0044| 
+L0045| publication years—yet correspond to no actual published work (Alkaissi and McFarlane, 2023; Athaluri
+L0046| et al., 2023). The phenomenon is particularly insidious because hallucinated references often exhibit
+L0047| the stylistic conventions of legitimate citations, rendering manual detection cognitively demanding and
+L0048| time-consuming (Dunford et al., 2024). The severity of this problem has been starkly illustrated by
+L0049| recent investigations at premier AI research conferences. An analysis of over 4,000 research papers
+L0050| accepted and presented at NeurIPS 2025 uncovered more than 100 AI-hallucinated citations across at
+L0051| least 53 papers—references that had passed peer review by three or more reviewers and entered the
+L0052| official conference proceedings (Goldman, 2026). These hallucinations ranged from fully fabricated
+L0053| citations with non-existent authors to subtle alterations of real papers, such as expanding author initials
+L0054| into guessed first names or paraphrasing titles. Similar findings emerged from papers under review at
+L0055| ICLR, where 50 hallucinated citations were identified before acceptance. Given that NeurIPS 2025 had
+L0056| an acceptance rate of 24.52% from over 21,500 submissions, the presence of fabricated references in
+L0057| accepted papers represents a significant breach of scholarly standards.
+L0058| The scholarly community has developed sophisticated tools for bibliographic management. Refer-
+L0059| ence managers such as Zotero, Mendeley, EndNote, and JabRef provide comprehensive functionality for
+L0060| organizing, storing, and formatting citations (Kratochvíl, 2017). These tools excel at importing meta-
+L0061| data from databases, synchronizing libraries across devices, generating formatted bibliographies, and
+L0062| integrating with word processors. However, these systems are fundamentally designed for organization
+L0063| rather than validation. When a researcher adds a reference—whether manually entered, imported from
+L0064| a PDF, or copied from an AI-generated text—these tools store the provided metadata without verifying
+L0065| its authenticity. A hallucinated reference with a fabricated DOI, non-existent journal, or invented author
+L0066| will be catalogued alongside legitimate citations without any indication of its spurious nature. Similarly,
+L0067| bibliographic databases such as Web of Science, Scopus, and Google Scholar provide search function-
+L0068| ality that can be used to verify references, but this requires manual querying of each citation—a process
+L0069| that scales poorly and interrupts the writing workflow. Commercial services for hallucination detection
+L0070| have emerged in response to the AI-generated content problem, but these typically operate under restric-
+L0071| tive freemium models: free tiers may limit users to a small number of verifications per day or month,
+L0072| while comprehensive access requires institutional or individual subscriptions that may be prohibitive for
+L0073| researchers in resource-constrained environments (Zhu et al., 2025).
+L0074| The tool presented in this paper addresses precisely this gap: it provides instant verification of
+L0075| reference authenticity through real-time queries to multiple scholarly databases—CrossRef, Semantic
+L0076| Scholar, and OpenAlex—returning validation results within seconds rather than requiring researchers to
+L0077| interrupt their work for manual database searches or navigate paywall barriers.
+L0078| 2
+L0079| Background and Motivation
+L0080| The architecture of modern science rests upon an implicit social contract: citations function as verifiable
+L0081| claims that connect new knowledge to its intellectual antecedents. This system operates as a distributed
+L0082| verification mechanism wherein each reference constitutes a traceable node in the broader network of
+L0083| scholarly communication (Merton, 1973). Yet this infrastructure has always been vulnerable to degrada-
+L0084| tion. Studies examining citation accuracy across disciplines have documented error rates ranging from
+L0085| 25% to 54% of references containing at least one inaccuracy (Siebers and Holt, 2000; Wager and Mid-
+L0086| dleton, 2008), with consequences that extend well beyond individual papers. Citation errors generate
+L0087| negative externalities throughout the knowledge network: they misdirect subsequent researchers, waste
+L0088| resources when scholars attempt to locate non-existent sources, and—most critically—undermine the
+L0089| cumulative and self-correcting nature of scientific inquiry (Simkin and Roychowdhury, 2003; Jung and
+L0090| Salado, 2025). The propagation dynamics are particularly concerning, as mistakes in highly-cited works
+L0091| replicate across the literature through a process of “citation mutation” (Wright and Armstrong, 2008),
+L0092| suggesting that the reliability of the scholarly record exhibits path-dependent vulnerabilities.
+L0093| The deployment of large language models in academic workflows has fundamentally altered the
+L0094| calculus of this problem. Traditional citation errors arise primarily from transcription mistakes—an es-
+L0095| 2
+L0096| 
+L0097| sentially random process with error rates constrained by human attention costs. LLM hallucinations
+L0098| represent a categorically different phenomenon: systematic fabrications emerging from statistical regu-
+L0099| larities in language generation rather than from engagement with actual sources (Ji et al., 2023). These
+L0100| systems exploit the very conventions that make citations trustworthy, generating references that exhibit
+L0101| sophisticated verisimilitude—plausible author names in relevant fields, journals that publish on adja-
+L0102| cent topics, titles aligned with expected research trajectories. Empirical investigations have documented
+L0103| hallucination rates ranging from 6% to over 30% depending on model, prompting strategy, and domain
+L0104| (Agrawal et al., 2024), with fabrications often taking “chimeric” forms that blend elements from multiple
+L0105| real papers into single non-existent entries (Dunford et al., 2024).
+L0106| The economic implications merit careful consideration. The marginal cost of generating plausible-
+L0107| looking citations has collapsed to near zero, while the verification costs borne by readers, reviewers,
+L0108| and editors remain substantial. This asymmetry creates a classic market failure: the private benefits
+L0109| of rapid content production accrue to authors, while the costs of degraded information quality are dis-
+L0110| tributed across the entire scholarly community. Evidence already suggests that AI-generated content with
+L0111| undisclosed LLM usage is appearing in peer-reviewed journals indexed in Web of Science and Scopus,
+L0112| with many such papers subsequently accumulating citations (Strzelecki, 2024)—effectively laundering
+L0113| fabricated references into the legitimate scholarly record. The stochastic and scalable nature of these hal-
+L0114| lucinations necessitates verification mechanisms that can operate at comparable speed and scale, shifting
+L0115| the burden from costly human scrutiny to automated validation systems capable of querying authoritative
+L0116| metadata sources in real time.
+L0117| 3
+L0118| System Architecture
+L0119| The proposed system is implemented as a web-based application using React with TypeScript, ensuring
+L0120| cross-platform compatibility and eliminating installation barriers. The application architecture separates
+L0121| concerns into four primary modules: an input preprocessing service for LaTeX command filtering, a
+L0122| BibTeX parsing service for structured input processing, a multi-source search service implementing the
+L0123| cascading verification logic, and a presentation layer for result visualization and export functionality.
+L0124| The tool implements a cascading validation architecture that queries three complementary schol-
+L0125| arly databases. CrossRef serves as the primary source, providing access to metadata for over 140 mil-
+L0126| lion scholarly works registered through the Digital Object Identifier system and representing the most
+L0127| comprehensive source of standardized bibliographic metadata from thousands of publishers worldwide
+L0128| (Hendricks et al., 2020). Semantic Scholar, maintained by the Allen Institute for AI, functions as a
+L0129| fallback source indexing over 200 million academic papers with enhanced metadata including author
+L0130| disambiguation and citation context (Ammar et al., 2018). OpenAlex completes the validation cascade
+L0131| as a fully open scholarly metadata source aggregating data from CrossRef, PubMed, ORCID, arXiv, and
+L0132| other repositories, providing comprehensive coverage particularly for open-access and non-English pub-
+L0133| lications (Priem et al., 2022; Céspedes et al., 2025). This multi-source approach addresses a fundamental
+L0134| limitation of single-database validation: no individual scholarly database achieves complete coverage of
+L0135| the academic literature. CrossRef excels for DOI-registered works but may lack coverage of preprints,
+L0136| regional journals, or older publications; Semantic Scholar provides strong coverage of computer science
+L0137| and biomedical literature with enhanced disambiguation features; OpenAlex offers the broadest coverage
+L0138| by aggregating multiple sources, though metadata quality varies (Céspedes et al., 2025). By cascading
+L0139| through these sources and cross-validating author information, the system achieves higher recall than
+L0140| any single-source approach while maintaining precision through multi-source confirmation.
+L0141| A critical preprocessing step addresses a common source of validation errors: the presence of LaTeX
+L0142| formatting commands within copied reference text. Researchers frequently paste references directly
+L0143| from LaTeX documents, which may contain commands such as \vspace, \hspace, \textit, or
+L0144| custom macros that interfere with parsing and search operations. The input preprocessing module au-
+L0145| tomatically filters these commands, extracting clean bibliographic text for subsequent processing and
+L0146| enabling seamless validation of references copied directly from manuscript source files without manual
+L0147| 3
+L0148| 
+L0149| cleaning.
+L0150| Figure 1 illustrates the complete verification pipeline from input to output generation, including the
+L0151| multi-source fallback mechanism.
+L0152| The verification process employs a multi-stage matching algorithm with cascading fallback designed
+L0153| to maximize both precision and recall across heterogeneous input formats and database coverage gaps.
+L0154| Algorithm 1 presents the pseudocode for the core verification procedure including the multi-source vali-
+L0155| dation logic.
+L0156| Algorithm 1 Multi-Source Reference Verification Algorithm
+L0157| Require: Reference query q, optional expected metadata E
+L0158| Ensure: Verification result with confidence score and validated metadata
+L0159| 1: q ←FILTERLATEXCOMMANDS(q)
+L0160| ▷Remove \vspace, \hspace, etc.
+L0161| 2: candidates ←CROSSREFQUERY(q, rows = 3)
+L0162| 3: if candidates = ∅then
+L0163| 4:
+L0164| candidates ←SEMANTICSCHOLARQUERY(q)
+L0165| 5: end if
+L0166| 6: bestMatch, bestScore ←EVALUATECANDIDATES(q, candidates)
+L0167| 7: issues ←DETECTISSUES(q, bestMatch)
+L0168| 8: if bestScore < 70 or |issues| > 0 then
+L0169| 9:
+L0170| ▷Initiate fallback validation
+L0171| 10:
+L0172| ssResult ←SEMANTICSCHOLARQUERY(q)
+L0173| 11:
+L0174| oaResult ←OPENALEXQUERY(q)
+L0175| 12:
+L0176| 13:
+L0177| ▷Cross-validate authors across sources
+L0178| 14:
+L0179| crossRefAuthors ←EXTRACTAUTHORS(bestMatch)
+L0180| 15:
+L0181| ssAuthors ←EXTRACTAUTHORS(ssResult)
+L0182| 16:
+L0183| oaAuthors ←EXTRACTAUTHORS(oaResult)
+L0184| 17:
+L0185| 18:
+L0186| confirmedAuthors ←crossRefAuthors ∩ssAuthors ∩oaAuthors
+L0187| 19:
+L0188| suspectAuthors ←(crossRefAuthors ∪ssAuthors ∪oaAuthors) \ confirmedAuthors
+L0189| 20:
+L0190| 21:
+L0191| if |confirmedAuthors| ≥2 then
+L0192| 22:
+L0193| bestScore ←bestScore + 10
+L0194| ▷Multi-source confirmation bonus
+L0195| 23:
+L0196| correctedMetadata ←MERGEMETADATA(bestMatch, ssResult, oaResult)
+L0197| 24:
+L0198| end if
+L0199| 25:
+L0200| 26:
+L0201| if |suspectAuthors| > 0 then
+L0202| 27:
+L0203| issues ←issues ∪{“Potential fabricated authors: ” + suspectAuthors}
+L0204| 28:
+L0205| end if
+L0206| 29: end if
+L0207| 30: confidence ←COMPUTEFINALSCORE(bestScore, issues)
+L0208| 31: apa, bibtex ←GENERATEOUTPUTS(correctedMetadata)
+L0209| 32: return {exists : bestScore > 50, confidence, issues, apa, bibtex, sources}
+L0210| 4
+L0211| 
+L0212| Reference Input
+L0213| Clean LaTeX Commands
+L0214| Parse Input
+L0215| BibTeX?
+L0216| Extract BibTeX Fields
+L0217| Free-text Query
+L0218| Construct Search Query
+L0219| CrossRef API Request
+L0220| Retrieve Top 3 Candidates
+L0221| Title Similarity
+L0222| (Levenshtein)
+L0223| Author Verification
+L0224| Journal & Year Matching
+L0225| Compute Confidence Score
+L0226| Score > 70%?
+L0227| Semantic Scholar API
+L0228| OpenAlex API
+L0229| Cross-validate Authors
+L0230| Corrected Citation
+L0231| Score > 80%?
+L0232| Verified
+L0233| Partial Match
+L0234| Generate APA + BibTeX
+L0235| Yes
+L0236| No
+L0237| No/Issues
+L0238| Mismatch
+L0239| Yes
+L0240| Yes
+L0241| No
+L0242| Figure 1: Multi-source reference validation workflow with fallback to Semantic Scholar and OpenAlex
+L0243| APIs.
+L0244| 5
+L0245| 
+L0246| String similarity computation relies on the Levenshtein distance metric, which quantifies the minimum
+L0247| number of single-character edits (insertions, deletions, substitutions) required to transform one string
+L0248| into another. For strings a and b, the normalized similarity score is computed as follows:
+L0249| similarity(a, b) = 1 −
+L0250| lev(a, b)
+L0251| max(|a|, |b|)
+L0252| (1)
+L0253| where lev(a, b) denotes the Levenshtein distance and |a|, |b| represent string lengths. Prior to compar-
+L0254| ison, strings undergo normalization through conversion to lowercase and removal of non-alphanumeric
+L0255| characters.
+L0256| Author matching addresses name format variability through family name extraction and contain-
+L0257| ment checking. The algorithm extracts family names from the primary source author metadata, verifies
+L0258| presence of each family name within the query string, computes author similarity as the proportion of
+L0259| matched authors, and detects potential fabricated authors—capitalized tokens in the query that match
+L0260| neither title words, journal name, year, nor any real author family name. When the fallback mechanism
+L0261| is triggered, the system performs cross-validation by comparing author lists across all queried sources.
+L0262| Authors that appear consistently across CrossRef, Semantic Scholar, and OpenAlex receive higher con-
+L0263| fidence scores, while authors appearing in only one source or in the query but not in any database are
+L0264| flagged as potentially fabricated. This multi-source confirmation is particularly effective at detecting
+L0265| LLM hallucinations, which frequently insert plausible-sounding but non-existent author names (Nicholas
+L0266| et al., 2025).
+L0267| The composite confidence score integrates component similarities with penalty adjustments and
+L0268| multi-source bonuses. When title similarity exceeds 80% but author similarity falls below 90%, the
+L0269| confidence is computed as:
+L0270| confidence = Stitle −0.5 × (100 −Sauthor)
+L0271| (2)
+L0272| For structured input with high matching across all fields, the score averages title, author, journal, and
+L0273| year similarities with an additional multi-source confirmation bonus:
+L0274| confidence = Stitle + Sauthor + Sjournal + Syear
+L0275| 4
+L0276| + βms
+L0277| (3)
+L0278| where βms ∈[0, 10] represents the bonus awarded when author information is validated across mul-
+L0279| tiple databases. Additional penalties are applied for detected issues: title mismatches (−20), author
+L0280| mismatches (−20), journal discrepancies (−10 to −20), and each detected fake author (−10 to −20).2
+L0281| 4
+L0282| Features and Usage
+L0283| The system provides a unified interface where both quick check and batch check functionality are ac-
+L0284| cessible from a single input area. Users enter references into a common text box, with mode selection
+L0285| determining the processing behavior. This design eliminates the need to navigate between different pages
+L0286| and streamlines the validation workflow. The quick check mode accepts free-form citation text in any
+L0287| standard format (APA, MLA, Chicago, etc.) or informal reference descriptions, with input preprocessing
+L0288| automatically filtering common LaTeX formatting commands to enable researchers to paste references
+L0289| directly from manuscript source files without manual cleaning. This mode is optimized for rapid veri-
+L0290| fication of individual references during manuscript preparation or peer review, returning results within
+L0291| seconds of query submission.
+L0292| For comprehensive bibliography audits, the batch check mode accepts multiple references either as
+L0293| structured BibTeX entries or as newline-separated citation lists. Upon initiating batch verification, a
+L0294| dedicated results view opens displaying progressive validation outcomes as each reference is processed.
+L0295| 2Threshold and penalty values were empirically calibrated to optimize discrimination between valid references and known
+L0296| hallucinations, with author-related discrepancies weighted more heavily given their stronger diagnostic signal for detecting
+L0297| AI-generated fabrications.
+L0298| 6
+L0299| 
+L0300| The system processes entries sequentially with rate limiting (800ms intervals) to comply with API usage
+L0301| policies, with real-time status updates for each reference.
+L0302| For each verified reference, the tool generates standardized output in two formats: APA-style cita-
+L0303| tions formatted according to APA 7th edition guidelines suitable for direct manuscript inclusion, and
+L0304| valid BibTeX records with automatically generated citation keys for LaTeX integration. Critically, these
+L0305| outputs derive from authoritative metadata retrieved from the scholarly databases rather than potentially
+L0306| erroneous input, ensuring correctly formatted citations with validated bibliographic details. The batch
+L0307| results interface provides two export options for validated references: a download function that exports
+L0308| all corrected BibTeX entries as a downloadable file ready for import into LaTeX projects or reference
+L0309| managers, and a copy function that transfers all corrected BibTeX entries to the clipboard for immediate
+L0310| pasting. These export features enable researchers to not only verify their bibliographies but also obtain
+L0311| clean, database-validated BibTeX records that can replace potentially erroneous original entries.
+L0312| 4.1
+L0313| Comparison with Existing Tools
+L0314| Table 1 summarizes the functional differences between the proposed tool and existing reference manage-
+L0315| ment systems.
+L0316| Table 1: Functional comparison with existing reference management tools
+L0317| Feature
+L0318| CheckIfExist
+L0319| Zotero
+L0320| Mendeley
+L0321| EndNote
+L0322| JabRef
+L0323| Reference organization
+L0324| –
+L0325| ✓
+L0326| ✓
+L0327| ✓
+L0328| ✓
+L0329| Bibliography formatting
+L0330| ✓
+L0331| ✓
+L0332| ✓
+L0333| ✓
+L0334| ✓
+L0335| Word processor integration
+L0336| –
+L0337| ✓
+L0338| ✓
+L0339| ✓
+L0340| ✓
+L0341| Cloud synchronization
+L0342| –
+L0343| ✓
+L0344| ✓
+L0345| ✓
+L0346| –
+L0347| BibTeX export
+L0348| ✓
+L0349| ✓
+L0350| ✓
+L0351| ✓
+L0352| ✓
+L0353| Immediate validation
+L0354| ✓
+L0355| –
+L0356| –
+L0357| –
+L0358| –
+L0359| Hallucination detection
+L0360| ✓
+L0361| –
+L0362| –
+L0363| –
+L0364| –
+L0365| Fake author detection
+L0366| ✓
+L0367| –
+L0368| –
+L0369| –
+L0370| –
+L0371| Batch verification
+L0372| ✓
+L0373| –
+L0374| –
+L0375| –
+L0376| –
+L0377| Multi-source validation
+L0378| ✓
+L0379| –
+L0380| –
+L0381| –
+L0382| –
+L0383| Corrected BibTeX output
+L0384| ✓
+L0385| –
+L0386| –
+L0387| –
+L0388| –
+L0389| Open source
+L0390| ✓
+L0391| ✓
+L0392| –
+L0393| –
+L0394| ✓
+L0395| Unlimited free usage
+L0396| ✓
+L0397| ✓
+L0398| ✓
+L0399| –
+L0400| ✓
+L0401| As the comparison demonstrates, the proposed system occupies a complementary position within
+L0402| the reference management ecosystem. It does not seek to replace comprehensive tools like Zotero but
+L0403| rather provides a specialized verification capability that these tools lack. Researchers can export their
+L0404| Zotero libraries as BibTeX files, validate them through the proposed interface, identify any problematic
+L0405| entries, and export corrected BibTeX records for reimport. Notably, while commercial hallucination
+L0406| detection services have emerged, many operate under freemium models that restrict the number of ver-
+L0407| ifications available without subscription. The present tool provides unlimited free verification, ensuring
+L0408| accessibility for researchers regardless of institutional resources.
+L0409| 5
+L0410| Conclusions
+L0411| The proposed system addresses several use cases within contemporary research workflows. Authors
+L0412| can validate reference lists prior to manuscript submission, particularly when bibliographies have been
+L0413| compiled across multiple sources or time periods, with the batch export functionality enabling rapid
+L0414| replacement of uncorrected entries with validated BibTeX records. Researchers using LLMs for liter-
+L0415| ature review assistance can immediately verify any suggested citations before incorporating them into
+L0416| 7
+L0417| 
+L0418| their work, addressing the documented phenomenon of hallucinated references in AI-generated content.
+L0419| Reviewers can efficiently audit citations in manuscripts under review, identifying potential fabrications
+L0420| warranting author clarification—a capability demonstrated to be necessary by the documented presence
+L0421| of hallucinated citations even in papers accepted at top-tier conferences (Goldman, 2026). Publishers can
+L0422| integrate reference validation into submission pipelines, particularly for manuscripts flagged by AI de-
+L0423| tection tools, with the multi-source validation providing higher confidence than single-database checks.
+L0424| Researchers conducting large-scale bibliometric analyses can filter potentially spurious references from
+L0425| datasets, ensuring the validity of citation network analyses (Ta¸skın, 2025).
+L0426| In conclusion, this paper has presented a practical, open-source solution for immediate bibliographic
+L0427| reference validation through multi-source verification against CrossRef, Semantic Scholar, and Ope-
+L0428| nAlex databases. While existing tools such as Zotero and Mendeley excel at reference organization and
+L0429| bibliography formatting, they do not address the critical need for citation authenticity verification—a
+L0430| need that has become increasingly urgent with the proliferation of AI-generated content in academic
+L0431| workflows and the documented infiltration of hallucinated citations into peer-reviewed publications at
+L0432| premier venues. By implementing a cascading validation architecture with cross-source author verifi-
+L0433| cation and providing instant verification results, the system enables researchers to validate citations at
+L0434| the speed of modern content production. The unified interface, automatic LaTeX command filtering, and
+L0435| BibTeX export functionality streamline integration into existing workflows. The tool complements rather
+L0436| than replaces existing reference management infrastructure, filling a specific gap in the scholarly toolkit.
+L0437| As AI writing assistants become increasingly prevalent, freely accessible tools that support human judg-
+L0438| ment in maintaining citation integrity become correspondingly important for preserving the reliability of
+L0439| scientific communication.
+L0440| Availability
+L0441| The tool is released under the MIT License and is available at: https://zabbonat.github.io/
+L0442| References-Validation/
+L0443| References
+L0444| Agrawal, A., Suzgun, M., Mackey, L., and Kalai, A. (2024). Do language models know when they’re
+L0445| hallucinating references? In Findings of the Association for Computational Linguistics: EACL 2024,
+L0446| pages 912–928.
+L0447| Alkaissi, H. and McFarlane, S. I. (2023). Artificial hallucinations in ChatGPT: Implications in scientific
+L0448| writing. Cureus, 15(2):e35179.
+L0449| Ammar, W., Groeneveld, D., Bhagavatula, C., Beltagy, I., Crawford, M., Downey, D., Dunkelberger, J.,
+L0450| Elgohary, A., Feldman, S., Ha, V., Kinney, R., Kohlmeier, S., Lo, K., Murray, T., Ooi, H.-H., Peters,
+L0451| M., Power, J., Skjonsberg, S., Wang, L., et al. (2018). Construction of the literature graph in Semantic
+L0452| Scholar. In Proceedings of the 2018 Conference of the North American Chapter of the Association for
+L0453| Computational Linguistics: Human Language Technologies, pages 84–91.
+L0454| Athaluri, S. A., Manthena, S. V., Kesapragada, V. S. R. K., Yarlagadda, V., and Duddumpudi, R. T.
+L0455| (2023). Exploring the boundaries of reality: Investigating the phenomenon of artificial intelligence
+L0456| hallucination. Cureus, 15(4):e37799.
+L0457| Céspedes, L., Kozlowski, D., Pradier, C., Sainte-Marie, M. H., Shokida, N. S., Benz, P., Poitras, C.,
+L0458| Ninkov, A. B., Ebrahimy, S., Ayeni, P., Filali, S., Li, B., and Larivière, V. (2025). Evaluating the
+L0459| linguistic coverage of OpenAlex: An assessment of metadata accuracy and completeness. Journal of
+L0460| the Association for Information Science and Technology, 76(6):884–895.
+L0461| 8
+L0462| 
+L0463| Dunford, R., Rosenblum, B., and Izzo Hunter, S. (2024). Using automated analysis of the bibliography
+L0464| to detect potential research integrity issues. Learned Publishing, 37(2):147–153.
+L0465| Garfield, E. (1972). Citation analysis as a tool in journal evaluation. Science, 178(4060):471–479.
+L0466| Goldman, S. (2026). NeurIPS, one of the world’s top academic AI conferences, accepted research papers
+L0467| with 100+ AI-hallucinated citations, new report claims. Fortune.
+L0468| Hendricks, G., Tkaczyk, D., Lin, J., and Feeney, P. (2020).
+L0469| Crossref: The sustainable source of
+L0470| community-owned scholarly metadata. Quantitative Science Studies, 1(1):414–427.
+L0471| Ji, Z., Lee, N., Frieske, R., Yu, T., Su, D., Xu, Y., Ishii, E., Bang, Y., Madotto, A., and Fung, P. (2023).
+L0472| Survey of hallucination in natural language generation. ACM Computing Surveys, 55(12):1–38.
+L0473| Jung, S. and Salado, A. (2025). Accuracy of citation patterns in the field of systems engineering: Benefits
+L0474| of MBSE. Systems Engineering, 29(1):63–81.
+L0475| Kratochvíl, J. (2017). Comparison of the accuracy of bibliographical references generated for medical
+L0476| citation styles by EndNote, Mendeley, RefWorks and Zotero. The Journal of Academic Librarianship,
+L0477| 43(1):57–66.
+L0478| MacRoberts, M. H. and MacRoberts, B. R. (1996).
+L0479| Problems of citation analysis.
+L0480| Scientometrics,
+L0481| 36(3):435–444.
+L0482| Merton, R. K. (1973). The Sociology of Science: Theoretical and Empirical Investigations. University
+L0483| of Chicago Press.
+L0484| Nicholas, D., Abrizah, A., Clark, D., Rodríguez-Bravo, B., Revez, J., Herman, E., ´Swigo´n, M., Xu, J.,
+L0485| and Watkinson, A. (2025). Early career researchers open-up on citations in respect to reputation, trust,
+L0486| ethics, AI and much more. Learned Publishing, 38(3).
+L0487| Priem, J., Piwowar, H., and Orr, R. (2022). OpenAlex: A fully-open index of scholarly works, authors,
+L0488| venues, institutions, and concepts. arXiv preprint arXiv:2205.01833.
+L0489| Siebers, R. and Holt, S. (2000). Accuracy of references in five leading medical journals. The Lancet,
+L0490| 356(9239):1445.
+L0491| Simkin, M. V. and Roychowdhury, V. P. (2003). Read before you cite! Complex Systems, 14(3):269–274.
+L0492| Strzelecki, A. (2024). ‘as of my last knowledge update’: How is content generated by ChatGPT infiltrat-
+L0493| ing scientific papers published in premier journals? Learned Publishing, 38(1).
+L0494| Ta¸skın, Z. (2025). Sustaining the “frozen footprints” of scholarly communication through open citations:
+L0495| An Annual Review of Information Science and Technology (ARIST) paper. Journal of the Association
+L0496| for Information Science and Technology, 77(1):23–39.
+L0497| Wager, E. and Middleton, P. (2008). Effects of technical editing in biomedical journals: A systematic
+L0498| review. JAMA, 287(21):2821–2824.
+L0499| Wright, M. and Armstrong, J. S. (2008). The ombudsman: Verification of citations: Fawlty towers of
+L0500| knowledge? Interfaces, 38(2):125–139.
+L0501| Zhu, L., Lai, Y., Xie, J., Mou, W., Huang, L., Qi, C., Yang, T., Jiang, A., Gan, W., Zeng, D., Tang, B.,
+L0502| Xiao, M., Chu, G., Liu, Z., Cheng, Q., Lin, A., and Luo, P. (2025). Evaluating the potential risks of
+L0503| employing large language models in peer review. Clinical and Translational Discovery, 5(4).
+L0504| 9

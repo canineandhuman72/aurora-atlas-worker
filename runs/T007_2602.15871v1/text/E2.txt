@@ -1,0 +1,701 @@
+6
+2
+0
+2
+
+n
+a
+J
+
+7
+2
+
+]
+L
+C
+.
+s
+c
+[
+
+1
+v
+1
+7
+8
+5
+1
+.
+2
+0
+6
+2
+:
+v
+i
+X
+r
+a
+
+CheckIfExist: Detecting Citation Hallucinations in the Era of
+AI-Generated Content
+
+Diletta Abbonato*
+
+Department of Culture, Politics and Society
+University of Turin
+
+Abstract
+
+The proliferation of large language models (LLMs) in academic workflows has introduced un-
+precedented challenges to bibliographic integrity, particularly through reference hallucination—the
+generation of plausible but non-existent citations. Recent investigations have documented the pres-
+ence of AI-hallucinated citations even in papers accepted at premier machine learning conferences
+such as NeurIPS and ICLR, underscoring the urgency of automated verification mechanisms. This
+paper presents CHECKIFEXIST, an open-source web-based tool designed to provide immediate ver-
+ification of bibliographic references through multi-source validation against CrossRef, Semantic
+Scholar, and OpenAlex scholarly databases. While existing reference management tools offer bibli-
+ographic organization capabilities, they do not provide real-time validation of citation authenticity.
+Commercial hallucination detection services, though increasingly available, often impose restrictive
+usage limits on free tiers or require substantial subscription fees. The proposed tool fills this gap
+by employing a cascading validation architecture with string similarity algorithms to compute multi-
+dimensional match confidence scores, delivering instant feedback on reference authenticity. The
+system supports both single-reference verification and batch processing of BibTeX entries through a
+unified interface, returning validated APA citations and exportable BibTeX records within seconds.
+
+Keywords: reference validation, citation verification, bibliographic integrity, LLM hallucination,
+scientometrics, research reproducibility
+
+1 Introduction
+
+This paper introduces CheckIfExist, an open-source tool for real-time validation of bibliographic refer-
+ences against multiple scholarly databases, designed to address the growing problem of citation halluci-
+nations in AI-generated academic content.1
+
+The integrity of scholarly communication fundamentally depends upon the accuracy and verifiability
+of bibliographic references. Citations serve multiple critical functions within the scientific ecosystem:
+they acknowledge intellectual debt, enable readers to trace the provenance of ideas, facilitate repro-
+ducibility through access to source materials, and form the basis for quantitative assessments of re-
+search impact (Garfield, 1972; Merton, 1973). The emergence of citation analysis as a cornerstone of
+scientometrics—from journal impact factors to h-indices—has further elevated the importance of cita-
+tion accuracy, as erroneous references can propagate through citation networks and distort bibliometric
+indicators (MacRoberts and MacRoberts, 1996; Ta¸skın, 2025).
+
+The rapid adoption of large language models in academic workflows has introduced a novel threat to
+bibliographic integrity: reference hallucination. These AI systems, trained on vast corpora of text, can
+generate citations that appear superficially plausible—featuring realistic author names, journal titles, and
+
+*diletta.abbonato@unito.it
+1Available at https://zabbonat.github.io/References-Validation/
+
+1
+
+publication years—yet correspond to no actual published work (Alkaissi and McFarlane, 2023; Athaluri
+et al., 2023). The phenomenon is particularly insidious because hallucinated references often exhibit
+the stylistic conventions of legitimate citations, rendering manual detection cognitively demanding and
+time-consuming (Dunford et al., 2024). The severity of this problem has been starkly illustrated by
+recent investigations at premier AI research conferences. An analysis of over 4,000 research papers
+accepted and presented at NeurIPS 2025 uncovered more than 100 AI-hallucinated citations across at
+least 53 papers—references that had passed peer review by three or more reviewers and entered the
+official conference proceedings (Goldman, 2026). These hallucinations ranged from fully fabricated
+citations with non-existent authors to subtle alterations of real papers, such as expanding author initials
+into guessed first names or paraphrasing titles. Similar findings emerged from papers under review at
+ICLR, where 50 hallucinated citations were identified before acceptance. Given that NeurIPS 2025 had
+an acceptance rate of 24.52% from over 21,500 submissions, the presence of fabricated references in
+accepted papers represents a significant breach of scholarly standards.
+
+The scholarly community has developed sophisticated tools for bibliographic management. Refer-
+ence managers such as Zotero, Mendeley, EndNote, and JabRef provide comprehensive functionality for
+organizing, storing, and formatting citations (Kratochvíl, 2017). These tools excel at importing meta-
+data from databases, synchronizing libraries across devices, generating formatted bibliographies, and
+integrating with word processors. However, these systems are fundamentally designed for organization
+rather than validation. When a researcher adds a reference—whether manually entered, imported from
+a PDF, or copied from an AI-generated text—these tools store the provided metadata without verifying
+its authenticity. A hallucinated reference with a fabricated DOI, non-existent journal, or invented author
+will be catalogued alongside legitimate citations without any indication of its spurious nature. Similarly,
+bibliographic databases such as Web of Science, Scopus, and Google Scholar provide search function-
+ality that can be used to verify references, but this requires manual querying of each citation—a process
+that scales poorly and interrupts the writing workflow. Commercial services for hallucination detection
+have emerged in response to the AI-generated content problem, but these typically operate under restric-
+tive freemium models: free tiers may limit users to a small number of verifications per day or month,
+while comprehensive access requires institutional or individual subscriptions that may be prohibitive for
+researchers in resource-constrained environments (Zhu et al., 2025).
+The tool presented in this paper addresses precisely this gap:
+
+it provides instant verification of
+reference authenticity through real-time queries to multiple scholarly databases—CrossRef, Semantic
+Scholar, and OpenAlex—returning validation results within seconds rather than requiring researchers to
+interrupt their work for manual database searches or navigate paywall barriers.
+
+2 Background and Motivation
+
+The architecture of modern science rests upon an implicit social contract: citations function as verifiable
+claims that connect new knowledge to its intellectual antecedents. This system operates as a distributed
+verification mechanism wherein each reference constitutes a traceable node in the broader network of
+scholarly communication (Merton, 1973). Yet this infrastructure has always been vulnerable to degrada-
+tion. Studies examining citation accuracy across disciplines have documented error rates ranging from
+25% to 54% of references containing at least one inaccuracy (Siebers and Holt, 2000; Wager and Mid-
+dleton, 2008), with consequences that extend well beyond individual papers. Citation errors generate
+negative externalities throughout the knowledge network: they misdirect subsequent researchers, waste
+resources when scholars attempt to locate non-existent sources, and—most critically—undermine the
+cumulative and self-correcting nature of scientific inquiry (Simkin and Roychowdhury, 2003; Jung and
+Salado, 2025). The propagation dynamics are particularly concerning, as mistakes in highly-cited works
+replicate across the literature through a process of “citation mutation” (Wright and Armstrong, 2008),
+suggesting that the reliability of the scholarly record exhibits path-dependent vulnerabilities.
+
+The deployment of large language models in academic workflows has fundamentally altered the
+calculus of this problem. Traditional citation errors arise primarily from transcription mistakes—an es-
+
+2
+
+sentially random process with error rates constrained by human attention costs. LLM hallucinations
+represent a categorically different phenomenon: systematic fabrications emerging from statistical regu-
+larities in language generation rather than from engagement with actual sources (Ji et al., 2023). These
+systems exploit the very conventions that make citations trustworthy, generating references that exhibit
+sophisticated verisimilitude—plausible author names in relevant fields, journals that publish on adja-
+cent topics, titles aligned with expected research trajectories. Empirical investigations have documented
+hallucination rates ranging from 6% to over 30% depending on model, prompting strategy, and domain
+(Agrawal et al., 2024), with fabrications often taking “chimeric” forms that blend elements from multiple
+real papers into single non-existent entries (Dunford et al., 2024).
+
+The economic implications merit careful consideration. The marginal cost of generating plausible-
+looking citations has collapsed to near zero, while the verification costs borne by readers, reviewers,
+and editors remain substantial. This asymmetry creates a classic market failure: the private benefits
+of rapid content production accrue to authors, while the costs of degraded information quality are dis-
+tributed across the entire scholarly community. Evidence already suggests that AI-generated content with
+undisclosed LLM usage is appearing in peer-reviewed journals indexed in Web of Science and Scopus,
+with many such papers subsequently accumulating citations (Strzelecki, 2024)—effectively laundering
+fabricated references into the legitimate scholarly record. The stochastic and scalable nature of these hal-
+lucinations necessitates verification mechanisms that can operate at comparable speed and scale, shifting
+the burden from costly human scrutiny to automated validation systems capable of querying authoritative
+metadata sources in real time.
+
+3 System Architecture
+
+The proposed system is implemented as a web-based application using React with TypeScript, ensuring
+cross-platform compatibility and eliminating installation barriers. The application architecture separates
+concerns into four primary modules: an input preprocessing service for LaTeX command filtering, a
+BibTeX parsing service for structured input processing, a multi-source search service implementing the
+cascading verification logic, and a presentation layer for result visualization and export functionality.
+
+The tool implements a cascading validation architecture that queries three complementary schol-
+arly databases. CrossRef serves as the primary source, providing access to metadata for over 140 mil-
+lion scholarly works registered through the Digital Object Identifier system and representing the most
+comprehensive source of standardized bibliographic metadata from thousands of publishers worldwide
+(Hendricks et al., 2020). Semantic Scholar, maintained by the Allen Institute for AI, functions as a
+fallback source indexing over 200 million academic papers with enhanced metadata including author
+disambiguation and citation context (Ammar et al., 2018). OpenAlex completes the validation cascade
+as a fully open scholarly metadata source aggregating data from CrossRef, PubMed, ORCID, arXiv, and
+other repositories, providing comprehensive coverage particularly for open-access and non-English pub-
+lications (Priem et al., 2022; Céspedes et al., 2025). This multi-source approach addresses a fundamental
+limitation of single-database validation: no individual scholarly database achieves complete coverage of
+the academic literature. CrossRef excels for DOI-registered works but may lack coverage of preprints,
+regional journals, or older publications; Semantic Scholar provides strong coverage of computer science
+and biomedical literature with enhanced disambiguation features; OpenAlex offers the broadest coverage
+by aggregating multiple sources, though metadata quality varies (Céspedes et al., 2025). By cascading
+through these sources and cross-validating author information, the system achieves higher recall than
+any single-source approach while maintaining precision through multi-source confirmation.
+
+A critical preprocessing step addresses a common source of validation errors: the presence of LaTeX
+formatting commands within copied reference text. Researchers frequently paste references directly
+from LaTeX documents, which may contain commands such as \vspace, \hspace, \textit, or
+custom macros that interfere with parsing and search operations. The input preprocessing module au-
+tomatically filters these commands, extracting clean bibliographic text for subsequent processing and
+enabling seamless validation of references copied directly from manuscript source files without manual
+
+3
+
+cleaning.
+
+Figure 1 illustrates the complete verification pipeline from input to output generation, including the
+
+multi-source fallback mechanism.
+
+The verification process employs a multi-stage matching algorithm with cascading fallback designed
+to maximize both precision and recall across heterogeneous input formats and database coverage gaps.
+Algorithm 1 presents the pseudocode for the core verification procedure including the multi-source vali-
+dation logic.
+
+Algorithm 1 Multi-Source Reference Verification Algorithm
+Require: Reference query q, optional expected metadata E
+Ensure: Verification result with confidence score and validated metadata
+
+▷ Remove \vspace, \hspace, etc.
+
+candidates ← SEMANTICSCHOLARQUERY(q)
+
+1: q ← FILTERLATEXCOMMANDS(q)
+2: candidates ← CROSSREFQUERY(q, rows = 3)
+3: if candidates = ∅ then
+4:
+5: end if
+6: bestM atch, bestScore ← EVALUATECANDIDATES(q, candidates)
+7: issues ← DETECTISSUES(q, bestM atch)
+8: if bestScore < 70 or |issues| > 0 then
+9:
+
+▷ Initiate fallback validation
+
+10:
+
+11:
+
+12:
+
+13:
+
+14:
+
+15:
+
+16:
+
+17:
+
+18:
+
+19:
+
+20:
+
+21:
+
+22:
+
+23:
+
+24:
+
+25:
+
+26:
+
+27:
+
+ssResult ← SEMANTICSCHOLARQUERY(q)
+oaResult ← OPENALEXQUERY(q)
+
+crossRef Authors ← EXTRACTAUTHORS(bestM atch)
+ssAuthors ← EXTRACTAUTHORS(ssResult)
+oaAuthors ← EXTRACTAUTHORS(oaResult)
+
+▷ Cross-validate authors across sources
+
+conf irmedAuthors ← crossRef Authors ∩ ssAuthors ∩ oaAuthors
+suspectAuthors ← (crossRef Authors ∪ ssAuthors ∪ oaAuthors) \ conf irmedAuthors
+
+if |conf irmedAuthors| ≥ 2 then
+bestScore ← bestScore + 10
+correctedM etadata ← MERGEMETADATA(bestM atch, ssResult, oaResult)
+
+▷ Multi-source confirmation bonus
+
+end if
+
+if |suspectAuthors| > 0 then
+
+issues ← issues ∪ {“Potential fabricated authors: ” + suspectAuthors}
+
+end if
+
+28:
+29: end if
+30: conf idence ← COMPUTEFINALSCORE(bestScore, issues)
+31: apa, bibtex ← GENERATEOUTPUTS(correctedM etadata)
+32: return {exists : bestScore > 50, conf idence, issues, apa, bibtex, sources}
+
+4
+
+Reference Input
+
+Clean LaTeX Commands
+
+Parse Input
+
+Extract BibTeX Fields
+
+Yes
+
+BibTeX?
+
+No
+
+Free-text Query
+
+Construct Search Query
+
+CrossRef API Request
+
+Retrieve Top 3 Candidates
+
+Title Similarity
+(Levenshtein)
+
+Author Verification
+
+Journal & Year Matching
+
+Compute Confidence Score
+
+Score > 70%?
+
+No/Issues
+
+Semantic Scholar API
+
+Yes
+
+Verified
+
+Yes
+
+Score > 80%?
+
+OpenAlex API
+
+Cross-validate Authors
+
+Mismatch
+
+Corrected Citation
+
+No
+
+Partial Match
+
+Generate APA + BibTeX
+
+Figure 1: Multi-source reference validation workflow with fallback to Semantic Scholar and OpenAlex
+APIs.
+
+5
+
+String similarity computation relies on the Levenshtein distance metric, which quantifies the minimum
+number of single-character edits (insertions, deletions, substitutions) required to transform one string
+into another. For strings a and b, the normalized similarity score is computed as follows:
+
+similarity(a, b) = 1 −
+
+lev(a, b)
+max(|a|, |b|)
+
+(1)
+
+where lev(a, b) denotes the Levenshtein distance and |a|, |b| represent string lengths. Prior to compar-
+ison, strings undergo normalization through conversion to lowercase and removal of non-alphanumeric
+characters.
+
+Author matching addresses name format variability through family name extraction and contain-
+ment checking. The algorithm extracts family names from the primary source author metadata, verifies
+presence of each family name within the query string, computes author similarity as the proportion of
+matched authors, and detects potential fabricated authors—capitalized tokens in the query that match
+neither title words, journal name, year, nor any real author family name. When the fallback mechanism
+is triggered, the system performs cross-validation by comparing author lists across all queried sources.
+Authors that appear consistently across CrossRef, Semantic Scholar, and OpenAlex receive higher con-
+fidence scores, while authors appearing in only one source or in the query but not in any database are
+flagged as potentially fabricated. This multi-source confirmation is particularly effective at detecting
+LLM hallucinations, which frequently insert plausible-sounding but non-existent author names (Nicholas
+et al., 2025).
+
+The composite confidence score integrates component similarities with penalty adjustments and
+multi-source bonuses. When title similarity exceeds 80% but author similarity falls below 90%, the
+confidence is computed as:
+
+confidence = Stitle − 0.5 × (100 − Sauthor)
+
+(2)
+
+For structured input with high matching across all fields, the score averages title, author, journal, and
+year similarities with an additional multi-source confirmation bonus:
+
+confidence =
+
+Stitle + Sauthor + Sjournal + Syear
+4
+
++ βms
+
+(3)
+
+where βms ∈ [0, 10] represents the bonus awarded when author information is validated across mul-
+title mismatches (−20), author
+tiple databases. Additional penalties are applied for detected issues:
+mismatches (−20), journal discrepancies (−10 to −20), and each detected fake author (−10 to −20).2
+
+4 Features and Usage
+
+The system provides a unified interface where both quick check and batch check functionality are ac-
+cessible from a single input area. Users enter references into a common text box, with mode selection
+determining the processing behavior. This design eliminates the need to navigate between different pages
+and streamlines the validation workflow. The quick check mode accepts free-form citation text in any
+standard format (APA, MLA, Chicago, etc.) or informal reference descriptions, with input preprocessing
+automatically filtering common LaTeX formatting commands to enable researchers to paste references
+directly from manuscript source files without manual cleaning. This mode is optimized for rapid veri-
+fication of individual references during manuscript preparation or peer review, returning results within
+seconds of query submission.
+
+For comprehensive bibliography audits, the batch check mode accepts multiple references either as
+structured BibTeX entries or as newline-separated citation lists. Upon initiating batch verification, a
+dedicated results view opens displaying progressive validation outcomes as each reference is processed.
+
+2Threshold and penalty values were empirically calibrated to optimize discrimination between valid references and known
+hallucinations, with author-related discrepancies weighted more heavily given their stronger diagnostic signal for detecting
+AI-generated fabrications.
+
+6
+
+The system processes entries sequentially with rate limiting (800ms intervals) to comply with API usage
+policies, with real-time status updates for each reference.
+
+For each verified reference, the tool generates standardized output in two formats: APA-style cita-
+tions formatted according to APA 7th edition guidelines suitable for direct manuscript inclusion, and
+valid BibTeX records with automatically generated citation keys for LaTeX integration. Critically, these
+outputs derive from authoritative metadata retrieved from the scholarly databases rather than potentially
+erroneous input, ensuring correctly formatted citations with validated bibliographic details. The batch
+results interface provides two export options for validated references: a download function that exports
+all corrected BibTeX entries as a downloadable file ready for import into LaTeX projects or reference
+managers, and a copy function that transfers all corrected BibTeX entries to the clipboard for immediate
+pasting. These export features enable researchers to not only verify their bibliographies but also obtain
+clean, database-validated BibTeX records that can replace potentially erroneous original entries.
+
+4.1 Comparison with Existing Tools
+
+Table 1 summarizes the functional differences between the proposed tool and existing reference manage-
+ment systems.
+
+Table 1: Functional comparison with existing reference management tools
+
+Feature
+
+CheckIfExist Zotero Mendeley EndNote
+
+JabRef
+
+Reference organization
+Bibliography formatting
+Word processor integration
+Cloud synchronization
+BibTeX export
+Immediate validation
+Hallucination detection
+Fake author detection
+Batch verification
+Multi-source validation
+Corrected BibTeX output
+Open source
+Unlimited free usage
+
+–
+✓
+–
+–
+✓
+✓
+✓
+✓
+✓
+✓
+✓
+✓
+✓
+
+✓
+✓
+✓
+✓
+✓
+–
+–
+–
+–
+–
+–
+✓
+✓
+
+✓
+✓
+✓
+✓
+✓
+–
+–
+–
+–
+–
+–
+–
+✓
+
+✓
+✓
+✓
+✓
+✓
+–
+–
+–
+–
+–
+–
+–
+–
+
+✓
+✓
+✓
+–
+✓
+–
+–
+–
+–
+–
+–
+✓
+✓
+
+As the comparison demonstrates, the proposed system occupies a complementary position within
+the reference management ecosystem. It does not seek to replace comprehensive tools like Zotero but
+rather provides a specialized verification capability that these tools lack. Researchers can export their
+Zotero libraries as BibTeX files, validate them through the proposed interface, identify any problematic
+entries, and export corrected BibTeX records for reimport. Notably, while commercial hallucination
+detection services have emerged, many operate under freemium models that restrict the number of ver-
+ifications available without subscription. The present tool provides unlimited free verification, ensuring
+accessibility for researchers regardless of institutional resources.
+
+5 Conclusions
+
+The proposed system addresses several use cases within contemporary research workflows. Authors
+can validate reference lists prior to manuscript submission, particularly when bibliographies have been
+compiled across multiple sources or time periods, with the batch export functionality enabling rapid
+replacement of uncorrected entries with validated BibTeX records. Researchers using LLMs for liter-
+ature review assistance can immediately verify any suggested citations before incorporating them into
+
+7
+
+their work, addressing the documented phenomenon of hallucinated references in AI-generated content.
+Reviewers can efficiently audit citations in manuscripts under review, identifying potential fabrications
+warranting author clarification—a capability demonstrated to be necessary by the documented presence
+of hallucinated citations even in papers accepted at top-tier conferences (Goldman, 2026). Publishers can
+integrate reference validation into submission pipelines, particularly for manuscripts flagged by AI de-
+tection tools, with the multi-source validation providing higher confidence than single-database checks.
+Researchers conducting large-scale bibliometric analyses can filter potentially spurious references from
+datasets, ensuring the validity of citation network analyses (Ta¸skın, 2025).
+
+In conclusion, this paper has presented a practical, open-source solution for immediate bibliographic
+reference validation through multi-source verification against CrossRef, Semantic Scholar, and Ope-
+nAlex databases. While existing tools such as Zotero and Mendeley excel at reference organization and
+bibliography formatting, they do not address the critical need for citation authenticity verification—a
+need that has become increasingly urgent with the proliferation of AI-generated content in academic
+workflows and the documented infiltration of hallucinated citations into peer-reviewed publications at
+premier venues. By implementing a cascading validation architecture with cross-source author verifi-
+cation and providing instant verification results, the system enables researchers to validate citations at
+the speed of modern content production. The unified interface, automatic LaTeX command filtering, and
+BibTeX export functionality streamline integration into existing workflows. The tool complements rather
+than replaces existing reference management infrastructure, filling a specific gap in the scholarly toolkit.
+As AI writing assistants become increasingly prevalent, freely accessible tools that support human judg-
+ment in maintaining citation integrity become correspondingly important for preserving the reliability of
+scientific communication.
+
+Availability
+
+The tool is released under the MIT License and is available at: https://zabbonat.github.io/
+References-Validation/
+
+References
+
+Agrawal, A., Suzgun, M., Mackey, L., and Kalai, A. (2024). Do language models know when they’re
+hallucinating references? In Findings of the Association for Computational Linguistics: EACL 2024,
+pages 912–928.
+
+Alkaissi, H. and McFarlane, S. I. (2023). Artificial hallucinations in ChatGPT: Implications in scientific
+
+writing. Cureus, 15(2):e35179.
+
+Ammar, W., Groeneveld, D., Bhagavatula, C., Beltagy, I., Crawford, M., Downey, D., Dunkelberger, J.,
+Elgohary, A., Feldman, S., Ha, V., Kinney, R., Kohlmeier, S., Lo, K., Murray, T., Ooi, H.-H., Peters,
+M., Power, J., Skjonsberg, S., Wang, L., et al. (2018). Construction of the literature graph in Semantic
+Scholar. In Proceedings of the 2018 Conference of the North American Chapter of the Association for
+Computational Linguistics: Human Language Technologies, pages 84–91.
+
+Athaluri, S. A., Manthena, S. V., Kesapragada, V. S. R. K., Yarlagadda, V., and Duddumpudi, R. T.
+(2023). Exploring the boundaries of reality: Investigating the phenomenon of artificial intelligence
+hallucination. Cureus, 15(4):e37799.
+
+Céspedes, L., Kozlowski, D., Pradier, C., Sainte-Marie, M. H., Shokida, N. S., Benz, P., Poitras, C.,
+Ninkov, A. B., Ebrahimy, S., Ayeni, P., Filali, S., Li, B., and Larivière, V. (2025). Evaluating the
+linguistic coverage of OpenAlex: An assessment of metadata accuracy and completeness. Journal of
+the Association for Information Science and Technology, 76(6):884–895.
+
+8
+
+Dunford, R., Rosenblum, B., and Izzo Hunter, S. (2024). Using automated analysis of the bibliography
+
+to detect potential research integrity issues. Learned Publishing, 37(2):147–153.
+
+Garfield, E. (1972). Citation analysis as a tool in journal evaluation. Science, 178(4060):471–479.
+
+Goldman, S. (2026). NeurIPS, one of the world’s top academic AI conferences, accepted research papers
+
+with 100+ AI-hallucinated citations, new report claims. Fortune.
+
+Hendricks, G., Tkaczyk, D., Lin, J., and Feeney, P. (2020). Crossref: The sustainable source of
+
+community-owned scholarly metadata. Quantitative Science Studies, 1(1):414–427.
+
+Ji, Z., Lee, N., Frieske, R., Yu, T., Su, D., Xu, Y., Ishii, E., Bang, Y., Madotto, A., and Fung, P. (2023).
+
+Survey of hallucination in natural language generation. ACM Computing Surveys, 55(12):1–38.
+
+Jung, S. and Salado, A. (2025). Accuracy of citation patterns in the field of systems engineering: Benefits
+
+of MBSE. Systems Engineering, 29(1):63–81.
+
+Kratochvíl, J. (2017). Comparison of the accuracy of bibliographical references generated for medical
+citation styles by EndNote, Mendeley, RefWorks and Zotero. The Journal of Academic Librarianship,
+43(1):57–66.
+
+MacRoberts, M. H. and MacRoberts, B. R. (1996). Problems of citation analysis. Scientometrics,
+
+36(3):435–444.
+
+Merton, R. K. (1973). The Sociology of Science: Theoretical and Empirical Investigations. University
+
+of Chicago Press.
+
+Nicholas, D., Abrizah, A., Clark, D., Rodríguez-Bravo, B., Revez, J., Herman, E., ´Swigo´n, M., Xu, J.,
+and Watkinson, A. (2025). Early career researchers open-up on citations in respect to reputation, trust,
+ethics, AI and much more. Learned Publishing, 38(3).
+
+Priem, J., Piwowar, H., and Orr, R. (2022). OpenAlex: A fully-open index of scholarly works, authors,
+
+venues, institutions, and concepts. arXiv preprint arXiv:2205.01833.
+
+Siebers, R. and Holt, S. (2000). Accuracy of references in five leading medical journals. The Lancet,
+
+356(9239):1445.
+
+Simkin, M. V. and Roychowdhury, V. P. (2003). Read before you cite! Complex Systems, 14(3):269–274.
+
+Strzelecki, A. (2024). ‘as of my last knowledge update’: How is content generated by ChatGPT infiltrat-
+
+ing scientific papers published in premier journals? Learned Publishing, 38(1).
+
+Ta¸skın, Z. (2025). Sustaining the “frozen footprints” of scholarly communication through open citations:
+An Annual Review of Information Science and Technology (ARIST) paper. Journal of the Association
+for Information Science and Technology, 77(1):23–39.
+
+Wager, E. and Middleton, P. (2008). Effects of technical editing in biomedical journals: A systematic
+
+review. JAMA, 287(21):2821–2824.
+
+Wright, M. and Armstrong, J. S. (2008). The ombudsman: Verification of citations: Fawlty towers of
+
+knowledge? Interfaces, 38(2):125–139.
+
+Zhu, L., Lai, Y., Xie, J., Mou, W., Huang, L., Qi, C., Yang, T., Jiang, A., Gan, W., Zeng, D., Tang, B.,
+Xiao, M., Chu, G., Liu, Z., Cheng, Q., Lin, A., and Luo, P. (2025). Evaluating the potential risks of
+employing large language models in peer review. Clinical and Translational Discovery, 5(4).
+
+9
