@@ -1,0 +1,17 @@
+#table	T2
+#caption_e1_line	426
+#e1_lines	430-489
+#e2_lines	579-635
+#avg_rule	Overall Score	PAR	OPC	FAP	FAS
+#note	* marks a cell printed bold in tabular 3 of raw/paper.html. No underline is printed in this table.
+#note	The printed dash "-" is kept as printed: it is a printed value, not an empty cell, so it is not NA.
+Method	PAR	OPC	FAP	FAS	Overall Score
+Vanilla Prompt	58.89	98.89	40.30	43.75	60.46
+RACE(Full)	71.33*	99.54	60.24*	59.12*	72.56*
+- No Criteria Weights	70.67	99.62	59.83	56.27	71.60
+- No Dim Weights	70.89	99.54	60.11	57.22	71.94
+- No Weights	71.11	99.69*	59.46	58.17	72.11
+- No Reference	66.56	97.46	57.51	51.23	68.19
+Reverse Position	69.56	97.20	56.75	55.49	69.75
+Static Criteria	68.33	98.73	57.86	57.70	70.65
+Human Inter-Agreement	68.44	-	-	-	-

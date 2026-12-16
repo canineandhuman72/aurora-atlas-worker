@@ -1,0 +1,11 @@
+#table	T3
+#caption_e1_line	509
+#e1_lines	513-547
+#e2_lines	684-712
+#avg_rule	Overall	PAR	OPC	FAP	FAS
+#note	* marks a cell printed bold in tabular 4 of raw/paper.html. No underline is printed in this table.
+Judge LLM	PAR	OPC	FAP	FAS	Overall	Avg. Cost ($)
+Gemini 2.5 Pro Preview	71.33*	99.54*	60.24*	59.12	72.56*	0.13
+o3	68.11	96.22	57.64	52.36	68.58	0.37
+o4-mini	70.89	97.06	59.54	59.02	71.63	0.04*
+Claude 3.7 Sonnet	70.78	96.53	58.22	63.61*	72.28	0.47
