@@ -13,6 +13,7 @@ import os
 import re
 import sys
 import unicodedata
+import urllib.parse
 import zipfile
 
 NUM = re.compile(r"(?<![\w.])\d[\d,]*(?:\.\d+)?%?(?![\w])")
@@ -365,18 +366,70 @@ def g6(run):
     finish(run, "G6", rep, [])
 
 
+ALLOWED_HOSTS = {"arxiv.org", "export.arxiv.org", "github.com", "huggingface.co", "openreview.net"}
+
+
+def _host_allowed(url):
+    h = (urllib.parse.urlparse(url).hostname or "").lower()
+    return h in ALLOWED_HOSTS or (h.startswith("www.") and h[4:] in ALLOWED_HOSTS)
+
+
 def g7(run):
+    """Repo facts. Kit v1.2: a refused fetch and a link whose host is off the allowlist are recorded as
+    facts (fetch_refused, link_off_allowlist) instead of blocking the run; Leo fetches those himself."""
     probs, rep = [], []
     rows, p = read_tsv(os.path.join(run, "logs", "repo_facts.tsv"), ["fact", "value", "raw_file", "note"])
     probs += p
-    for r in rows or []:
-        f = os.path.join(run, r["raw_file"])
-        if not r["raw_file"].startswith("raw/") or not os.path.exists(f):
-            probs.append(f"{r['fact']}: raw_file {r['raw_file']!r} missing")
+    rows = rows or []
+    prov_path = os.path.join(run, "provenance.tsv")
+    prov, pp = read_tsv(prov_path, ["utc", "kind", "url", "final_url", "http_status", "bytes", "sha256",
+                                    "saved_as"]) if os.path.exists(prov_path) else ([], [])
+    probs += pp
+    pages = [r for r in (prov or []) if r["kind"] == "page"]
+    ok_urls = {r["url"] for r in pages if r["http_status"] == "200"}
+    cited, refused, offlist = set(), set(), set()
+    for r in rows:
+        fact, val, rf = r["fact"], r["value"], r["raw_file"]
+        if fact == "fetch_refused":
+            match = [x for x in pages if x["url"] == val]
+            if rf != "provenance.tsv":
+                probs.append(f"fetch_refused {val!r}: raw_file must be provenance.tsv")
+            elif not match:
+                probs.append(f"fetch_refused {val!r}: no page fetch of that exact URL in provenance.tsv")
+            elif val in ok_urls:
+                probs.append(f"fetch_refused {val!r}: that URL was also fetched with status 200; cite that page instead")
+            else:
+                refused.add(val)
+                rep.append(f"REFUSED (Leo fetches): {val} status " + ",".join(x["http_status"] for x in match))
             continue
-        if norm(r["value"]).lower() not in norm(open(f, encoding="utf-8", errors="replace").read()).lower():
-            probs.append(f"{r['fact']}: value {r['value']!r} not found in {r['raw_file']}")
-    rep.append(f"repo facts {len(rows or [])}")
+        if fact == "link_off_allowlist":
+            f = os.path.join(run, rf)
+            if not (rf.startswith("raw/") or rf.startswith("text/")) or not os.path.exists(f):
+                probs.append(f"link_off_allowlist {val!r}: raw_file {rf!r} must be an existing raw/ or text/ file")
+            elif not re.match(r"https?://", val):
+                probs.append(f"link_off_allowlist {val!r}: value must be the full URL")
+            elif _host_allowed(val):
+                probs.append(f"link_off_allowlist {val!r}: host is on the allowlist; fetch it with fetch_arxiv.py page")
+            elif norm(val).lower() not in norm(open(f, encoding="utf-8", errors="replace").read()).lower():
+                probs.append(f"link_off_allowlist {val!r}: URL not found in {rf}")
+            else:
+                offlist.add(val)
+                rep.append(f"OFF-ALLOWLIST (Leo fetches): {val}")
+            continue
+        f = os.path.join(run, rf)
+        if not rf.startswith("raw/") or not os.path.exists(f):
+            probs.append(f"{fact}: raw_file {rf!r} missing")
+            continue
+        cited.add(rf)
+        if norm(val).lower() not in norm(open(f, encoding="utf-8", errors="replace").read()).lower():
+            probs.append(f"{fact}: value {val!r} not found in {rf}")
+    for x in pages:
+        if x["http_status"] == "200":
+            if x["saved_as"] not in cited:
+                probs.append(f"page {x['url']} was saved as {x['saved_as']} but no repo_facts row cites it")
+        elif x["url"] not in ok_urls and x["url"] not in refused:
+            probs.append(f"page {x['url']} returned {x['http_status']}; add a fetch_refused row for it")
+    rep.append(f"repo facts {len(rows)} (refused {len(refused)}, off-allowlist {len(offlist)})")
     finish(run, "G7", rep, probs)
 
 
