@@ -1,0 +1,40 @@
+table	row_label	column	printed_value	mark
+T1	Claude-3.7-Sonnet w/Search	RACE / Overall	40.67	bold
+T1	Claude-3.7-Sonnet w/Search	RACE / Comp.	38.99	bold
+T1	Claude-3.7-Sonnet w/Search	RACE / Depth	37.66	bold
+T1	Claude-3.7-Sonnet w/Search	RACE / Inst.	45.77	bold
+T1	Claude-3.7-Sonnet w/Search	FACT / C. Acc.	93.68	underline
+T1	Claude-3.7-Sonnet w/Search	FACT / E. Cit.	32.48	underline
+T1	Claude-3.5-Sonnet w/Search	FACT / C. Acc.	94.04	bold
+T1	Perplexity-Sonar-Reasoning-Pro(high)	RACE / Overall	40.22	underline
+T1	Perplexity-Sonar-Reasoning-Pro(high)	RACE / Comp.	37.38	underline
+T1	Perplexity-Sonar-Reasoning-Pro(high)	RACE / Inst.	45.66	underline
+T1	Perplexity-Sonar-Reasoning-Pro(high)	RACE / Read.	44.74	bold
+T1	Perplexity-Sonar-Reasoning(high)	RACE / Depth	36.73	underline
+T1	Perplexity-Sonar-Reasoning(high)	RACE / Read.	44.35	underline
+T1	Gemini-2.5-Pro-Grounding	FACT / E. Cit.	32.88	bold
+T1	Grok Deeper Search	FACT / C. Acc.	83.59	underline
+T1	Perplexity Deep Research	FACT / C. Acc.	90.24	bold
+T1	Gemini-2.5-Pro Deep Research	RACE / Overall	48.88	bold
+T1	Gemini-2.5-Pro Deep Research	RACE / Comp.	48.53	bold
+T1	Gemini-2.5-Pro Deep Research	RACE / Depth	48.50	bold
+T1	Gemini-2.5-Pro Deep Research	RACE / Inst.	49.18	underline
+T1	Gemini-2.5-Pro Deep Research	RACE / Read.	49.44	bold
+T1	Gemini-2.5-Pro Deep Research	FACT / E. Cit.	111.21	bold
+T1	OpenAI Deep Research	RACE / Overall	46.98	underline
+T1	OpenAI Deep Research	RACE / Comp.	46.87	underline
+T1	OpenAI Deep Research	RACE / Depth	45.25	underline
+T1	OpenAI Deep Research	RACE / Inst.	49.27	bold
+T1	OpenAI Deep Research	RACE / Read.	47.14	underline
+T1	OpenAI Deep Research	FACT / E. Cit.	40.79	underline
+T2	RACE(Full)	PAR	71.33	bold
+T2	RACE(Full)	FAP	60.24	bold
+T2	RACE(Full)	FAS	59.12	bold
+T2	RACE(Full)	Overall Score	72.56	bold
+T2	- No Weights	OPC	99.69	bold
+T3	Gemini 2.5 Pro Preview	PAR	71.33	bold
+T3	Gemini 2.5 Pro Preview	OPC	99.54	bold
+T3	Gemini 2.5 Pro Preview	FAP	60.24	bold
+T3	Gemini 2.5 Pro Preview	Overall	72.56	bold
+T3	o4-mini	Avg. Cost ($)	0.04	bold
+T3	Claude 3.7 Sonnet	FAS	63.61	bold

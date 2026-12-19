@@ -1,0 +1,5 @@
+logged 157, skipped 131, table lines exempt 181, body lines 1-1083, uncovered tokens 0
+PROBLEMS:
+N095: quote has 3 words (need 5 to 25)
+N096: quote has 3 words (need 5 to 25)
+GATE G3 FAIL 2

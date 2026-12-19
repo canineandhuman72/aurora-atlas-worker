@@ -1,0 +1,44 @@
+num_id	value	e1_line	e2_line	e3_line	kind	quote
+N001	10	13	16	44	count	candidates uniformly. In a unified shared-candidate-pool evaluation across 10 random seeds and 10
+N002	72	19	22	44	count	A blinded external-judge robustness check on a balanced 72-item sample supports
+N003	2026	49	57	32	date	arXiv:2607.14118v1 [cs.CL] 9 May 2026
+N004	10	64	73	44	count	Across 10 seeds and 10 research-ideation environments, we find a
+N005	10	78	93	72	count	and micro-triage refinement across 10 seeds and 10 research-ideation environments in a unified
+N006	10	92	111	88	count	Our final experiments use 10 research-ideation environments: human-AI collaboration,
+N007	16	150	181	124	setting	contains 16 raw candidates per topic. All strategies in the
+N008	0.65	185	219	164	setting	are unavailable. The final configuration uses λ = 0.65 and selects k = 4 candidates for heavy
+N009	10	192	227	172	setting	amicro(c) = (10 -rmicro(c)) + 2n(c) + v(c) -3f(c),
+N010	768	210	249	190	setting	0.6 for refinement. Heavy generation uses up to 768 new tokens. Judge
+N011	256	211	250	190	setting	calls use up to 256 new tokens for single scoring and 1536 tokens
+N012	1536	211	250	190	setting	to 256 new tokens for single scoring and 1536 tokens for batched scoring.
+N013	10	213	252	194	count	We run 10 seeds. For each seed and research environment, all
+N014	10	216	255	194	count	primary strategy groups with 10 runs each. This design isolates the effect of
+N015	0.82	220	259	198	setting	2019] with a near-duplicate threshold of 0.82. We report duplicate rate as a portfolio-level failure
+N016	6.0	224	263	202	setting	threshold is 6.0. We treat LLM judging as a proxy rather
+N017	10	234	273	206	count	We report means and confidence intervals over 10 seeds. Random-k results average five random subset
+N018	10	239	279	214	count	Table 1: Main portfolio results across 10 seeds and 10 research-ideation environments under a unified
+N019	21.8	289	338	212	result	nonduplicate ideas. Fixed refinement works, producing 21.8 strong nonduplicate ideas on average, but budgeted subset
+N020	115.4	302	353	304	cost	115.4k to 105.0k tokens. MMR-k nearly matches random-k in
+N021	105.0	302	353	304	cost	115.4k to 105.0k tokens. MMR-k nearly matches random-k in total cost,
+N022	22.18	303	354	304	result	from 22.18 to 23.70 and lowering duplicate rate from 0.186
+N023	23.70	303	354	304	result	from 22.18 to 23.70 and lowering duplicate rate from 0.186 to 0.172.
+N024	0.186	303	354	304	result	22.18 to 23.70 and lowering duplicate rate from 0.186 to 0.172.
+N025	0.172	303	354	304	result	23.70 and lowering duplicate rate from 0.186 to 0.172.
+N026	40	305	357	308	count	Random-k and MMR-k reduce downstream cost by refining 40 selected candidates per seed rather than uniformly
+N027	50	306	358	308	count	refining all 50 final candidates. Micro-low also refines 40 candidates, but
+N028	40	306	358	308	count	refining all 50 final candidates. Micro-low also refines 40 candidates, but pays an extra micro-triage cost and
+N029	10	343	376	306	count	the y-axis shows mean research-strong nonduplicate ideas across 10 seeds and 10 research-ideation environments.
+N030	1.9	360	401	346	result	result. Compared with fixed refine all, MMR produces 1.9 more strong
+N031	895	361	402	346	cost	on average, lowers cost per strong nonduplicate by 895 tokens, and lowers duplicate rate by 0.066.
+N032	0.066	361	402	346	result	by 895 tokens, and lowers duplicate rate by 0.066.
+N033	10	362	403	346	count	fixed refinement on cost per strong nonduplicate in 9/10 seeds and on duplicate rate in 10/10 seeds.
+N034	1.52	363	405	348	result	Compared with random-k, MMR produces 1.52 more strong nonduplicate ideas on average and lowers
+N035	367	364	406	348	cost	nonduplicate by 367 tokens, while increasing total end-to-end cost by only
+N036	211	364	406	348	cost	tokens, while increasing total end-to-end cost by only 211 tokens on average. This is the central
+N037	72	392	420	358	count	Table 3: Blinded external-judge validation on a balanced 72-item sample. Scores are averaged over four independent-
+N038	72	419	452	354	count	cross-model robustness check on a balanced 72-item validation packet sampled from the unified final run.
+N039	12	420	453	354	count	contains 12 ideas per strategy, hides strategy labels, and asks
+N040	6.87	424	458	356	result	The average composite score of refined strategies is 6.87, compared
+N041	5.31	425	459	356	result	with 5.31 for raw or reranked strategies, a 1.55-point gap
+N042	1.55	425	459	356	result	with 5.31 for raw or reranked strategies, a 1.55-point gap on the 1-9 quality scale. This supports
+N043	100	501	546	436	count	conduct a large-scale human study with over 100 NLP researchers and find that LLM-generated ideas can

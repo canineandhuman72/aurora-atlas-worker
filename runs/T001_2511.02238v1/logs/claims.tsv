@@ -1,0 +1,43 @@
+claim_id	kind	e1_lines	quote	note
+C001	method	27-29	we propose the Deep Ideation framework, which integrates a scientific network that not only captures keyword co-occurrence but also incorporates contextual relationships between keywords	abstract
+C002	result	36-38	Experimental results across multiple AI domains show that our approach significantly improves the overall quality of generated ideas by 10.67% compared to other methods	abstract
+C003	human_eval	39-40	Human evaluation highlights the practical value of the generated ideas in supporting scientific research	abstract
+C004	release	41-42	the effectiveness of each component of the workflow. Code repo is available at https://github.com/kyZhao-1/Deep-Ideation.	abstract; code link
+C005	other	72-73	Although enabling LLMs to continuously interact with the scientific network is promising, it is non-trivial to achieve this	introduction; stated difficulty
+C006	data	77-77	To construct the scientific concept network, we crawled approximately 100,000 PDFs from the past	introduction; corpus size
+C007	method	91-92	Finally, we fine-tune the LLM using publicly available review data, enabling it to provide feedback on the generated ideas through a scientifically grounded perspective	introduction; review model
+C008	result	94-95	The results demonstrate a significant improvement in idea generation, with our approach outperforming the best baseline by an average of 10.25% across four AI domains	introduction
+C009	human_eval	96-98	a human evaluation was conducted to assess the practical impact of our approach, where the generated idea proposals were found to provide genuine inspiration and value to researchers	introduction
+C010	eval_protocol	98-100	Furthermore, we conducted ablation studies and a case study, which validated the effectiveness of each module in the Deep Ideation workflow	introduction
+C011	data	102-103	We collect approximately 100,000 papers from ten major AI conferences over the past decade	introduction; contributions list
+C012	release	104-105	This dataset will be made publicly available for the research community to foster further collaboration and exploration	introduction; contributions list
+C013	data	109-110	We create a review dataset derived from real-world reviewer feedback, and use this dataset to train a critic model which guides the ideation process under expert-level evaluation	introduction; contributions list
+C014	method	194-195	Formally, let G = (V, E) denote the scientific network, where V = {v1, v2, . . . , vn} represents the set of nodes corresponding to keywords	section 2.1
+C015	other	209-212	we define scientific ideation as the process through which an initial set of keywords, representing key concepts in the research domain, is transformed into an idea proposal that meaningfully synthesizes these concepts in an innovative way	section 2.2
+C016	method	256-257	To generate scientifically grounded ideas, we propose the Deep Ideation Framework, which integrates a scientific network with LLM Agents for dynamic interaction	section 3.1
+C017	method	264-265	we introduce a Review Model, trained on publicly available review data, which critically evaluates the novelty and feasibility of the generated ideas	section 3.1
+C018	method	273-273	The Scientific Network is constructed based on the definition provided in Section 2.1.	section 3.2
+C019	method	299-300	The process begins with an initial set of keywords K0 = {k1, k2, . . . , kn}, which are refined by identifying and analyzing their neighboring terms within the scientific network	section 3.3.1 EXPLORE
+C020	setting	302-303	we limit the selection to the m neighboring terms, where m is a predefined maximum number	section 3.3.1 EXPLORE
+C021	method	317-318	the Keyword Selection Module is tasked with selecting the most significant keyword knew to add to the current set Kt	section 3.3.2 EXPAND
+C022	setting	412-412	The Evolve Mechanism triggers when the keyword set reaches a predefined length Lmax.	section 3.3.3 EVOLVE
+C023	method	445-447	This simulated reasoning is structured into training data to fine-tune the LLM, aligning its evaluations with peer review standards	section 3.4 CRITIC MODEL
+C024	data	454-455	we curated a collection of about 100,000 research papers from major AI conferences over the past decade	section 4.1 dataset
+C025	baseline	457-458	We compare our approach with several prominent methods in AI-driven scientific discovery, including Sci. Net. Emb.	section 4.1 baselines
+C026	baseline	460-461	and papers accepted in the latest year from major AI conferences	section 4.1 baselines
+C027	setting	462-463	In the Deep Ideation framework, we use GPT-4o-mini for all the components, while Qwen3-8B is used for Critic model	section 4.1 implementation
+C028	eval_protocol	463-465	We evaluate the novelty and feasibility of the generated ideas using five advanced models: GPT-4o, Gemini-2.5-Flash, Grok-3, DeepSeek-V3.1, and Qwen3-235B-A22B. The final performance score is averaged across these models	section 4.1 implementation
+C029	result	619-621	Specifically, Deep Ideation shows a substantial increase in the Avg. score: 10.92% in the DL domain, 9.48% in the NLP domain	section 4.2.1 Table 1
+C030	result	624-625	Additionally, Deep Ideation surpasses the level of many AI conference accepted papers in several domains	section 4.2.1 Table 1
+C031	human_eval	633-634	To further evaluate the effectiveness of the Deep Ideation framework, a human evaluation is conducted involving 54 researchers	section 4.2.2 Table 2
+C032	result	788-788	The results shows that our method consistently outperformed the best baseline	section 4.2.2 Table 2
+C033	human_eval	789-790	One participant notes that the ideas generated by Deep Ideation are	section 4.2.2 participant comment
+C034	eval_protocol	794-795	To validate the effectiveness of each module in Deep Ideation, we conducted an ablation study. The results of this experiment are presented in Table 3	section 4.3 Table 3
+C035	result	866-867	removing the evolve mechanism (w/o Evolve) results in a noticeable decline in performance across all domains	section 4.3 Table 3
+C036	result	871-872	Without the critic model, the idea generation process lacks evaluative guidance, causing the evolution of ideas to become directionless and blind	section 4.3 Table 3
+C037	other	880-881	multi-face forgery detection and deepfake prevention, the dual-task model innovatively combines face detection and segmentation with reinforcement learning	section 4.4 case study
+C038	other	928-929	ResearchAgent Baek et al. (2024) combines LLMs with symbolic knowledge graphs to iteratively propose, refine, and simulate experimental designs	section 5.1
+C039	other	938-939	like SciMON Wang et al. (2024a) and ResearchAgent Baek et al. (2024) have utilized iterative processes, where LLMs refine hypotheses by continuously incorporating new literature	section 5.2
+C040	result	956-957	Our experiments across various AI research domains demonstrate significant improvements in both novelty and feasibility, highlighting the effectiveness of our approach	section 6 conclusion
+C041	limitation	1-960	NONE-FOUND	searched E1 body lines 1-960 for: limitation, limitations, future work, drawback, caveat, weakness, threat, shortcoming. Hits: line 339 (review text shown inside Figure 3), line 349 (Figure 3 text), line 907 (generated idea text inside Figure 4). None is a limitations statement of this paper.
+C042	ethics	1-960	NONE-FOUND	searched E1 body lines 1-960 for: ethic, consent, privacy, broader impact, harm, misuse, bias, risk, IRB, compensat. Hits: lines 883 and 906 (generated idea text inside the Figure 4 case study).

@@ -1,0 +1,51 @@
+num_id	value	e1_line	e2_line	e3_line	kind	quote
+N001	21	54	1389	32	date	arXiv:2511.16997v1 [cs.AI] 21 Nov 2025
+N002	2025	54	1313	32	date	arXiv:2511.16997v1 [cs.AI] 21 Nov 2025
+N003	2024	314	304	179	date	Storage and Indexing: This extracted ”cognitive evolution” (e.g., “In 2024, my focus
+N004	2024	361	357	207	date	the relevant cognitive context or intellectual period (e.g., “In 2024 my
+N005	10	630	627	334	setting	conditions: 10 candidates and 30 candidates per task.
+N006	30	630	627	334	setting	conditions: 10 candidates and 30 candidates per task.
+N007	200	652	652	349	data	data retrieved from the OpenAlex API. A total of 200 authors
+N008	30	653	653	349	data	sampled across diverse scientific domains. For each author, between 30 and 60
+N009	60	653	653	349	data	diverse scientific domains. For each author, between 30 and 60
+N010	10	663	664	352	setting	tasks are formulated as 10-choice multiple-choice questions, where each option is a title–abstract
+N011	10	682	684	356	setting	and F1-score. Style-based questions were 10-choice multiple selections, evaluated by Hit Rate@1
+N012	71.99%	774	795	528	result	71.99% Accuracy and 68.41% F1-Score. This surpasses the strongest baseline,
+N013	68.41%	774	795	528	result	71.99% Accuracy and 68.41% F1-Score. This surpasses the strongest baseline, HippoRAG, by
+N014	2.4	775	796	528	result	over 2.4 and 6.8 points, respectively. For GPT-4o-mini, our method reaches
+N015	6.8	775	796	528	result	over 2.4 and 6.8 points, respectively. For GPT-4o-mini, our method reaches the top
+N016	68.72%	776	797	528	result	68.72% while maintaining a competitive F1-Score. These results confirm the
+N017	49.30%	779	800	528	result	leads by a wide margin. For Qwen3-14B, it achieves 49.30% Accuracy,
+N018	72.96%	780	801	528	result	72.96% Hit@3, and 82.68% Hit@5. This shows that our Persona
+N019	82.68%	780	801	528	result	72.96% Hit@3, and 82.68% Hit@5. This shows that our Persona Schema effectively captures
+N020	52.39%	782	803	528	result	GPT-4o-mini, with 52.39% Accuracy and 68.73% Hit@3. Overall,
+N021	68.73%	782	803	528	result	GPT-4o-mini, with 52.39% Accuracy and 68.73% Hit@3. Overall,
+N022	20	792	815	536	data	the publication histories of 20 researchers using the OpenAlex API, filtering for authors with
+N023	11	793	816	536	setting	11 publications to provide 10 pairs per author. From chronologically
+N024	10	793	816	536	setting	11 publications to provide 10 pairs per author. From chronologically sorted sequences, we sample
+N025	10	794	816	536	setting	10 disjoint pairs (Workt, Workt+1) per author, strictly retaining instances
+N026	151	809	834	544	data	dataset of 151 multiple-choice questions. The model is
+N027	10	822	850	550	setting	the researcher’s immediate reinforced trajectory, yielding a set of 10 probable keywords.
+N028	15	859	893	568	data	loop validation. We establish personalized agents for 15 scholars and generate two sets of potential
+N029	0.6292	868	903	572	result	backbone. Using Qwen3-14B, MirrorMind achieves the highest average performance (0.6292)
+N030	0.7285	869	904	572	result	and the definitive highest Hit Rate@3 (0.7285). Similarly, with the GPT-4o-mini backbone, Mir- rorMind
+N031	0.5497	870	905	572	result	maintains its superior standing, achieving the highest Top-1 accuracy (0.5497) and the
+N032	0.7351	871	906	572	result	highest Hit Rate@3 (0.7351), surpassing next-best memory-augmented baselines (e.g., MemoryOS
+N033	0.7219	872	907	572	result	0.7219). This robust performance across both models validates MirrorMind’s comprehensive
+N034	60%	875	911	574	result	Complementary Ideas task, MirrorMind achieves a final win-rate of 60%, promi- nently
+N035	2025	951	1003	686	date	constraint. To avoid training-data contamination, only papers published in 2025
+N036	10	954	1007	690	setting	• Impact threshold. Papers must have received more than 10 citations, ensuring sufficient
+N037	325	958	1015	696	data	applying these criteria, we obtain a final dataset of 325 interdisciplinary papers.
+N038	982	992	1046	720	data	Works Count: 982 Cited By Count: 18462
+N039	18462	993	1047	722	data	Cited By Count: 18462 The top 3 research
+N040	715	995	1049	726	data	- Physics: 715 - Computer science: 577
+N041	577	996	1050	728	data	- Computer science: 577 - Materials science: 550
+N042	550	997	1051	730	data	- Materials science: 550 [Other candidates’ information]
+N043	10	1014	1072	743	setting	under two difficulty settings involving 10 or 30 negative candidates. We compare our system with
+N044	30	1014	1072	743	setting	under two difficulty settings involving 10 or 30 negative candidates. We compare our system with
+N045	325	1020	1078	744	data	All models are evaluated on the full set of 325
+N046	27%	1066	1135	826	result	tial improvement of 27%–33% over the strongest baselines. This performance gap highlights the
+N047	33%	1066	1135	826	result	tial improvement of 27%–33% over the strongest baselines. This performance gap highlights the
+N048	50	1128	1210	878	data	Across 50 shuffled questions, the baseline scores 6% accuracy; MirrorMind workflow
+N049	12%	1128	1210	878	result	questions, the baseline scores 6% accuracy; MirrorMind workflow reaches 12%,
+N050	100%	1129	1211	878	result	a 100% relative gain obtained with the same final LLM. To

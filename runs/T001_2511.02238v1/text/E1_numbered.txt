@@ -1,0 +1,1635 @@
+L0001| Preprint
+L0002| DEEP IDEATION: DESIGNING LLM AGENTS TO GEN-
+L0003| ERATE NOVEL RESEARCH IDEAS ON SCIENTIFIC CON-
+L0004| CEPT NETWORK
+L0005| Keyu Zhao1
+L0006| Weiquan Lin2,3
+L0007| Qirui Zheng1
+L0008| Fengli Xu1∗
+L0009| Yong Li1
+L0010| 1Department of Electronic Engineering, Tsinghua University
+L0011| 2Artificial Intelligence Academy, Xidian University
+L0012| 3Zhongguancun Academy
+L0013| ABSTRACT
+L0014| Novel research ideas play a critical role in advancing scientific inquiries. Re-
+L0015| cent advancements in Large Language Models (LLMs) have demonstrated their
+L0016| potential to generate novel research ideas by leveraging large-scale scientific lit-
+L0017| erature. However, previous work in research ideation has primarily relied on sim-
+L0018| plistic methods, such as keyword co-occurrence or semantic similarity. These
+L0019| approaches focus on identifying statistical associations in the literature but over-
+L0020| look the complex, contextual relationships between scientific concepts, which are
+L0021| essential to effectively leverage knowledge embedded in human literature. For in-
+L0022| stance, papers that simultaneously mention ”keyword A” and ”keyword B” often
+L0023| present research ideas that integrate both concepts. Additionally, some LLM-
+L0024| driven methods propose and iteratively enhance research ideas using the model’s
+L0025| vast internal knowledge, but they fail to effectively leverage the valuable scientific
+L0026| concept network, limiting the grounding of these ideas in established research. To
+L0027| address these challenges, we propose the Deep Ideation framework, which inte-
+L0028| grates a scientific network that not only captures keyword co-occurrence but also
+L0029| incorporates contextual relationships between keywords, providing a richer scien-
+L0030| tific foundation for LLM-driven ideation. Our framework introduces an explore-
+L0031| expand-evolve workflow for Deep-Ideation which integrates several key compo-
+L0032| nents to iteratively refine research ideas. Throughout this workflow, we maintain
+L0033| an Idea Stack to track research progress across iterations. To guide this search
+L0034| and evolution process, we integrate a critic engine trained on real-world reviewer
+L0035| feedback, providing continuous signals on the novelty and feasibility of generated
+L0036| ideas. Experimental results across multiple AI domains show that our approach
+L0037| significantly improves the overall quality of generated ideas by 10.67% com-
+L0038| pared to other methods, with the generated ideas exceeding the acceptance level
+L0039| of top conferences. Human evaluation highlights the practical value of the gener-
+L0040| ated ideas in supporting scientific research while ablation studies further confirm
+L0041| the effectiveness of each component of the workflow. Code repo is available at
+L0042| https://github.com/kyZhao-1/Deep-Ideation.
+L0043| 1
+L0044| INTRODUCTION
+L0045| The emerging agentic power of Large Language Models (LLMs) Li et al. (2025); Wu et al. (2025);
+L0046| Zhao et al. (2025b) has inspired wide range of researchers to design LLM agents to automate scien-
+L0047| tific discovery Wang et al. (2023); Lu et al. (2024); Peng et al. (2025), which is often known as AI
+L0048| scientist systems Yamada et al. (2025); Gottweis et al. (2025); Yu et al. (2024); Qi et al. (2024); Weng
+L0049| et al. (2025). Ideation, the ability to generate novel yet feasible research ideas, is arguably one of the
+L0050| most important capabilities, as it shapes the direction of scientific inquiry and influences the course
+L0051| of human progress Coccia (2019); Langley (1987). The ability to generate innovative research ideas
+L0052| has thus become a central focus, with Large Language Models (LLMs) emerging as powerful tools
+L0053| *Corresponding author, correspondence to fenglixu@tsinghua.edu.cn.
+L0054| 1
+L0055| arXiv:2511.02238v1 [cs.AI] 4 Nov 2025
+L0056| 
+L0057| Preprint
+L0058| to enhance this process. Recent breakthroughs in LLMs in complex reasoning DeepSeek-AI et al.
+L0059| (2025); Muennighoff et al. (2025); Chen et al. (2025) and world knowledge Yang et al. (2025); Team
+L0060| et al. (2025) have significantly accelerated efforts to harness AI for advancing scientific ideation Si
+L0061| et al. (2024); Su et al. (2024); Pu et al. (2025).
+L0062| Human scientists have long constructed meaningful relationships between scientific concepts
+L0063| through literature, forming a rich scientific concept network. Previous methods have attempted
+L0064| to capture these relationships using semantic embeddings, focusing on concept similarity. How-
+L0065| ever, these approaches only learn a static representation of each concept, overlooking the nuanced,
+L0066| co-occurrence-based relationships that human scientists build through research. More recent work
+L0067| leveraging LLMs has demonstrated the potential for iterative optimization of scientific ideas by har-
+L0068| nessing the vast world knowledge of these models Zheng et al. (2025b); Schmidgall et al.. Yet, these
+L0069| methods fail to tap into the dynamic, evolving nature of the scientific concept network, missing
+L0070| the opportunity to continuously retrieve and integrate the complex, context-dependent relationships
+L0071| between concepts.
+L0072| Although enabling LLMs to continuously interact with the scientific network is promising, it is non-
+L0073| trivial to achieve this. On one hand, extracting meaningful concept relationships from scientific
+L0074| literature is complex due to the nuanced, context-dependent nature of these connections. On the
+L0075| other hand, enabling LLMs to dynamically interact with this network and incorporate new knowl-
+L0076| edge throughout the ideation process poses significant difficulties
+L0077| To construct the scientific concept network, we crawled approximately 100,000 PDFs from the past
+L0078| decade’s top 10 AI conferences and analyzed various sections of these papers. Using LLMs, we
+L0079| extracted keywords from the papers and captured the relationships between these keywords as con-
+L0080| structed by scientists within each paper. To integrate this scientific keyword network with LLM
+L0081| Agents for generating scientifically grounded ideas and allow LLM agents to optimize their ideas
+L0082| through dynamic interaction with the knowledge base, we propose the Deep Ideation Framework.
+L0083| The construction of the scientific network and the Deep Ideation process are shown in Figure 1.
+L0084| First, we construct a scientific network based on keyword co-occurrence within scientific literature
+L0085| and design three key components within the framework: relation analysis, keyword selection, and
+L0086| idea formulation. Secondly, we design a dynamic workflow where the LLM iteratively explores
+L0087| the relationships between existing keywords constructed by previous study within the scientific net-
+L0088| work, expanding the current set of scientific keywords used to inform the generation of ideas. As the
+L0089| keyword set evolves, the idea proposal is continuously refined and improved. Throughout this iter-
+L0090| ative process, a idea stack is maintained, providing the LLM with a global perspective of the whole
+L0091| research progress. Finally, we fine-tune the LLM using publicly available review data, enabling it to
+L0092| provide feedback on the generated ideas through a scientifically grounded perspective.
+L0093| We conducted extensive experiments across four AI research domains to evaluate the performance
+L0094| of our proposed method. The results demonstrate a significant improvement in idea generation, with
+L0095| our approach outperforming the best baseline by an average of 10.25% across four AI domains,
+L0096| reaching the acceptance level of eight out of ten AI conferences. In addition, a human evaluation
+L0097| was conducted to assess the practical impact of our approach, where the generated idea proposals
+L0098| were found to provide genuine inspiration and value to researchers. Furthermore, we conducted
+L0099| ablation studies and a case study, which validated the effectiveness of each module in the Deep
+L0100| Ideation workflow and demonstrated the novelty of the generated ideas.
+L0101| The key contributions of this work are as follows:
+L0102| • We collect approximately 100,000 papers from ten major AI conferences over the past
+L0103| decade, constructing a vast scientific concept network based on the co-occurrence and re-
+L0104| lationships of keywords. This dataset will be made publicly available for the research
+L0105| community to foster further collaboration and exploration.
+L0106| • We propose the deep-ideation framework, which leverages the scientific concept network to
+L0107| iteratively retrieve and incorporate scientific concept relationships, enabling the generation
+L0108| of high-quality research ideas through an evolutionary search and refinement process.
+L0109| • We create a review dataset derived from real-world reviewer feedback, and use this dataset
+L0110| to train a critic model which guides the ideation process under expert-level evaluation.
+L0111| 2
+L0112| 
+L0113| Preprint
+L0114| Idea Stack
+L0115| Round 1:
+L0116| Keyword Set Research Idea
+L0117| Novelty Feasibility
+L0118| Idea Stack
+L0119| Round 1:
+L0120| Keyword Set Research Idea
+L0121| Novelty Feasibility
+L0122| Idea Stack
+L0123| Round 1:
+L0124| Keyword Set Research Idea
+L0125| Novelty Feasibility
+L0126| Idea Stack
+L0127| Round 1:
+L0128| Keyword Set Research Idea
+L0129| Novelty Feasibility
+L0130| k1
+L0131| k3
+L0132| k8
+L0133| k6
+L0134| k7
+L0135| k5
+L0136| k11
+L0137| Context:
+L0138| Large language models often
+L0139| produce incorrect or outdated
+L0140| knowledge, hence model editing
+L0141| methods are developed for targeted
+L0142| knowledge updates.
+L0143| k2: Model Editing
+L0144| k6: Large Language Models
+L0145| k4
+L0146| k2
+L0147| Scientific Network
+L0148| Relation Analysis
+L0149| Keyword Selection
+L0150| Critic Model
+L0151| Idea Formulation
+L0152| Neighborhood
+L0153| Finding
+L0154| (k1,k2) (k1,k3)
+L0155| (k1,k4) (k1,k5)
+L0156| Idea Stack
+L0157| Round 1:
+L0158| Keyword Set Research Idea
+L0159| Novelty Feasibility
+L0160| Idea Stack
+L0161| Round 1:
+L0162| Keyword Set Research Idea
+L0163| Novelty Feasibility
+L0164| Idea Stack
+L0165| Round 1:
+L0166| Keyword Set Research Idea
+L0167| Novelty Feasibility
+L0168| Open Review
+L0169| Review 1:
+L0170| The proposal method is
+L0171| impressive ……
+L0172| Next Iteration
+L0173| k1
+L0174| Idea Proposal
+L0175| Stop Triggering
+L0176| Idea Proposal
+L0177| Summary
+L0178| Keyword Set k1, k2
+L0179| Interested Keyword k1
+L0180| User Query:
+L0181| Workflow Input
+L0182| Figure 1: Illustration of the construction of the scientific network and the Deep Ideation process
+L0183| 2
+L0184| PROBLEM FORMULATION
+L0185| 2.1
+L0186| DEFINITION OF SCIENTIFIC NETWORK
+L0187| Scientific literature forms a vast corpus of interconnected concepts, methodologies, and findings.
+L0188| Organizing this knowledge as a graph Badalyan et al. (2024) efficiently represents complex relation-
+L0189| ships between scientific ideas Wang et al. (2023); Sourati & Evans (2023), while facilitating easy
+L0190| retrieval and navigation. Keywords, which encapsulate the core themes of a paper, are essential
+L0191| carriers of scientific knowledge. The relationships between co-occurring keywords in individual pa-
+L0192| pers help construct a scientific network, reflecting the interconnections between concepts across the
+L0193| literature.
+L0194| Formally, let G = (V, E) denote the scientific network, where V = {v1, v2, . . . , vn} represents the
+L0195| set of nodes corresponding to keywords, and E ⊆V × V represents the edges between them. An
+L0196| edge (vi, vj) ∈E exists if keywords vi and vj co-occur in at least one paper. The feature Fij of the
+L0197| edge (vi, vj) is defined as a function of the relationship between vi and vj across all papers in which
+L0198| they both appear. Specifically, let Pi,j denote the set of papers in which both keywords vi and vj
+L0199| co-occur. Then, the feature Fij of the edge (vi, vj) can be represented as:
+L0200| Fij = g ({relation(vi, vj, p) | p ∈Pi,j}) ,
+L0201| where relation(vi, vj, p) captures the relationship between vi and vj in paper p, and g is a func-
+L0202| tion that aggregates or processes these relationships to form a meaningful feature representing the
+L0203| connection between the keywords across multiple papers.
+L0204| 2.2
+L0205| FORMULATING RESEARCH IDEATION PROBLEM
+L0206| Research ideation is a crucial aspect of scientific research Wang et al. (2023); Reddy & Shojaee
+L0207| (2025); Zheng et al. (2025a), where researchers generate and refine novel ideas based on existing
+L0208| knowledge. The effectiveness of scientific ideation depends on how well it leverages prior knowl-
+L0209| edge to address gaps or challenges in the current research landscape. Therefore, in this paper, we
+L0210| define scientific ideation as the process through which an initial set of keywords, representing key
+L0211| concepts in the research domain, is transformed into an idea proposal that meaningfully synthesizes
+L0212| these concepts in an innovative way.
+L0213| Formally, let I = f(K, Θ, Ψ) represent the idea proposal generated by the system, where K =
+L0214| {k1, k2, . . . , kn} is the set of input keywords, Θ represents the model parameters or system workflow
+L0215| of the ideation system, and Ψ denotes the external knowledge base that informs the ideation process.
+L0216| The idea proposal I is thus a function of the keywords, the system’s parameters, and the accessible
+L0217| 3
+L0218| 
+L0219| Preprint
+L0220| Neighbor
+L0221| Finding
+L0222| User Input Keywords
+L0223| Router
+L0224| Retrieve
+L0225| Record
+L0226| Keyword Evolve
+L0227| Idea Evolve
+L0228| Relation Analysis
+L0229| K < 4
+L0230| K >= 4
+L0231| Keyword Selection & Add
+L0232| Keyword Selection & Replace
+L0233| Current Loop Keywords
+L0234| Replace
+L0235| Idea Formulation
+L0236| Research idea
+L0237| Research background
+L0238| General implement approach
+L0239| Idea Stack
+L0240| Scientific Network
+L0241| Figure 2: Overview of our Deep Ideation framework. In this figure, we set the maximum size of the
+L0242| keyword set to 4.
+L0243| external knowledge base, i.e., I = f(K, Θ, Ψ). To capture the iterative nature of the ideation
+L0244| process, let:
+L0245| It+1 = f(Kt, Θt, Ψt),
+L0246| Kt+1 = ϕ(Kt, It, Ψt),
+L0247| where It denotes the idea proposal at iteration t, Kt represents the set of keywords at iteration t, and
+L0248| Ψt represents the external knowledge base at iteration t. The function ϕ indicates the refinement of
+L0249| the keyword set based on the output of the previous idea proposal and external knowledge. This it-
+L0250| erative cycle continues until the generated idea reaches a satisfactory level of novelty and feasibility,
+L0251| or until a stopping criterion is met.
+L0252| 3
+L0253| METHODS
+L0254| 3.1
+L0255| OVERVIEW
+L0256| To generate scientifically grounded ideas, we propose the Deep Ideation Framework, which inte-
+L0257| grates a scientific network with LLM Agents for dynamic interaction. The framework operates it-
+L0258| eratively, where the LLM queries a constructed scientific network based on keyword co-occurrence
+L0259| within scientific literature. In parallel, the Idea Stack tracks the progression of ideas, offering real-
+L0260| time feedback and guidance on the evolving research proposal, much like how human researchers
+L0261| refine their hypotheses over time through accumulated insights. During each iteration, the frame-
+L0262| work incorporates an evolving keyword management process Romera-Paredes et al. (2024); Ma
+L0263| et al. (2024), where the LLM is able to iteratively replace keywords within the scientific network.
+L0264| To further refine this process, we introduce a Review Model, trained on publicly available review
+L0265| data, which critically evaluates the novelty and feasibility of the generated ideas, guiding the LLM’s
+L0266| ideation process with evaluative feedback. The overall process is illustrated in Figure 2.
+L0267| 3.2
+L0268| KEY COMPONENTS OF DEEP IDEATION FRAMEWORK
+L0269| This section presents the construction of the scientific network and introduces four key components
+L0270| of the Deep Ideation Framework: the Scientific Network, the Relation Analysis Module, the Key-
+L0271| word Selection Module, and the Idea Formulation Module. We provide the detailed prompts used
+L0272| for the framework in Appendix A.1.
+L0273| The Scientific Network is constructed based on the definition provided in Section 2.1. Initially,
+L0274| the article’s title, abstract, and introduction are input into the LLM. Using a ”select first, then sup-
+L0275| plement” approach, the LLM extracts relevant keywords from these sections. These keywords are
+L0276| 4
+L0277| 
+L0278| Preprint
+L0279| treated as nodes in the network. Subsequently, co-occurring keywords within the same paper are
+L0280| connected by edges. The content of each paper defines the relationship between the connected key-
+L0281| words, serving as the feature that characterizes these edges.
+L0282| Relation Analysis Module is responsible for summarizing how the co-occurring papers construct
+L0283| connections between the keywords. Specifically, it analyzes the relationships between keywords and
+L0284| their neighboring terms as established in the literature, capturing the way these terms are linked in
+L0285| the context of scientific research.
+L0286| Keyword Selection Module plays a crucial role in steering the ideation process by selecting the
+L0287| most significant and impactful keywords to expand the initial set. Beyond merely refining the key-
+L0288| word collection, this module actively shapes the direction of the evolving idea, ensuring that it
+L0289| remains focused on the most promising avenues for both novelty and feasibility.
+L0290| Idea Formulation Module addresses a key gap in many existing approaches, which often focus
+L0291| solely on keyword combinations without providing a complete, structured idea proposal Sourati &
+L0292| Evans (2023). This module plays a critical role in synthesizing the selected keywords into a coher-
+L0293| ent and scientifically grounded idea proposal, transforming a set of keywords into a fully formed
+L0294| concept.
+L0295| 3.3
+L0296| DEEP IDEATION FRAMEWORK
+L0297| 3.3.1
+L0298| EXPLORE
+L0299| The process begins with an initial set of keywords K0 = {k1, k2, . . . , kn}, which are refined by
+L0300| identifying and analyzing their neighboring terms within the scientific network. To obtain the neigh-
+L0301| boring keywords, we define N(K0) as the set of neighboring keywords for all ki ∈K0. Since the
+L0302| number of neighbors for each keyword may be large, we limit the selection to the m neighboring
+L0303| terms, where m is a predefined maximum number. This gives us a set of neighboring keywords for
+L0304| each ki:
+L0305| N(K0) = {N(k1), N(k2), . . . , N(kn)}
+L0306| Each N(ki) is limited to the m neighbors. The Relation Analysis Module then analyzes the rela-
+L0307| tionships between each pair of selected keywords (ki, kj) and their common co-occurrence across
+L0308| multiple papers.
+L0309| Given that multiple papers can share co-occurring keywords, the relationship
+L0310| R(ki, kj) between two keywords is derived by considering all the papers where both ki and kj
+L0311| appear, represented by P(ki, kj):
+L0312| R(ki, kj) = g(ki, kj, P(ki, kj))
+L0313| where P(ki, kj) = {p1, p2, . . . , pt} represents the set of papers p that both ki and kj co-occur in,
+L0314| and g is a function that aggregate the relationship together.
+L0315| 3.3.2
+L0316| EXPAND
+L0317| Following the exploration and relation analysis, the Keyword Selection Module is tasked with
+L0318| selecting the most significant keyword knew to add to the current set Kt, where knew ∈N(K0). The
+L0319| selection is based on a comprehensive analysis of the relationship between the new keyword and the
+L0320| existing set of keywords. This new keyword is chosen by evaluating the relationships R(knew, ki) for
+L0321| each ki ∈Kt, where the relationship between the newly selected keyword and an existing keyword
+L0322| is considered:
+L0323| R(knew, ki) = g(knew, ki, P(knew, ki))
+L0324| The Keyword Selection Module outputs the selected keyword knew, the reason for the selection
+L0325| (based on its relationship to the current keyword set), and its connection to the existing keyword.
+L0326| The selected keyword is then added to the current keyword set:
+L0327| 5
+L0328| 
+L0329| Preprint
+L0330| Paper Content
+L0331| Title: AI2TALE: An Innovative Information Theory-
+L0332| based Approach for Learning to Localize Phishing
+L0333| Attacks
+L0334| Abstract: Phishing attacks remain a significant
+L0335| challenge ……
+L0336| Review 1
+L0337| Strengths: The proposed method (enhances
+L0338| explainability) is a significant improvement…...
+L0339| Weaknesses: It could be good to add a more
+L0340| elaborate discussion ……
+L0341| Soundness: 3, good
+L0342| presentation: 3, good
+L0343| contribution: 3, good
+L0344| Score: 8 Strong Accepted
+L0345| Extract
+L0346| Idea Proposal
+L0347| Research Background:
+L0348| Phishing attacks have persisted as a significant
+L0349| threat in cybersecurity……
+L0350| Research Idea:
+L0351| The proposed method, AI2TALE, introduces a
+L0352| unique information theory-based……
+L0353| General Implementation Approach:
+L0354| The implementation of AI2TALE involves the
+L0355| development of a deep learning model……
+L0356| Effectiveness:
+L0357| Throughout the process, human evaluations
+L0358| will be integrated to assess the……
+L0359| Novelty:
+L0360| Score: 4
+L0361| Description: The idea is highly original, as it
+L0362| presents an innovative method that intertwines
+L0363| information theory with AI……
+L0364| Feasibility:
+L0365| Score: 4
+L0366| Description: The idea is highly feasible given
+L0367| current technologies and methodologies……
+L0368| Simulate
+L0369| Reasoning
+L0370| Prompt:
+L0371| You are a research evaluator who can assess
+L0372| scientific research idea proposals. I will provide
+L0373| you with a research idea ……
+L0374| Reasoning:
+L0375| To evaluate the novelty of the proposed research
+L0376| idea, particularly the AI2TALE method, it is
+L0377| important to ……
+L0378| Review 2
+L0379| ……
+L0380| Novelty:
+L0381| Score: 4
+L0382| Description: The idea is highly original……
+L0383| Feasibility:
+L0384| Score: 4
+L0385| Description: The idea is highly feasible given……
+L0386| Keywords:
+L0387| 1.Phishing attacks
+L0388| 2.Deep learning
+L0389| 3.Email phishing
+L0390| attack localization
+L0391| Graph Features:
+L0392| Keyword:
+L0393| phishing attacks
+L0394| Neighborhood
+L0395| Number: 0
+L0396| …….
+L0397| Connected
+L0398| Component ……
+L0399| Figure 3: The construction process of the training data for the Review Model
+L0400| Kt+1 = Kt ∪{knew}
+L0401| Subsequently, this updated set of keywords Kt+1 and the Idea Stack, which contains all previous
+L0402| research iterations (including keyword sets and idea proposals), are input into the Idea Formulation
+L0403| Module. The Idea Formulation Module synthesizes the selected keywords into a coherent idea
+L0404| proposal, which includes the research background, research idea, and a general implementation
+L0405| approach. The idea proposal at time t is generated as:
+L0406| Pt = LLM(Kt+1, prompt)
+L0407| where the prompt represent the prompt template for idea formulation module. The Idea Stack
+L0408| records each round’s progress, tracking keyword evolution, idea development, and evaluations, thus
+L0409| mirroring the iterative nature of human research.
+L0410| 3.3.3
+L0411| EVOLVE
+L0412| The Evolve Mechanism triggers when the keyword set reaches a predefined length Lmax. At this
+L0413| point, the focus shifts to evolving the keyword set or the idea proposal. The Router determines
+L0414| whether the focus should be on refining the keyword set or on adjusting the idea proposal. The
+L0415| Router decision is formalized as:
+L0416| Next Action =
+L0417| Keywords Evolve
+L0418| if Router == Evolve(Kt)
+L0419| Idea Proposal Evolve
+L0420| if Router == Evolve(Pt)
+L0421| During the evolution phase, the keywords in Kt are dynamically replaced based on insights from
+L0422| previous iterations. This evolution is represented by:
+L0423| Kt+1 = (Kt \ {kold}) ∪{knew}
+L0424| or
+L0425| Pt+1 = LLM(Kt+1, prompt)
+L0426| The idea proposal is refined by incorporating new findings and emerging research trends, while the
+L0427| keyword set is updated iteratively to adapt to the evolving research context. This ensures that the
+L0428| generated ideas continue to evolve, progressively becoming more novel and feasible.
+L0429| 3.4
+L0430| CRITIC MODEL
+L0431| The Critic Model serves as the driving force behind the iterative refinement and evolution of ideas
+L0432| within the Deep Ideation framework. By providing evaluative feedback on the quality of generated
+L0433| idea proposals, it plays a central role in guiding the ideation process through continuous refinement.
+L0434| 6
+L0435| 
+L0436| Preprint
+L0437| This feedback loop ensures that each iteration of the framework is grounded in expert-level evalu-
+L0438| ation, enabling the system to evolve and generate progressively more innovative and scientifically
+L0439| valid ideas.
+L0440| While direct use of an LLM for the review process is possible, it falls short in replicating the nuanced
+L0441| evaluative reasoning employed by expert reviewers, generating surface-level assessments but lack
+L0442| the deep, domain-specific understanding. To overcome this, we designed a ”Scientific Reasoning
+L0443| Simulation” prompt to enable the LLM to provide review feedback aligned with human reviewers’
+L0444| scientific thinking Zhao et al. (2025a). In this prompt, the LLM is directed to simulate a reviewer’s
+L0445| cognitive process, evaluating an idea’s novelty and feasibility based on existing research. This sim-
+L0446| ulated reasoning is structured into training data to fine-tune the LLM, aligning its evaluations with
+L0447| peer review standards. Consequently, the review engine provides contextually relevant, scientifically
+L0448| rigorous feedback consistent with expert practices. The process of constructing the training data is
+L0449| referred to in Figure 3
+L0450| 4
+L0451| EXPERIMENTS
+L0452| 4.1
+L0453| EXPERIMENTAL SETUP
+L0454| Dataset. For the dataset, we curated a collection of about 100,000 research papers from major AI
+L0455| conferences over the past decade. These papers were grouped into four categories: DL, NLP, CV,
+L0456| and General AI. The dataset details are provided in the Appendix A.2.
+L0457| Baselines. We compare our approach with several prominent methods in AI-driven scientific dis-
+L0458| covery, including Sci. Net. Emb. Sourati & Evans (2023), SciMON Wang et al. (2024a), SciA-
+L0459| gents Ghafarollahi & Buehler (2025), MOOSE-Chem Yang et al. (2024), Zero-Shot Hypothesis
+L0460| Proposers Qi et al. (2023), ResearchAgent Baek et al. (2024) and papers accepted in the latest year
+L0461| from major AI conferences. More details are presented in Appendix A.3.
+L0462| Implementation Details. In the Deep Ideation framework, we use GPT-4o-mini for all the com-
+L0463| ponents, while Qwen3-8B is used for Critic model. We evaluate the novelty and feasibility of the
+L0464| generated ideas using five advanced models: GPT-4o, Gemini-2.5-Flash, Grok-3, DeepSeek-V3.1,
+L0465| and Qwen3-235B-A22B. The final performance score is averaged across these models. More details
+L0466| on the model fine-tuning and evaluation process are provided in Appendix A.4.
+L0467| 4.2
+L0468| EXPERIMENTAL RESULTS
+L0469| 4.2.1
+L0470| LLM AS JUDGE EVALUATION RESULTS.
+L0471| Method
+L0472| DL
+L0473| NLP
+L0474| CV
+L0475| General AI
+L0476| Overall
+L0477| Nov.
+L0478| Fea.
+L0479| Avg.
+L0480| Nov.
+L0481| Fea.
+L0482| Avg. Nov.
+L0483| Fea.
+L0484| Avg.
+L0485| Nov.
+L0486| Fea.
+L0487| Avg. Nov.
+L0488| Fea.
+L0489| Avg.
+L0490| Accepted Papers 3.72
+L0491| 3.93
+L0492| 3.83
+L0493| 3.70
+L0494| 3.95
+L0495| 3.83
+L0496| 3.73
+L0497| 3.86
+L0498| 3.78
+L0499| 3.68
+L0500| 3.90
+L0501| 3.79
+L0502| 3.71
+L0503| 3.91
+L0504| 3.81
+L0505| Sci. Net. Emb.
+L0506| 3.34
+L0507| 3.53
+L0508| 3.44
+L0509| 3.24
+L0510| 3.61
+L0511| 3.43
+L0512| 2.64
+L0513| 3.44
+L0514| 3.04
+L0515| 3.26
+L0516| 3.57
+L0517| 3.42
+L0518| 3.12
+L0519| 3.53
+L0520| 3.33
+L0521| Scimon
+L0522| 3.19
+L0523| 3.48
+L0524| 3.34
+L0525| 3.31
+L0526| 3.65
+L0527| 3.24
+L0528| 2.50
+L0529| 3.02
+L0530| 3.76
+L0531| 3.44
+L0532| 3.52
+L0533| 3.48
+L0534| 3.11
+L0535| 3.42
+L0536| 3.27
+L0537| SciAgents
+L0538| 2.93
+L0539| 3.63
+L0540| 3.28
+L0541| 2.86
+L0542| 3.69
+L0543| 3.28
+L0544| 2.73
+L0545| 3.65
+L0546| 3.19
+L0547| 2.75
+L0548| 3.27
+L0549| 3.01
+L0550| 2.82
+L0551| 3.46
+L0552| 3.14
+L0553| MOOSE-Chem 3.53
+L0554| 3.33
+L0555| 3.43
+L0556| 3.43
+L0557| 3.22
+L0558| 3.33
+L0559| 3.34
+L0560| 3.21
+L0561| 3.28
+L0562| 3.46
+L0563| 3.07
+L0564| 3.27
+L0565| 3.44
+L0566| 3.21
+L0567| 3.33
+L0568| Zero-Shot HP
+L0569| 2.80
+L0570| 3.65
+L0571| 3.23
+L0572| 2.73
+L0573| 3.46
+L0574| 3.10
+L0575| 2.78
+L0576| 3.61
+L0577| 3.20
+L0578| 2.81
+L0579| 3.51
+L0580| 3.16
+L0581| 2.78
+L0582| 3.57
+L0583| 3.18
+L0584| ResearchAgent 3.38
+L0585| 3.22
+L0586| 3.30
+L0587| 3.54
+L0588| 3.33
+L0589| 3.44
+L0590| 3.48
+L0591| 3.28
+L0592| 3.38
+L0593| 3.43
+L0594| 3.25
+L0595| 3.34
+L0596| 3.46
+L0597| 3.47
+L0598| 3.47
+L0599| Deep Ideation
+L0600| 3.79
+L0601| 3.86
+L0602| 3.83
+L0603| 3.70
+L0604| 3.92
+L0605| 3.81
+L0606| 3.81
+L0607| 3.89
+L0608| 3.85
+L0609| 3.73
+L0610| 3.90
+L0611| 3.82
+L0612| 3.76
+L0613| 3.88
+L0614| 3.82
+L0615| Improvement↑7.37%5.75%10.92%4.52%6.23%9.48%9.48%6.58%13.91%7.80%9.24%9.48%8.67%8.68%10.25%
+L0616| Table 1: Performance of Deep Ideation with LLM as Judge compared to Baselines across Different
+L0617| AI Domains. Bold and underline indicate the best and second best performance(except Accepted
+L0618| Papers).
+L0619| As shown in Table 1, Deep Ideation demonstrates a significant improvement across all domains.
+L0620| Specifically, Deep Ideation shows a substantial increase in the Avg. score: 10.92% in the DL do-
+L0621| main, 9.48% in the NLP domain, 13.91% in the CV domain, and 9.48% in the General AI domain
+L0622| compared to the best-performing baseline. This performance is a direct result of our approach’s
+L0623| ability to generate scientifically novel ideas that are both technically feasible and relevant to the re-
+L0624| search landscape. Additionally, Deep Ideation surpasses the level of many AI conference accepted
+L0625| papers in several domains, further highlighting the robustness and effectiveness of our approach.
+L0626| 7
+L0627| 
+L0628| Preprint
+L0629| The impact and analysis of different parameter settings on the final performance are presented in
+L0630| Appendix A.5.
+L0631| 4.2.2
+L0632| HUMAN EVALUATION RESULT
+L0633| To further evaluate the effectiveness of the Deep Ideation framework, a human evaluation is con-
+L0634| ducted involving 54 researchers, and details are provided in the Appendix A.6). The human evalua-
+L0635| tion results are presented in Table 2.
+L0636| Method
+L0637| DL
+L0638| NLP
+L0639| CV
+L0640| General AI
+L0641| Overall
+L0642| Nov.
+L0643| Fea.
+L0644| Avg.
+L0645| Nov.
+L0646| Fea.
+L0647| Avg.
+L0648| Nov.
+L0649| Fea.
+L0650| Avg.
+L0651| Nov.
+L0652| Fea.
+L0653| Avg.
+L0654| Nov.
+L0655| Fea.
+L0656| Avg.
+L0657| Accepted Papers
+L0658| 3.57
+L0659| 3.74
+L0660| 3.66
+L0661| 3.63
+L0662| 3.80
+L0663| 3.72
+L0664| 3.70
+L0665| 3.56
+L0666| 3.63
+L0667| 3.54
+L0668| 3.72
+L0669| 3.63
+L0670| 3.61
+L0671| 3.71
+L0672| 3.66
+L0673| Sci. Net. Emb.
+L0674| 3.15
+L0675| 3.24
+L0676| 3.19
+L0677| 3.11
+L0678| 3.24
+L0679| 3.18
+L0680| 2.94
+L0681| 3.11
+L0682| 3.03
+L0683| 3.22
+L0684| 3.35
+L0685| 3.29
+L0686| 3.11
+L0687| 3.24
+L0688| 3.18
+L0689| Scimon
+L0690| 2.94
+L0691| 2.85
+L0692| 2.90
+L0693| 2.96
+L0694| 2.91
+L0695| 2.94
+L0696| 3.15
+L0697| 3.17
+L0698| 3.16
+L0699| 2.89
+L0700| 3.24
+L0701| 3.07
+L0702| 2.99
+L0703| 3.04
+L0704| 3.02
+L0705| SciAgents
+L0706| 2.87
+L0707| 3.20
+L0708| 3.04
+L0709| 3.11
+L0710| 3.15
+L0711| 3.13
+L0712| 3.24
+L0713| 3.26
+L0714| 3.25
+L0715| 2.72
+L0716| 3.09
+L0717| 2.91
+L0718| 2.99
+L0719| 3.18
+L0720| 3.09
+L0721| MOOSE-Chem
+L0722| 3.43
+L0723| 3.20
+L0724| 3.32
+L0725| 3.07
+L0726| 3.19
+L0727| 3.13
+L0728| 3.35
+L0729| 3.38
+L0730| 3.37
+L0731| 3.35
+L0732| 3.48
+L0733| 3.39
+L0734| 3.30
+L0735| 3.31
+L0736| 3.31
+L0737| Zero-Shot HP
+L0738| 2.72
+L0739| 2.93
+L0740| 2.83
+L0741| 2.64
+L0742| 3.22
+L0743| 2.93
+L0744| 3.22
+L0745| 3.31
+L0746| 3.27
+L0747| 2.76
+L0748| 3.11
+L0749| 2.94
+L0750| 2.84
+L0751| 3.14
+L0752| 2.99
+L0753| ResearchAgent
+L0754| 3.22
+L0755| 3.26
+L0756| 3.24
+L0757| 3.24
+L0758| 3.41
+L0759| 3.33
+L0760| 3.11
+L0761| 3.19
+L0762| 3.15
+L0763| 3.43
+L0764| 3.63
+L0765| 3.53
+L0766| 3.25
+L0767| 3.37
+L0768| 3.31
+L0769| Deep Ideation
+L0770| 3.65
+L0771| 3.72
+L0772| 3.69
+L0773| 3.61
+L0774| 3.76
+L0775| 3.69
+L0776| 3.74
+L0777| 3.57
+L0778| 3.66
+L0779| 3.61
+L0780| 3.81
+L0781| 3.71
+L0782| 3.65
+L0783| 3.72
+L0784| 3.69
+L0785| Table 2: Performance of Deep Ideation with human evaluation compared to Baselines across Differ-
+L0786| ent AI Domains. Bold and underline indicate the best and second best performance(except Accepted
+L0787| Papers).
+L0788| The results shows that our method consistently outperformed the best baseline, demonstrating Deep
+L0789| Ideation’s ability to generate more valuable, innovative, and well-structured ideas. One participant
+L0790| notes that the ideas generated by Deep Ideation are ”highly innovative and grounded in existing
+L0791| scientific knowledge, providing fresh perspectives on complex problems.”
+L0792| 4.3
+L0793| ABLATION STUDY OF DEEP IDEATION
+L0794| To validate the effectiveness of each module in Deep Ideation, we conducted an ablation study. The
+L0795| results of this experiment are presented in Table 3.
+L0796| Method
+L0797| DL
+L0798| NLP
+L0799| CV
+L0800| General AI
+L0801| Overall
+L0802| Nov.
+L0803| Fea.
+L0804| Avg.
+L0805| Nov.
+L0806| Fea.
+L0807| Avg.
+L0808| Nov.
+L0809| Fea.
+L0810| Avg.
+L0811| Nov.
+L0812| Fea.
+L0813| Avg.
+L0814| Nov.
+L0815| Fea.
+L0816| Avg.
+L0817| Deep Ideation(full)
+L0818| 3.79
+L0819| 3.86
+L0820| 3.83
+L0821| 3.70
+L0822| 3.92
+L0823| 3.81
+L0824| 3.81
+L0825| 3.89
+L0826| 3.85
+L0827| 3.73
+L0828| 3.90
+L0829| 3.82
+L0830| 3.76
+L0831| 3.88
+L0832| 3.82
+L0833| w/o Evolve
+L0834| 3.74
+L0835| 3.68
+L0836| 3.71
+L0837| 3.59
+L0838| 3.82
+L0839| 3.71
+L0840| 3.64
+L0841| 3.80
+L0842| 3.72
+L0843| 3.66
+L0844| 3.74
+L0845| 3.70
+L0846| 3.66
+L0847| 3.76
+L0848| 3.71
+L0849| w/o Critic Model.
+L0850| 3.61
+L0851| 3.64
+L0852| 3.63
+L0853| 3.43
+L0854| 3.63
+L0855| 3.53
+L0856| 3.58
+L0857| 3.63
+L0858| 3.61
+L0859| 3.52
+L0860| 3.62
+L0861| 3.57
+L0862| 3.54
+L0863| 3.63
+L0864| 3.59
+L0865| Table 3: Ablation study of Deep Ideation across different AI domains.
+L0866| Effectiveness of Evolve Mechanism. As shown in Table 3, removing the evolve mechanism (w/o
+L0867| Evolve) results in a noticeable decline in performance across all domains. This degradation stems
+L0868| from the inability of the agent to adaptively replace unsuitable keywords based on review feedback.
+L0869| Without this iterative evolution, the generated ideas become static, failing to dynamically adjust to
+L0870| the shifting scientific context and explore deeper insights, leading to lower-quality proposals.
+L0871| Effectiveness of Critic Model. Without the critic model, the idea generation process lacks eval-
+L0872| uative guidance, causing the evolution of ideas to become directionless and blind. This absence
+L0873| of structured feedback leads the agent to explore ideas in an uncoordinated manner, without any
+L0874| clear alignment to scientific objectives or constraints. As a result, the generated ideas become dis-
+L0875| connected from the underlying scientific context, which significantly undermines their novelty and
+L0876| feasibility.
+L0877| 4.4
+L0878| CASE STUDY
+L0879| These case studies in Figure 4 demonstrate Deep Ideation’s ability to generate novel solutions. In
+L0880| multi-face forgery detection and deepfake prevention, the dual-task model innovatively combines
+L0881| face detection and segmentation with reinforcement learning, dynamically selecting the best strate-
+L0882| gies in real-time. In adaptive self-evolution and preference alignment, incorporating Noise Con-
+L0883| trastive Estimation (NCE) into reinforcement learning offers a novel approach to overcoming biases
+L0884| 8
+L0885| 
+L0886| Preprint
+L0887| Research Background:
+L0888| …..deepfake content becomes increasingly sophisticated,
+L0889| particularly in scenarios involving multiple individuals, traditional
+L0890| detection methods……
+L0891| Research Idea:
+L0892| ……introduce a dual-task model capable of performing simultaneous
+L0893| face detection and segmentation……adaptability through RL
+L0894| techniques…… select the most effective segmentation strategies
+L0895| based on real-time input……
+L0896| General Implementation Approach:
+L0897| ……Develop a dual-task CNN architecture that integrates both face
+L0898| detection and segmentation tasks……allow the model to dynamically
+L0899| choose the most appropriate segmentation strategy ……
+L0900| Title: Enhancing Multi-Face Forgery Detection and
+L0901| Deepfake Prevention through Reinforcement Learning
+L0902| Title: Enhancing Adaptive Self-Evolution and
+L0903| Preference Alignment with Reinforcement Learning
+L0904| through Noise Contrastive Estimation
+L0905| Research Background:
+L0906| …… depend on human-annotated data, which can suffer from bias,
+L0907| limitations……. Noise Contrastive Estimation emerges as a
+L0908| promising method……as demonstrated in "Noise Contrastive
+L0909| Alignment of Language Models with Explicit Rewards.“……
+L0910| Research Idea:
+L0911| …… incorporating a structured set of multimodal instructions to
+L0912| serve as a foundation …... Implementing NCE to enhance the
+L0913| robustness of preference alignment……
+L0914| General Implementation Approach:
+L0915| …… specifically employing MPO to aggregate diverse user
+L0916| preferences …… Integrate NCE into the training process……to
+L0917| differentiate between relevant and irrelevant data points……
+L0918| Figure 4: A case study of idea proposal generated by Deep Ideation.
+L0919| in human-annotated data, improving preference robustness. Additionally, in the right case, the idea
+L0920| proposal cites a relevant paper, demonstrating how Deep Ideation effectively incorporates existing
+L0921| research to refine and enhance its generated ideas.
+L0922| 5
+L0923| RELATED WORKS
+L0924| 5.1
+L0925| LLMS FOR SCIENTIFIC RESEARCH
+L0926| In recent years, the application of LLMs to scientific research has garnered significant attention Ya-
+L0927| mada et al. (2025); Swanson et al. (2025); Shi et al. (2023); Hsu et al. (2024) and a number of
+L0928| task-specific systems have emerged. ResearchAgent Baek et al. (2024) combines LLMs with sym-
+L0929| bolic knowledge graphs to iteratively propose, refine, and simulate experimental designs, while Au-
+L0930| toSurvey Wang et al. (2024b) automates the generation of literature surveys by chaining retrieval,
+L0931| clustering, and multi-agent writing modules. AlphaEvolve Novikov et al. (2025) takes a step further
+L0932| by using an LLM-guided genetic algorithm to evolve code-level hypotheses and make new discov-
+L0933| eries in computational research.
+L0934| 5.2
+L0935| LLMS FOR SCIENTIFIC IDEATION
+L0936| Recent advancements in LLM-based scientific ideation have focused on utilizing the powerful ca-
+L0937| pabilities of LLMs to autonomously iterate and generate new scientific research ideas. Approaches
+L0938| like SciMON Wang et al. (2024a) and ResearchAgent Baek et al. (2024) have utilized iterative
+L0939| processes, where LLMs refine hypotheses by continuously incorporating new literature, improving
+L0940| novelty and relevance through real-time retrieval and semantic novelty maximization. Multi-agent
+L0941| systems, such as SciAgents Ghafarollahi & Buehler (2025), further advanced this by automating
+L0942| hypothesis validation and refinement, showing improvements in both novelty and feasibility. Ad-
+L0943| ditionally, MOOSE-Chem Yang et al. (2024) demonstrated LLMs’ potential to rediscover hidden
+L0944| knowledge by mining knowledge graphs of patents, while Qi et al. Qi et al. (2023) showcased the
+L0945| zero-shot capability of LLMs in generating valid hypotheses without the need for explicit exam-
+L0946| ples. CycleResearcher Weng et al. (2024) introduced a self-supervised feedback loop, incorporating
+L0947| automated reviews to iteratively enhance the quality of generated hypotheses.
+L0948| 6
+L0949| CONCLUSION
+L0950| We presented the Deep-Ideation framework, which integrates LLMs with scientific networks to
+L0951| generate novel and scientifically grounded research ideas. By leveraging the relationships between
+L0952| keywords in scientific literature, our method ensures that generated ideas are both innovative and an-
+L0953| chored in existing knowledge. The iterative workflow, enhanced by the Idea Stack, enables continu-
+L0954| ous idea refinement, mirroring the cognitive process of human researchers. Additionally, the review
+L0955| model, trained on real-world feedback, provides critical evaluative input to ensure that the ideas are
+L0956| novel and feasible. Our experiments across various AI research domains demonstrate significant
+L0957| improvements in both novelty and feasibility, highlighting the effectiveness of our approach.
+L0958| 9
+L0959| 
+L0960| Preprint
+L0961| REFERENCES
+L0962| Anna Badalyan, Nicol`o Ruggeri, and Caterina De Bacco. Structure and inference in hypergraphs
+L0963| with node attributes. Nature Communications, 15(1):7073, 2024.
+L0964| Jinheon Baek, Sujay Kumar Jauhar, Silviu Cucerzan, and Sung Ju Hwang. Researchagent: Iterative
+L0965| research idea generation over scientific literature with large language models. arXiv preprint
+L0966| arXiv:2404.07738, 2024.
+L0967| Nuo Chen, Zhiyuan Hu, Qingyun Zou, Jiaying Wu, Qian Wang, Bryan Hooi, and Bingsheng He.
+L0968| Judgelrm: Large reasoning models as a judge. arXiv preprint arXiv:2504.00050, 2025.
+L0969| Mario Coccia. Why do nations produce science advances and new technology?
+L0970| Technology in
+L0971| society, 59:101124, 2019.
+L0972| DeepSeek-AI, Daya Guo, Dejian Yang, Haowei Zhang, Junxiao Song, Ruoyu Zhang, Runxin Xu,
+L0973| Qihao Zhu, Shirong Ma, Peiyi Wang, Xiao Bi, Xiaokang Zhang, Xingkai Yu, Yu Wu, Z. F. Wu,
+L0974| Zhibin Gou, Zhihong Shao, Zhuoshu Li, Ziyi Gao, Aixin Liu, Bing Xue, Bingxuan Wang, Bochao
+L0975| Wu, Bei Feng, Chengda Lu, Chenggang Zhao, Chengqi Deng, Chenyu Zhang, Chong Ruan,
+L0976| Damai Dai, Deli Chen, Dongjie Ji, Erhang Li, Fangyun Lin, Fucong Dai, Fuli Luo, Guangbo Hao,
+L0977| Guanting Chen, Guowei Li, H. Zhang, Han Bao, Hanwei Xu, Haocheng Wang, Honghui Ding,
+L0978| Huajian Xin, Huazuo Gao, Hui Qu, Hui Li, Jianzhong Guo, Jiashi Li, Jiawei Wang, Jingchang
+L0979| Chen, Jingyang Yuan, Junjie Qiu, Junlong Li, J. L. Cai, Jiaqi Ni, Jian Liang, Jin Chen, Kai
+L0980| Dong, Kai Hu, Kaige Gao, Kang Guan, Kexin Huang, Kuai Yu, Lean Wang, Lecong Zhang,
+L0981| Liang Zhao, Litong Wang, Liyue Zhang, Lei Xu, Leyi Xia, Mingchuan Zhang, Minghua Zhang,
+L0982| Minghui Tang, Meng Li, Miaojun Wang, Mingming Li, Ning Tian, Panpan Huang, Peng Zhang,
+L0983| Qiancheng Wang, Qinyu Chen, Qiushi Du, Ruiqi Ge, Ruisong Zhang, Ruizhe Pan, Runji Wang,
+L0984| R. J. Chen, R. L. Jin, Ruyi Chen, Shanghao Lu, Shangyan Zhou, Shanhuang Chen, Shengfeng
+L0985| Ye, Shiyu Wang, Shuiping Yu, Shunfeng Zhou, Shuting Pan, S. S. Li, Shuang Zhou, Shaoqing
+L0986| Wu, Shengfeng Ye, Tao Yun, Tian Pei, Tianyu Sun, T. Wang, Wangding Zeng, Wanjia Zhao, Wen
+L0987| Liu, Wenfeng Liang, Wenjun Gao, Wenqin Yu, Wentao Zhang, W. L. Xiao, Wei An, Xiaodong
+L0988| Liu, Xiaohan Wang, Xiaokang Chen, Xiaotao Nie, Xin Cheng, Xin Liu, Xin Xie, Xingchao Liu,
+L0989| Xinyu Yang, Xinyuan Li, Xuecheng Su, Xuheng Lin, X. Q. Li, Xiangyue Jin, Xiaojin Shen, Xi-
+L0990| aosha Chen, Xiaowen Sun, Xiaoxiang Wang, Xinnan Song, Xinyi Zhou, Xianzu Wang, Xinxia
+L0991| Shan, Y. K. Li, Y. Q. Wang, Y. X. Wei, Yang Zhang, Yanhong Xu, Yao Li, Yao Zhao, Yaofeng
+L0992| Sun, Yaohui Wang, Yi Yu, Yichao Zhang, Yifan Shi, Yiliang Xiong, Ying He, Yishi Piao, Yisong
+L0993| Wang, Yixuan Tan, Yiyang Ma, Yiyuan Liu, Yongqiang Guo, Yuan Ou, Yuduan Wang, Yue Gong,
+L0994| Yuheng Zou, Yujia He, Yunfan Xiong, Yuxiang Luo, Yuxiang You, Yuxuan Liu, Yuyang Zhou,
+L0995| Y. X. Zhu, Yanhong Xu, Yanping Huang, Yaohui Li, Yi Zheng, Yuchen Zhu, Yunxian Ma, Ying
+L0996| Tang, Yukun Zha, Yuting Yan, Z. Z. Ren, Zehui Ren, Zhangli Sha, Zhe Fu, Zhean Xu, Zhenda
+L0997| Xie, Zhengyan Zhang, Zhewen Hao, Zhicheng Ma, Zhigang Yan, Zhiyu Wu, Zihui Gu, Zijia Zhu,
+L0998| Zijun Liu, Zilin Li, Ziwei Xie, Ziyang Song, Zizheng Pan, Zhen Huang, Zhipeng Xu, Zhongyu
+L0999| Zhang, and Zhen Zhang. Deepseek-r1: Incentivizing reasoning capability in llms via reinforce-
+L1000| ment learning, 2025. URL https://arxiv.org/abs/2501.12948.
+L1001| Alireza Ghafarollahi and Markus J Buehler. Sciagents: automating scientific discovery through
+L1002| bioinspired multi-agent intelligent graph reasoning. Advanced Materials, 37(22):2413523, 2025.
+L1003| Juraj Gottweis, Wei-Hung Weng, Alexander Daryin, Tao Tu, Anil Palepu, Petar Sirkovic, Artiom
+L1004| Myaskovsky, Felix Weissenberger, Keran Rong, Ryutaro Tanno, et al. Towards an ai co-scientist.
+L1005| arXiv preprint arXiv:2502.18864, 2025.
+L1006| Chao-Chun Hsu, Erin Bransom, Jenna Sparks, Bailey Kuehl, Chenhao Tan, David Wadden, Lucy Lu
+L1007| Wang, and Aakanksha Naik. Chime: Llm-assisted hierarchical organization of scientific studies
+L1008| for literature review support. arXiv preprint arXiv:2407.16148, 2024.
+L1009| Pat Langley. Scientific discovery: Computational explorations of the creative processes. MIT press,
+L1010| 1987.
+L1011| Zijian Li, Xin Guan, Bo Zhang, Shen Huang, Houquan Zhou, Shaopeng Lai, Ming Yan, Yong Jiang,
+L1012| Pengjun Xie, Fei Huang, et al. Webweaver: Structuring web-scale evidence with dynamic outlines
+L1013| for open-ended deep research. arXiv preprint arXiv:2509.13312, 2025.
+L1014| 10
+L1015| 
+L1016| Preprint
+L1017| Chris Lu, Cong Lu, Robert Tjarko Lange, Jakob Foerster, Jeff Clune, and David Ha. The ai scientist:
+L1018| Towards fully automated open-ended scientific discovery, 2024. URL https://arxiv.org/
+L1019| abs/2408.06292.
+L1020| Pingchuan Ma, Tsun-Hsuan Wang, Minghao Guo, Zhiqing Sun, Joshua B Tenenbaum, Daniela Rus,
+L1021| Chuang Gan, and Wojciech Matusik. Llm and simulation as bilevel optimizers: A new paradigm
+L1022| to advance physical scientific discovery. arXiv preprint arXiv:2405.09783, 2024.
+L1023| Niklas Muennighoff, Zitong Yang, Weijia Shi, Xiang Lisa Li, Li Fei-Fei, Hannaneh Hajishirzi, Luke
+L1024| Zettlemoyer, Percy Liang, Emmanuel Cand`es, and Tatsunori Hashimoto. s1: Simple test-time
+L1025| scaling. arXiv preprint arXiv:2501.19393, 2025.
+L1026| Alexander Novikov, Ngˆan V˜u, Marvin Eisenberger, Emilien Dupont, Po-Sen Huang, Adam Zsolt
+L1027| Wagner, Sergey Shirobokov, Borislav Kozlovskii, Francisco JR Ruiz, Abbas Mehrabian,
+L1028| et al.
+L1029| Alphaevolve: A coding agent for scientific and algorithmic discovery.
+L1030| arXiv preprint
+L1031| arXiv:2506.13131, 2025.
+L1032| Yongqian Peng, Yuxi Ma, Mengmeng Wang, Yuxuan Wang, Yizhou Wang, Chi Zhang, Yixin Zhu,
+L1033| and Zilong Zheng. Probing and inducing combinational creativity in vision-language models.
+L1034| arXiv preprint arXiv:2504.13120, 2025.
+L1035| Kevin Pu, KJ Kevin Feng, Tovi Grossman, Tom Hope, Bhavana Dalvi Mishra, Matt Latzke, Jonathan
+L1036| Bragg, Joseph Chee Chang, and Pao Siangliulue. Ideasynth: Iterative research idea development
+L1037| through evolving and composing idea facets with literature-grounded feedback. In Proceedings
+L1038| of the 2025 CHI Conference on Human Factors in Computing Systems, pp. 1–31, 2025.
+L1039| Biqing Qi, Kaiyan Zhang, Haoxiang Li, Kai Tian, Sihang Zeng, Zhang-Ren Chen, and Bowen Zhou.
+L1040| Large language models are zero shot hypothesis proposers. arXiv preprint arXiv:2311.05965,
+L1041| 2023.
+L1042| Biqing Qi, Kaiyan Zhang, Kai Tian, Haoxiang Li, Zhang-Ren Chen, Sihang Zeng, Ermo Hua,
+L1043| Hu Jinfang, and Bowen Zhou. Large language models as biomedical hypothesis generators: a
+L1044| comprehensive evaluation. arXiv preprint arXiv:2407.08940, 2024.
+L1045| Chandan K Reddy and Parshin Shojaee. Towards scientific discovery with generative ai: Progress,
+L1046| opportunities, and challenges. In Proceedings of the AAAI Conference on Artificial Intelligence,
+L1047| volume 39, pp. 28601–28609, 2025.
+L1048| Bernardino Romera-Paredes, Mohammadamin Barekatain, Alexander Novikov, Matej Balog,
+L1049| M Pawan Kumar, Emilien Dupont, Francisco JR Ruiz, Jordan S Ellenberg, Pengming Wang,
+L1050| Omar Fawzi, et al. Mathematical discoveries from program search with large language models.
+L1051| Nature, 625(7995):468–475, 2024.
+L1052| Samuel Schmidgall, Yusheng Su, Ze Wang, Ximeng Sun, Jialian Wu, Xiaodong Yu, Jiang Liu,
+L1053| Zicheng Liu, and Emad Barsoum. Agent laboratory: Using llm agents as research assistants,
+L1054| 2025. URL https://arxiv. org/abs/2501.04227.
+L1055| Zhengliang Shi, Shen Gao, Zhen Zhang, Xiuying Chen, Zhumin Chen, Pengjie Ren, and Zhaochun
+L1056| Ren. Towards a unified framework for reference retrieval and related work generation. In Findings
+L1057| of the Association for Computational Linguistics: EMNLP 2023, pp. 5785–5799, 2023.
+L1058| Chenglei Si, Diyi Yang, and Tatsunori Hashimoto. Can llms generate novel research ideas. A large-
+L1059| scale human study with, 100, 2024.
+L1060| Jamshid Sourati and James A Evans. Accelerating science with human-aware artificial intelligence.
+L1061| Nature human behaviour, 7(10):1682–1696, 2023.
+L1062| Haoyang Su, Renqi Chen, Shixiang Tang, Zhenfei Yin, Xinzhe Zheng, Jinzhe Li, Biqing Qi, Qi Wu,
+L1063| Hui Li, Wanli Ouyang, et al. Many heads are better than one: Improved scientific idea generation
+L1064| by a llm-based multi-agent system. arXiv preprint arXiv:2410.09403, 2024.
+L1065| Kyle Swanson, Wesley Wu, Nash L Bulaong, John E Pak, and James Zou. The virtual lab of ai
+L1066| agents designs new sars-cov-2 nanobodies. Nature, pp. 1–3, 2025.
+L1067| 11
+L1068| 
+L1069| Preprint
+L1070| Kimi Team, Yifan Bai, Yiping Bao, Guanduo Chen, Jiahao Chen, Ningxin Chen, Ruijue Chen,
+L1071| Yanru Chen, Yuankun Chen, Yutian Chen, Zhuofu Chen, Jialei Cui, Hao Ding, Mengnan Dong,
+L1072| Angang Du, Chenzhuang Du, Dikang Du, Yulun Du, Yu Fan, Yichen Feng, Kelin Fu, Bofei Gao,
+L1073| Hongcheng Gao, Peizhong Gao, Tong Gao, Xinran Gu, Longyu Guan, Haiqing Guo, Jianhang
+L1074| Guo, Hao Hu, Xiaoru Hao, Tianhong He, Weiran He, Wenyang He, Chao Hong, Yangyang Hu,
+L1075| Zhenxing Hu, Weixiao Huang, Zhiqi Huang, Zihao Huang, Tao Jiang, Zhejun Jiang, Xinyi Jin,
+L1076| Yongsheng Kang, Guokun Lai, Cheng Li, Fang Li, Haoyang Li, Ming Li, Wentao Li, Yanhao
+L1077| Li, Yiwei Li, Zhaowei Li, Zheming Li, Hongzhan Lin, Xiaohan Lin, Zongyu Lin, Chengyin
+L1078| Liu, Chenyu Liu, Hongzhang Liu, Jingyuan Liu, Junqi Liu, Liang Liu, Shaowei Liu, T. Y. Liu,
+L1079| Tianwei Liu, Weizhou Liu, Yangyang Liu, Yibo Liu, Yiping Liu, Yue Liu, Zhengying Liu, Enzhe
+L1080| Lu, Lijun Lu, Shengling Ma, Xinyu Ma, Yingwei Ma, Shaoguang Mao, Jie Mei, Xin Men, Yibo
+L1081| Miao, Siyuan Pan, Yebo Peng, Ruoyu Qin, Bowen Qu, Zeyu Shang, Lidong Shi, Shengyuan Shi,
+L1082| Feifan Song, Jianlin Su, Zhengyuan Su, Xinjie Sun, Flood Sung, Heyi Tang, Jiawen Tao, Qifeng
+L1083| Teng, Chensi Wang, Dinglu Wang, Feng Wang, Haiming Wang, Jianzhou Wang, Jiaxing Wang,
+L1084| Jinhong Wang, Shengjie Wang, Shuyi Wang, Yao Wang, Yejie Wang, Yiqin Wang, Yuxin Wang,
+L1085| Yuzhi Wang, Zhaoji Wang, Zhengtao Wang, Zhexu Wang, Chu Wei, Qianqian Wei, Wenhao Wu,
+L1086| Xingzhe Wu, Yuxin Wu, Chenjun Xiao, Xiaotong Xie, Weimin Xiong, Boyu Xu, Jing Xu, Jinjing
+L1087| Xu, L. H. Xu, Lin Xu, Suting Xu, Weixin Xu, Xinran Xu, Yangchuan Xu, Ziyao Xu, Junjie
+L1088| Yan, Yuzi Yan, Xiaofei Yang, Ying Yang, Zhen Yang, Zhilin Yang, Zonghan Yang, Haotian Yao,
+L1089| Xingcheng Yao, Wenjie Ye, Zhuorui Ye, Bohong Yin, Longhui Yu, Enming Yuan, Hongbang
+L1090| Yuan, Mengjie Yuan, Haobing Zhan, Dehao Zhang, Hao Zhang, Wanlu Zhang, Xiaobin Zhang,
+L1091| Yangkun Zhang, Yizhi Zhang, Yongting Zhang, Yu Zhang, Yutao Zhang, Yutong Zhang, Zheng
+L1092| Zhang, Haotian Zhao, Yikai Zhao, Huabin Zheng, Shaojie Zheng, Jianren Zhou, Xinyu Zhou,
+L1093| Zaida Zhou, Zhen Zhu, Weiyu Zhuang, and Xinxing Zu. Kimi k2: Open agentic intelligence,
+L1094| 2025. URL https://arxiv.org/abs/2507.20534.
+L1095| Hanchen Wang, Tianfan Fu, Yuanqi Du, Wenhao Gao, Kexin Huang, Ziming Liu, Payal Chandak,
+L1096| Shengchao Liu, Peter Van Katwyk, Andreea Deac, et al. Scientific discovery in the age of artificial
+L1097| intelligence. Nature, 620(7972):47–60, 2023.
+L1098| Qingyun Wang, Doug Downey, Heng Ji, and Tom Hope. Scimon: Scientific inspiration machines
+L1099| optimized for novelty. In Proceedings of the 62nd Annual Meeting of the Association for Compu-
+L1100| tational Linguistics (Volume 1: Long Papers), pp. 279–299, 2024a.
+L1101| Yidong Wang, Qi Guo, Wenjin Yao, Hongbo Zhang, Xin Zhang, Zhen Wu, Meishan Zhang, Xinyu
+L1102| Dai, Qingsong Wen, Wei Ye, et al. Autosurvey: Large language models can automatically write
+L1103| surveys. Advances in neural information processing systems, 37:115119–115145, 2024b.
+L1104| Yixuan Weng, Minjun Zhu, Guangsheng Bao, Hongbo Zhang, Jindong Wang, Yue Zhang, and Linyi
+L1105| Yang. Cycleresearcher: Improving automated research via automated review. arXiv preprint
+L1106| arXiv:2411.00816, 2024.
+L1107| Yixuan Weng, Minjun Zhu, Qiujie Xie, Qiyao Sun, Zhen Lin, Sifan Liu, and Yue Zhang.
+L1108| Deepscientist: Advancing frontier-pushing scientific findings progressively.
+L1109| arXiv preprint
+L1110| arXiv:2509.26603, 2025.
+L1111| Qianhui Wu, Kanzhi Cheng, Rui Yang, Chaoyun Zhang, Jianwei Yang, Huiqiang Jiang, Jian Mu,
+L1112| Baolin Peng, Bo Qiao, Reuben Tan, et al. Gui-actor: Coordinate-free visual grounding for gui
+L1113| agents. arXiv preprint arXiv:2506.03143, 2025.
+L1114| Yutaro Yamada, Robert Tjarko Lange, Cong Lu, Shengran Hu, Chris Lu, Jakob Foerster, Jeff Clune,
+L1115| and David Ha. The ai scientist-v2: Workshop-level automated scientific discovery via agentic tree
+L1116| search, 2025. URL https://arxiv.org/abs/2504.08066.
+L1117| An Yang, Anfeng Li, Baosong Yang, Beichen Zhang, Binyuan Hui, Bo Zheng, Bowen Yu,
+L1118| Chang Gao, Chengen Huang, Chenxu Lv, et al.
+L1119| Qwen3 technical report.
+L1120| arXiv preprint
+L1121| arXiv:2505.09388, 2025.
+L1122| Zonglin Yang, Wanhao Liu, Ben Gao, Tong Xie, Yuqiang Li, Wanli Ouyang, Soujanya Poria, Erik
+L1123| Cambria, and Dongzhan Zhou. Moose-chem: Large language models for rediscovering unseen
+L1124| chemistry scientific hypotheses. arXiv preprint arXiv:2410.07076, 2024.
+L1125| 12
+L1126| 
+L1127| Preprint
+L1128| Haofei Yu, Zhaochen Hong, Zirui Cheng, Kunlun Zhu, Keyang Xuan, Jinwei Yao, Tao Feng,
+L1129| and Jiaxuan You.
+L1130| Researchtown: Simulator of human research community.
+L1131| arXiv preprint
+L1132| arXiv:2412.17767, 2024.
+L1133| Keyu Zhao, Fengli Xu, and Yong Li. Reason-to-recommend: Using interaction-of-thought reasoning
+L1134| to enhance llm recommendation. arXiv preprint arXiv:2506.05069, 2025a.
+L1135| Xuyang Zhao, Shiwan Zhao, Hualong Yu, Liting Zhang, and Qicheng Li. Agentcdm: Enhancing
+L1136| multi-agent collaborative decision-making via ach-inspired structured reasoning. arXiv preprint
+L1137| arXiv:2508.11995, 2025b.
+L1138| Tianshi Zheng, Zheye Deng, Hong Ting Tsang, Weiqi Wang, Jiaxin Bai, Zihao Wang, and Yangqiu
+L1139| Song. From automation to autonomy: A survey on large language models in scientific discovery.
+L1140| arXiv preprint arXiv:2505.13259, 2025a.
+L1141| Yuxiang Zheng, Dayuan Fu, Xiangkun Hu, Xiaojie Cai, Lyumanshan Ye, Pengrui Lu, and Pengfei
+L1142| Liu. Deepresearcher: Scaling deep research via reinforcement learning in real-world environ-
+L1143| ments. arXiv preprint arXiv:2504.03160, 2025b.
+L1144| 13
+L1145| 
+L1146| Preprint
+L1147| A
+L1148| APPENDIX
+L1149| A.1
+L1150| PROMPT FOR DEEP IDEATION
+L1151| A.1.1
+L1152| PROMPT OF RELATION ANALYSIS
+L1153| Prompt:
+L1154| You are a research assistant tasked with analyzing academic papers.
+L1155| I will provide you with two keywords and a paper in which both keywords appear. Your task is
+L1156| to carefully read the paper and explain how the paper constructs the connection between these two
+L1157| keywords.
+L1158| Here are the inputs:
+L1159| - Keyword 1: {keyword1}
+L1160| - Keyword 2: {keyword2}
+L1161| Paper:
+L1162| Title: title
+L1163| Abstract: abstract
+L1164| Introduction: introduction
+L1165| Please explain how this paper constructs the connection between the two keywords, limited to 2-4
+L1166| sentences.
+L1167| A.1.2
+L1168| PROMPT OF KEYWORD SELECTION
+L1169| Prompt:
+L1170| You are a research assistant who can help expand the current set of research keywords.
+L1171| I will provide you with:
+L1172| 1. A ”Idea Stack” that records the entire research progress across all previous rounds. Each round
+L1173| in the Idea Stack contains:
+L1174| - The current set of keywords for each round.
+L1175| - The current research idea for each round.
+L1176| - Novelty and feasibility scores and their descriptions of current research idea proposal for each
+L1177| round.
+L1178| - The addition(or replacement) of new keywords in this round, including which keyword was
+L1179| added(or replaced) and the reason for its addition(or replacement).
+L1180| - The refined idea after the addition of the new keyword, guided by the research progress recorded
+L1181| in the Idea Stack.
+L1182| The Full Idea Stack represents an iterative process of refining the research idea. Each round in the
+L1183| Idea Stack represents a research part of the research journey, reflecting the evolution of the research
+L1184| direction, where new keywords and concepts are integrated based on the previous evaluations. Use
+L1185| the full Idea Stack to:
+L1186| - Understand the evolution of the research direction across rounds, and how past additions and
+L1187| adjustments of keywords set has influenced the current idea.
+L1188| - Avoid selecting keywords that are redundant or overly similar to past directions.
+L1189| - Ensure that the selected new keyword logically builds upon the research progress recorded in the
+L1190| Idea Stack and contributes to the overall improvement of the research idea.
+L1191| 14
+L1192| 
+L1193| Preprint
+L1194| 2. A list of new candidate keywords. Each of them has a relationship with one keyword from the
+L1195| current keywords set; through this relationship, the new keyword becomes connected to the whole
+L1196| current keyword set.
+L1197| - Additionally, each candidate keyword may has an associated shortest path length to the other
+L1198| existing keywords (different of the keyword they have a relationship with) in the current set if they
+L1199| are connected to each other. The shortest path indicates how distant the new keyword is from the
+L1200| current keyword set in the scientific network. The shorter the path, the closer the keyword is related
+L1201| to the existing keywords.
+L1202| Your task:
+L1203| - Carefully analyze the entire Idea Stack, taking into account novelty, feasibility, and past keyword
+L1204| selections and reasons.
+L1205| - If the novelty of the current research idea is insufficient, prefer new keywords that could improve
+L1206| novelty of the latest research idea. You may consider new keywords with a longer shortest path
+L1207| as a potential way to introduce more diverse concepts and increase novelty. However, novelty im-
+L1208| provement should not rely solely on the shortest path—ensure the new keyword also aligns with the
+L1209| relevance and focus of the current research.
+L1210| - If the feasibility is weak, prefer new keywords that could improve feasibility of the latest re-
+L1211| search idea. You may consider new keywords with a shorter shortest path to ensure the idea re-
+L1212| mains grounded in existing knowledge and is practical to implement. Again, feasibility improve-
+L1213| ment should not rely solely on the shortest path—balance it with other considerations to ensure the
+L1214| keyword strengthens the idea’s feasibility.
+L1215| - Avoid choosing keywords that would make the research direction redundant with previous selec-
+L1216| tions.
+L1217| - Select ONE NEW keyword that has the highest potential to enhance the research idea in light of
+L1218| the Idea Stack.
+L1219| - When you output the result, specify which existing keyword the new keyword is connected to.
+L1220| - Additionally, briefly explain the reason for choosing this keyword, emphasizing how it will help
+L1221| improve the current research idea and how it builds on the historical progress in the Idea Stack.
+L1222| The Idea Stack(contains full history of research progress): {idea stack}
+L1223| The following are new candidate keywords and their relationships to specific keywords in the current
+L1224| set, including the shortest path between the candidate keywords and existing keywords:
+L1225| {candidate keywords and relationships}
+L1226| Please output your choice in the following format:
+L1227| NEW KEYWORD: (the new keyword you selected)
+L1228| CONNECTED TO: (the specific keyword in the current set that relates to the new keyword)
+L1229| REASON FOR SELECTION: (a brief explanation for why this keyword was selected, considering
+L1230| the improvement it will bring to current research idea and how it builds on the historical progress in
+L1231| the Idea Stack)
+L1232| A.1.3
+L1233| PROMPT OF KEYWORD REPLACEMENT
+L1234| Prompt:
+L1235| You are a research assistant who helps refine the current set of research keywords by replacing
+L1236| certain existing keywords.
+L1237| I will provide you with:
+L1238| 1. The whole keywords set in the current round.
+L1239| 2. The flexible keywords set, which is a subset of the whole keywords set. These flexible keywords
+L1240| can be replaced with new candidate keywords.
+L1241| 15
+L1242| 
+L1243| Preprint
+L1244| 3. A ”Idea Stack” that records the entire research progress across all previous rounds. Each round
+L1245| in the Idea Stack contains:
+L1246| - The current set of keywords for each round.
+L1247| - The current research idea for each round.
+L1248| - Novelty and feasibility scores and their descriptions of the current research idea proposal for each
+L1249| round.
+L1250| - The addition(or replacement) of new keywords in this round, including which keyword was
+L1251| added(or replaced) and the reason for its addition(or replacement).
+L1252| - The refined idea after replacing the keyword, guided by the research progress recorded in the Idea
+L1253| Stack.
+L1254| The Full Idea Stack represents an iterative process of refining the research idea. Each round in the
+L1255| Idea Stack reflects a research part of the journey, showing how the research direction evolves with
+L1256| the integration of new and refined keywords. Use the full Idea Stack to:
+L1257| - Understand the evolution of the research direction across rounds, and how previous keyword re-
+L1258| placements have influenced the current idea.
+L1259| - Avoid replacing keywords that make the research direction redundant or overly similar to past
+L1260| directions.
+L1261| - Ensure that the selected replacement keyword logically builds upon the research progress recorded
+L1262| in the Idea Stack and improves the overall research idea.
+L1263| 4. A list of candidate replacement keywords. Each of them has a relationship with one keyword
+L1264| from the current keywords set; through this relationship, the new replacement keyword becomes
+L1265| connected to the whole current keyword set. Each candidate replacement keyword can only replace
+L1266| one of the flexible keywords set.
+L1267| - Additionally, each candidate replacement keyword has an associated shortest path length to the
+L1268| other existing keywords in the whole keywords set (different of the keyword they have a relationship
+L1269| with) if they are connected to each other. The shortest path indicates how closely the replacement
+L1270| keyword is related to the existing keyword set. The shorter the path, the more relevant the keyword
+L1271| is to the existing ideas.
+L1272| Your task:
+L1273| - Carefully analyze the entire Idea Stack, taking into account the novelty, feasibility, and past key-
+L1274| word replacements and reasons.
+L1275| - If the novelty of the current research idea is insufficient, prefer replacing a flexible keyword with
+L1276| one that could improve novelty. You may consider keywords with a longer shortest path to introduce
+L1277| more diverse concepts and improve novelty, but novelty improvement should not rely solely on path
+L1278| length—ensure that the replacement keyword aligns with the research focus.
+L1279| - If the feasibility is weak, replace a flexible keyword with one that could enhance feasibility. Key-
+L1280| words with a shorter shortest path to existing keywords could be preferred to ensure the idea is
+L1281| grounded in practical, existing knowledge.
+L1282| - Avoid replacing a keyword with one that makes the research direction redundant or conflicts with
+L1283| past research directions.
+L1284| - Select ONE flexible keyword to replace with a new replacement keyword that holds the highest
+L1285| potential to improve the research idea based on the Idea Stack.
+L1286| - When you output the result, specify which existing keyword the replacement keyword is con-
+L1287| nected to, which flexible keyword was replaced and the reason for its replacement, ensuring that the
+L1288| replacement strengthens the research idea and builds upon the historical progress.
+L1289| The whole keywords set in the current round is:
+L1290| {keywords}
+L1291| 16
+L1292| 
+L1293| Preprint
+L1294| The flexible keywords set of which keywords can be replaced is: {flexible keywords}
+L1295| The Idea Stack (contains full history of research progress): {idea stack}
+L1296| The following are new candidate replacement keywords and their relationships to specific keywords
+L1297| in the current set, including the shortest path between the candidate replacement keywords and
+L1298| existing keywords:
+L1299| {candidate keywords and relationships}
+L1300| Please output your choice in the following format:
+L1301| REPLACEMENT KEYWORD: (the new keyword you selected)
+L1302| CONNECTED TO: (the specific keyword in the current set that relates to the replacement keyword)
+L1303| REPLACED KEYWORD: (the flexible existing keyword that you replaced)
+L1304| REASON FOR REPLACEMENT: (a brief explanation of why this keyword was replaced, how it
+L1305| improves the research idea, and how it builds upon the research progress in the Idea Stack)
+L1306| A.1.4
+L1307| PROMPT OF IDEA FORMULATION
+L1308| Prompt:
+L1309| You are a research assistant tasked with generating a novel scientific research idea proposal.
+L1310| I will provide you with:
+L1311| 1. A ”Idea Stack” that records the entire research progress across all previous rounds. Each round
+L1312| in the Idea Stack contains:
+L1313| - The current set of keywords for each round.
+L1314| - The current research idea for each round.
+L1315| - Novelty and feasibility scores and their descriptions of current research idea proposal for each
+L1316| round.
+L1317| - The addition of new keywords in this round, including which keyword was added and the reason
+L1318| for its addition.
+L1319| - The refined idea after the addition of the new keyword, guided by the research progress recorded
+L1320| in the Idea Stack.
+L1321| The Full Idea Stack represents an iterative process of refining the research idea. Each round in the
+L1322| Idea Stack represents a research part of the research journey, reflecting the evolution of the research
+L1323| direction, where new keywords and concepts are integrated based on the previous evaluations. Use
+L1324| the full Idea Stack to:
+L1325| - Understand the evolution of the research direction across rounds, and how previous additions and
+L1326| adjustments have influenced the current idea.
+L1327| - Ensure that the new research idea proposal builds upon this iterative process and integrates the new
+L1328| keywords in a coherent way.
+L1329| - Avoid selecting ideas that are redundant or overly similar to past directions and make sure to
+L1330| contribute something novel.
+L1331| 2. A set of keywords. Your task is to:
+L1332| - Combine these keywords into a coherent and innovative scientific research idea, using the guidance
+L1333| of the Idea Stack to ensure that the new idea builds logically upon the research progress recorded in
+L1334| the Idea Stack.
+L1335| - Develop this idea into a research idea proposal that includes:
+L1336| - The research background: An overview of the research context and importance.
+L1337| - The research idea: A clear description of the novel idea.
+L1338| 17
+L1339| 
+L1340| Preprint
+L1341| - A general implementation approach: A brief explanation of how the idea can be practically imple-
+L1342| mented.
+L1343| Here are the keywords: {keywords}
+L1344| The Idea Stack (contains the history of all rounds’ research progress): {status bar}
+L1345| Please output your idea proposal, which should include the research background, research idea, and
+L1346| a general implementation approach. Ensure that the proposal is aligned with the overall research
+L1347| progress recorded in the Idea Stack and effectively integrates the new keywords.
+L1348| A.1.5
+L1349| PROMPT OF REVIEW MODEL
+L1350| Prompt:
+L1351| You are a research evaluator who can assess scientific research idea proposals.
+L1352| I will provide you with an idea proposal, the keywords associated with the proposal, the graph
+L1353| features that emerge when these keywords are considered as nodes in a scientific network
+L1354| - The scientific network is constructed based on the co-occurrence of keywords in scientific papers.
+L1355| Each keyword is represented as a node, and an edge exists between two nodes if the corresponding
+L1356| keywords have appeared together in the same paper.
+L1357| - The graph features include the following information .
+L1358| - Neighbor count: Indicates how many other keywords each keyword is directly connected to.
+L1359| - Connectivity: Indicates whether the keywords of this idea proposal are connected on the graph.
+L1360| - Shortest paths: Represents the shortest paths of each pair of keywords in this idea proposal on the
+L1361| scientific network.
+L1362| Your task is to evaluate the research idea proposal along two dimensions:
+L1363| 1. Novelty (1–5): How original and innovative the idea is compared to existing research.
+L1364| - 5: Extremely novel and groundbreaking. The idea introduces new, unexplored concepts or radically
+L1365| shifts the direction of the field.
+L1366| - 4: Highly original. The idea is new and innovative but may still be building upon existing concepts
+L1367| or research.
+L1368| - 3: Moderately original. The idea brings some new insights but is similar to existing work or follows
+L1369| well-established concepts.
+L1370| - 2: Slightly original. The idea offers minor variations or incremental improvements to existing
+L1371| research but lacks substantial novelty.
+L1372| - 1: Not original. The idea closely resembles existing research with little to no innovation.
+L1373| 2. Feasibility (1–5): How realistic and practical the idea is to implement in current scientific and
+L1374| technological conditions.
+L1375| - 5: Fully feasible. The idea can be realistically executed with existing methods, data, and resources,
+L1376| and the plan for implementation is clear and practical.
+L1377| - 4: Highly feasible. The idea is feasible with current technologies but may require some advance-
+L1378| ments or additional resources.
+L1379| - 3: Moderately feasible. The idea faces significant practical challenges, requiring considerable
+L1380| advancements in technology or data.
+L1381| - 2: Slightly feasible. The idea is difficult to implement with current resources and would need
+L1382| significant breakthroughs.
+L1383| - 1: Not feasible. The idea is impractical and unlikely to be implemented with current technologies
+L1384| or methods.
+L1385| 18
+L1386| 
+L1387| Preprint
+L1388| Please consider the keyword network features (neighbor count, connectivity, shortest paths) in your
+L1389| evaluation to understand the research idea’s potential impact, relevance, and connectivity within the
+L1390| scientific field.
+L1391| The research idea proposal is: {research idea}
+L1392| The keywords in this idea proposal are: {keywords}
+L1393| The graph-based features of these keywords: {graph features}
+L1394| Please output your evaluation strictly in the following format:
+L1395| Novelty Score and Description: (give a score from 1–5 and a short description of novelty)
+L1396| Feasibility Score and Description: (give a score from 1–5 and a short description of feasibility)
+L1397| A.1.6
+L1398| PROMPT OF ROUTER
+L1399| Prompt:
+L1400| You are a decision-making assistant helping to determine the next step in the research workflow. You
+L1401| need to choose whether the next step should be ”keyword replacement” or ”idea proposal rewriting”.
+L1402| Here is the information provided:
+L1403| 1. Research Idea: The current research idea proposal.
+L1404| 2. Keywords: The current set of research keywords.
+L1405| 3. Novelty Score and Description: The novelty score and its corresponding description of the current
+L1406| research idea.
+L1407| 4. Feasibility Score and Description: The feasibility score and its corresponding description of the
+L1408| current research idea.
+L1409| Decision Logic: - Perform keyword replacement if:
+L1410| - The novelty and/or feasibility of the current research idea are insufficient, but the current set of
+L1411| keywords is of high quality. In this case, the problem likely lies with the research idea proposal
+L1412| itself, which can be improved by refining the keywords.
+L1413| - Rewrite the idea proposal if:
+L1414| - The keywords set are of high quality, but the idea proposal itself is poorly written. This sug-
+L1415| gests that the research idea proposal needs improvement to better reflect the potential of the current
+L1416| keywords.
+L1417| Instructions:
+L1418| - Review the novelty and feasibility scores to assess the quality of the current research idea.
+L1419| - If the keywords are strong but the idea proposal is weak, then consider idea proposal rewriting.
+L1420| - If the novelty or feasibility scores are low, and improving the keywords is necessary, then choose
+L1421| keyword replacement.
+L1422| Output Format:
+L1423| Please output your decision as one of the following actions:
+L1424| 1. Keyword Replacement: If you think the next step should focus on refining the keywords for
+L1425| improving novelty or feasibility.
+L1426| 2. Idea Rewrite: If you think the next step should focus on reworking the research idea itself to
+L1427| enhance its overall quality.
+L1428| Current Data:
+L1429| - Research Idea: {research idea}
+L1430| - Keywords: {keywords}
+L1431| 19
+L1432| 
+L1433| Preprint
+L1434| - Novelty Score and Description: {novelty score desc}
+L1435| - Feasibility Score and Description: {feasibility score desc}
+L1436| Please output your choice and briefly explain why you think this is the best next step for improving
+L1437| the research process. Your output should strictly follow this format:
+L1438| ACTION: (either ”Keyword Replacement” or ”Idea Rewrite”) REASON: (a brief explanation of
+L1439| why you chose this action based on the provided data)
+L1440| A.1.7
+L1441| PROMPT OF KEYWORD REPLACE
+L1442| Prompt:
+L1443| You are a research assistant who helps refine the current set of research keywords by replacing
+L1444| certain existing keywords.
+L1445| I will provide you with:
+L1446| 1. The whole keywords set in the current round.
+L1447| 2. The flexible keywords set, which is a subset of the whole keywords set. These flexible keywords
+L1448| can be replaced with new candidate keywords.
+L1449| 3. A ”Idea Stack” that records the entire research progress across all previous rounds. Each round
+L1450| in the Idea Stack contains:
+L1451| - The current set of keywords for each round.
+L1452| - The current research idea for each round.
+L1453| - Novelty and feasibility scores and their descriptions of the current research idea proposal for each
+L1454| round.
+L1455| - The addition(or replacement) of new keywords in this round, including which keyword was
+L1456| added(or replaced) and the reason for its addition(or replacement).
+L1457| - The refined idea after replacing the keyword, guided by the research progress recorded in the Idea
+L1458| Stack.
+L1459| The Full Idea Stack represents an iterative process of refining the research idea. Each round in the
+L1460| Idea Stack reflects a research part of the journey, showing how the research direction evolves with
+L1461| the integration of new and refined keywords. Use the full Idea Stack to:
+L1462| - Understand the evolution of the research direction across rounds, and how previous keyword re-
+L1463| placements have influenced the current idea.
+L1464| - Avoid replacing keywords that make the research direction redundant or overly similar to past
+L1465| directions.
+L1466| - Ensure that the selected replacement keyword logically builds upon the research progress recorded
+L1467| in the Idea Stack and improves the overall research idea.
+L1468| 4. A list of candidate replacement keywords. Each of them has a relationship with one keyword
+L1469| from the current keywords set; through this relationship, the new replacement keyword becomes
+L1470| connected to the whole current keyword set. Each candidate replacement keyword can only replace
+L1471| one of the flexible keywords set.
+L1472| - Additionally, each candidate replacement keyword has an associated shortest path length to the
+L1473| other existing keywords in the whole keywords set (different of the keyword they have a relationship
+L1474| with) if they are connected to each other. The shortest path indicates how closely the replacement
+L1475| keyword is related to the existing keyword set. The shorter the path, the more relevant the keyword
+L1476| is to the existing ideas.
+L1477| Your task:
+L1478| - Carefully analyze the entire Idea Stack, taking into account the novelty, feasibility, and past key-
+L1479| word replacements and reasons.
+L1480| 20
+L1481| 
+L1482| Preprint
+L1483| - If the novelty of the current research idea is insufficient, prefer replacing a flexible keyword with
+L1484| one that could improve novelty. You may consider keywords with a longer shortest path to introduce
+L1485| more diverse concepts and improve novelty, but novelty improvement should not rely solely on path
+L1486| length—ensure that the replacement keyword aligns with the research focus.
+L1487| - If the feasibility is weak, replace a flexible keyword with one that could enhance feasibility. Key-
+L1488| words with a shorter shortest path to existing keywords could be preferred to ensure the idea is
+L1489| grounded in practical, existing knowledge.
+L1490| - Avoid replacing a keyword with one that makes the research direction redundant or conflicts with
+L1491| past research directions.
+L1492| - Select ONE flexible keyword to replace with a new replacement keyword that holds the highest
+L1493| potential to improve the research idea based on the Idea Stack.
+L1494| - When you output the result, specify which existing keyword the replacement keyword is con-
+L1495| nected to, which flexible keyword was replaced and the reason for its replacement, ensuring that the
+L1496| replacement strengthens the research idea and builds upon the historical progress.
+L1497| The whole keywords set in the current round is:
+L1498| {keywords}
+L1499| The flexible keywords set of which keywords can be replaced is:
+L1500| {flexible keywords}
+L1501| The Idea Stack (contains full history of research progress):
+L1502| {status bar}
+L1503| The following are new candidate replacement keywords and their relationships to specific keywords
+L1504| in the current set, including the shortest path between the candidate replacement keywords and
+L1505| existing keywords:
+L1506| {candidate keywords and relationships}
+L1507| Please output your choice in the following format:
+L1508| REPLACEMENT KEYWORD: (the new keyword you selected)
+L1509| CONNECTED TO: (the specific keyword in the current set that relates to the replacement keyword)
+L1510| REPLACED KEYWORD: (the flexible existing keyword that you replaced)
+L1511| REASON FOR REPLACEMENT: (a brief explanation of why this keyword was replaced, how it
+L1512| improves the research idea, and how it builds upon the research progress in the Idea Stack)
+L1513| A.2
+L1514| DATASET DETAILS
+L1515| The dataset consists of 107,443 research papers sourced from major AI conferences over the past
+L1516| decade, including ICLR, NeurIPS, ICML, ACL, NAACL, CVPR, ICCV, AAAI, and IJCAI. These
+L1517| papers were grouped into four categories:
+L1518| • DL (short for Deep Learning): ICLR, NeurIPS, ICML
+L1519| • NLP (short for Natural Language Process): ACL, NAACL
+L1520| • CV (Computer Vision): CVPR, ICCV
+L1521| • General AI: AAAI, IJCAI
+L1522| From each paper, 3-4 keywords were extracted, forming the basis of a scientific network constructed
+L1523| from keyword co-occurrence. During the idea proposal generation process, an initial keyword was
+L1524| selected from a specific domain. The resulting idea proposal was then classified according to the
+L1525| domain from which the initial keyword was drawn.
+L1526| 21
+L1527| 
+L1528| Preprint
+L1529| A.3
+L1530| BASELINE METHODS
+L1531| We benchmark our approach against several prominent methods in AI-driven scientific discovery:
+L1532| • Sci. Net. Emb.: Sourati & Evans (2023) This method integrates human expertise into
+L1533| AI models to enhance predictions of future scientific breakthroughs, particularly in data-
+L1534| scarce contexts. By considering the distribution of human expertise, it improves AI-driven
+L1535| predictions beyond traditional research content.
+L1536| • SciMON: Wang et al. (2024a) SciMON focuses on optimizing neural language models
+L1537| for novelty. It iteratively refines generated hypotheses by comparing them with existing
+L1538| literature, aiming to improve both the technical depth and originality of the generated ideas.
+L1539| • SciAgents: Ghafarollahi & Buehler (2025) This method employs ontological knowledge
+L1540| graphs and multi-agent systems to autonomously generate and refine hypotheses. By un-
+L1541| covering interdisciplinary connections, it accelerates material discovery and fosters new
+L1542| research avenues.
+L1543| • MOOSE-Chem: Yang et al. (2024) MOOSE-Chem applies a structured framework to gen-
+L1544| erate hypotheses in chemistry. It demonstrates the potential of LLMs in rediscovering sci-
+L1545| entifically valuable insights and advancing the hypothesis generation process in the field of
+L1546| chemistry.
+L1547| • Zero-Shot Hypothesis Proposers: Qi et al. (2023) This method explores the ability of
+L1548| LLMs to propose valid hypotheses without prior fine-tuning. It showcases the capability of
+L1549| LLMs to generate novel scientific ideas from unseen literature, pushing the boundaries of
+L1550| zero-shot hypothesis generation.
+L1551| • ResearchAgent: Baek et al. (2024) ResearchAgent combines iterative idea generation with
+L1552| LLM-based review agents to refine scientific proposals. It represents a comprehensive
+L1553| approach to supporting researchers in the ideation process, enhancing both the creativity
+L1554| and rigor of generated ideas.
+L1555| • Accepted Papers: We also include the latest accepted papers from major AI conferences
+L1556| as baselines. Here, we input the title, abstract, and introduction of each paper into the
+L1557| model and asked it to organize the content into an idea proposal format.
+L1558| A.4
+L1559| EVALUATION DETAILS AND MODEL FINE-TUNING
+L1560| In the Deep-Ideation workflow, GPT-4o-mini is used as the backbone model for the modules of Re-
+L1561| lation Summary, Keyword Selection, Keyword Replace, and Idea Writing. For the Idea Reviewing
+L1562| module, Qwen3-8B is used, which is fine-tuned with Low-Rank Adaptation (LoRA) on a training
+L1563| dataset of 4278 examples. This fine-tuning process enhances the model’s ability to evaluate the
+L1564| novelty and feasibility of the generated ideas.
+L1565| To assess the quality of the generated ideas, five advanced large language models are used for eval-
+L1566| uation: GPT-4o, Gemini-2.5-Flash, Grok-3, DeepSeek-V3.1, and Qwen3-235B-A22B. The final
+L1567| performance scores are derived by averaging the results across these models, ensuring a robust and
+L1568| comprehensive evaluation of the ideas’ quality.
+L1569| A.5
+L1570| ANALYSIS
+L1571| In this section, we analyzed key elements of the Deep Ideation framework. Max neighborhood size
+L1572| controls the breadth of knowledge sampled for each keyword, while max keyword set size defines
+L1573| the number of keywords used to generate the idea proposal. The results are shown in Figure A.5.
+L1574| A.5.1
+L1575| EFFECT OF MAX NEIGHBORHOOD SIZE.
+L1576| As shown in Figure A.5 (left), Deep Ideation performs best when the maximum neighborhood size
+L1577| is set to 12. When smaller, the limited scientific knowledge surrounding each keyword restricts the
+L1578| agent’s ability to capture comprehensive insights, diminishing the quality and depth of the final idea
+L1579| proposals. Conversely, increasing the neighborhood size beyond 12 expands the agent’s knowledge
+L1580| boundary, but may lead to information overload, making it difficult for the agent to prioritize the
+L1581| most valuable insights and causing the focus of the generated ideas to become diluted.
+L1582| 22
+L1583| 
+L1584| Preprint
+L1585| 6
+L1586| 8
+L1587| 10
+L1588| 12
+L1589| 14
+L1590| Max neighborhood size
+L1591| 7.3
+L1592| 7.4
+L1593| 7.5
+L1594| 7.6
+L1595| Performance
+L1596| Performance vs Max neighborhood size
+L1597| 2
+L1598| 3
+L1599| 4
+L1600| 5
+L1601| Max keyword set size
+L1602| 7.3
+L1603| 7.4
+L1604| 7.5
+L1605| 7.6
+L1606| Performance
+L1607| Performance vs Max keyword set size
+L1608| DL
+L1609| NLP
+L1610| CV
+L1611| General AI
+L1612| Figure A.5: Effect of max neighborhood size and max keyword set size, where performance is the
+L1613| sum of novelty and feasibility.
+L1614| A.5.2
+L1615| EFFECT OF MAX KEYWORD SET SIZE
+L1616| Figure A.5 (right) illustrates that, when the keyword set size is small, the knowledge breadth and
+L1617| diversity of the final idea proposal are limited, which results in ideas that lack innovation and depth,
+L1618| often failing to address the complexities of scientific problems. In contrast, increasing the keyword
+L1619| set size too much leads to overly complex relationships between the keywords, causing the ideas to
+L1620| become disjointed or unnatural, with forced connections that undermine clarity. However, when the
+L1621| keyword set size is set to 4, the performance improves significantly, indicating that a balanced set
+L1622| allows the agent to capture sufficient diversity and depth while keeping the generated ideas focused
+L1623| and logically connected.
+L1624| A.6
+L1625| HUMAN EVALUATION DETAILS
+L1626| Human evaluation is essential for assessing the real-world applicability and impact of generated
+L1627| ideas, ensuring that they meet the expectations of domain experts. In this study, participants were
+L1628| asked to assess each idea proposal across two dimensions: novelty and feasibility. Additionally,
+L1629| they were required to write a brief description for a select number of idea proposals that particularly
+L1630| caught their interest.
+L1631| A.7
+L1632| THE USE OF LARGE LANGUAGE MODELS
+L1633| In this work, only the grammar correction and sentence-level refinement of the manuscript were
+L1634| carried out using a large language model (LLM).
+L1635| 23

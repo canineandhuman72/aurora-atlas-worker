@@ -1,0 +1,17 @@
+group	E1_count	E2_count	E3_count	E1_lines
+ethics_irb_consent	0	0	0	
+seed_randomness	0	0	0	
+variance_ci_tests	1	1	1	173
+significance_words	4	4	4	263,447,487,1070
+rater_agreement	0	0	0	
+sampling_params	1	1	1	733
+cost_tokens_gpu	2	2	2	814,845
+leakage_contamination	0	0	0	
+release_availability	5	5	10	1096,1098,1181,1182,1247
+limitations	1	1	1	436
+judges_rubric	0	0	0	
+prior_art_search	2	2	2	269,1128
+stop_budget	2	2	2	530,553
+time_window	2	2	3	498,543
+human_participants	0	0	0	
+version_pins	17	17	21	1086,1088,1089,1092,1094,1098,1100,1102,1104,1106,1108,1110,1112,1114,1115,1118,1182

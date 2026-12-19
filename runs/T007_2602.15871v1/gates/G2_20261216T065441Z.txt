@@ -1,0 +1,7 @@
+E1 lines 505, E2 lines 702, E3 lines 690
+E1/E2 8-word shingle overlap 0.946 (need >= 0.80)
+E1/E3 8-word shingle overlap 0.692 (report only)
+E1 body ends at line 442 (References heading)
+PROBLEMS:
+none
+GATE G2 PASS

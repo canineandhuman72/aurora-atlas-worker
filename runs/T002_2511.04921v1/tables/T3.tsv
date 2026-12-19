@@ -1,0 +1,11 @@
+#table	T3
+#caption_e1_line	1028
+#e1_lines	1002-1027
+#e2_lines	1065-1099
+Side	Method	R@20	HR@5	HR@10
+Baseline	w/o Collective Perception	0.3716	0.4719	0.5691
+Baseline	w/o Self-Description	0.4197	0.5349	0.6211
+Baseline	AgentExpt(full)	0.4523	0.5717	0.6757
+Dataset	w/o Collective Perception	0.2493	0.3292	0.4162
+Dataset	w/o Self-Description	0.2709	0.4016	0.4978
+Dataset	AgentExpt(full)	0.3001	0.4250	0.5308

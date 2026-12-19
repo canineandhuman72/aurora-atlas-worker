@@ -1,0 +1,25 @@
+#table	T1
+#caption_e1_line	206
+#e1_lines	209-348
+#e2_lines	325-461
+#note	* marks a cell printed bold or underlined in tabular 2 of raw/paper.html. The bold/underline split per cell is in logs/table_marks.tsv.
+#note	NA = empty cell: the group label is printed once, on the first row of its group (LLM with Search Tools; Deep Research Agent).
+#note	The two printed header rows are combined as RACE / <column> and FACT / <column>.
+#note	No #avg_rule for Overall: it is not the mean of Comp., Depth, Inst., Read. (Claude-3.7-Sonnet w/Search: mean of those four 40.97, printed 40.67).
+Group	Model	RACE / Overall	RACE / Comp.	RACE / Depth	RACE / Inst.	RACE / Read.	FACT / C. Acc.	FACT / E. Cit.
+LLM with Search Tools	Claude-3.7-Sonnet w/Search	40.67*	38.99*	37.66*	45.77*	41.46	93.68*	32.48*
+NA	Claude-3.5-Sonnet w/Search	28.48	24.82	22.82	35.12	35.08	94.04*	9.78
+NA	Perplexity-Sonar-Reasoning-Pro(high)	40.22*	37.38*	36.11	45.66*	44.74*	39.36	8.35
+NA	Perplexity-Sonar-Reasoning(high)	40.18	37.14	36.73*	45.15	44.35*	48.67	11.34
+NA	Perplexity-Sonar-Pro(high)	38.93	36.38	34.26	44.70	43.35	78.66	14.74
+NA	Perplexity-Sonar(high)	34.54	30.95	27.51	42.33	41.60	74.42	8.67
+NA	Gemini-2.5-Pro-Grounding	35.12	34.06	29.79	41.67	37.16	81.81	32.88*
+NA	Gemini-2.5-Flash-Grounding	32.39	31.63	26.73	38.82	34.48	81.92	31.08
+NA	GPT-4o-Search-Preview (high)	35.10	31.99	27.57	43.17	41.23	88.41	4.79
+NA	GPT-4o-Mini-Search-Preview(high)	31.55	27.38	22.64	40.67	39.91	84.98	4.95
+NA	GPT-4.1 w/Search(high)	33.46	29.42	25.38	42.33	40.77	87.83	4.42
+NA	GPT-4.1-mini w/Search(high)	30.26	26.05	20.75	39.65	39.33	84.58	4.35
+Deep Research Agent	Grok Deeper Search	40.24	37.97	35.37	46.30	44.05	83.59*	8.15
+NA	Perplexity Deep Research	42.25	40.69	39.39	46.40	44.28	90.24*	31.26
+NA	Gemini-2.5-Pro Deep Research	48.88*	48.53*	48.50*	49.18*	49.44*	81.44	111.21*
+NA	OpenAI Deep Research	46.98*	46.87*	45.25*	49.27*	47.14*	77.96	40.79*

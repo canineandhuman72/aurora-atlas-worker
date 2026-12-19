@@ -1,0 +1,77 @@
+value	e1_line	reason	note
+10	13	DUP	same value already logged as N001 on this line; same value as first 10 on this line (10 research-ideation environments)
+2025	31	CITE	year inside author-year citation [Si et al., 2025b]
+2025	33	CITE	year inside author-year citation [Si et al., 2025a]
+2025	39	CITE	year inside author-year citation [Si et al., 2025b]
+2607.14118	49	ID	arXiv identifier of this paper (2607.14118v1)
+2025	52	CITE	year inside author-year citation [Snell et al., 2025]
+10	64	DUP	same value already logged as N004 on this line; same value as first 10 on this line (10 research-ideation environments)
+10	78	DUP	same value already logged as N005 on this line; same value as first 10 on this line (10 research-ideation environments)
+3.1	147	SECTION	section number 3.1 on its own line
+3.2	154	SECTION	section number 3.2 on its own line
+3.3	167	SECTION	section number 3.3 on its own line
+1998	176	CITE	year inside author-year citation [Carbonell and Goldstein, 1998]
+2025	186	CITE	year inside author-year citation [Si et al., 2025b]
+3.4	200	SECTION	section number 3.4 on its own line
+2.5	208	NAME	digits inside the model name Qwen/Qwen2.5-3B-Instruct
+2024	209	CITE	year inside author-year citation [Qwen Team, 2024]
+16	209	NAME	digits inside the name bfloat16 (a numeric data-format name, not a measured value)
+2019	220	CITE	year inside author-year citation [Reimers and Gurevych, 2019]
+2025	225	CITE	year inside author-year citation [Si et al., 2025b]
+2023	226	CITE	year inside author-year citation [Zheng et al., 2023, ...]
+2024	226	CITE	year inside author-year citation [... Gu et al., 2024]
+10	239	DUP	same value already logged as N018 on this line; same value as first 10 on this line (10 research-ideation environments)
+5.1	286	SECTION	section number 5.1 on its own line
+5.2	298	SECTION	section number 5.2 on its own line
+5.3	308	SECTION	section number 5.3 on its own line
+60	320	SECTION	figure axis tick label; no listed reason names axis labels, SECTION is the nearest listed reason (figure content, not a figure number); flagged for review
+70	321	SECTION	figure axis tick label; no listed reason names axis labels, SECTION is the nearest listed reason (figure content, not a figure number); flagged for review
+80	322	SECTION	figure axis tick label; no listed reason names axis labels, SECTION is the nearest listed reason (figure content, not a figure number); flagged for review
+90	323	SECTION	figure axis tick label; no listed reason names axis labels, SECTION is the nearest listed reason (figure content, not a figure number); flagged for review
+100	324	SECTION	figure axis tick label; no listed reason names axis labels, SECTION is the nearest listed reason (figure content, not a figure number); flagged for review
+110	325	SECTION	figure axis tick label; no listed reason names axis labels, SECTION is the nearest listed reason (figure content, not a figure number); flagged for review
+120	326	SECTION	figure axis tick label; no listed reason names axis labels, SECTION is the nearest listed reason (figure content, not a figure number); flagged for review
+10	330	SECTION	figure axis tick label; no listed reason names axis labels, SECTION is the nearest listed reason (figure content, not a figure number); flagged for review
+15	331	SECTION	figure axis tick label; no listed reason names axis labels, SECTION is the nearest listed reason (figure content, not a figure number); flagged for review
+20	332	SECTION	figure axis tick label; no listed reason names axis labels, SECTION is the nearest listed reason (figure content, not a figure number); flagged for review
+25	333	SECTION	figure axis tick label; no listed reason names axis labels, SECTION is the nearest listed reason (figure content, not a figure number); flagged for review
+10	343	DUP	same value already logged as N029 on this line; same value as first 10 on this line (10 research-ideation environments)
+5.4	358	SECTION	section number 5.4 on its own line
+10	362	DUP	same value already logged as N033 on this line; same value as first 10 on this line (10/10 seeds, duplicate rate)
+10	362	DUP	same value already logged as N033 on this line; same value as first 10 on this line (10/10 seeds, duplicate rate)
+20	373	SECTION	figure axis tick label; no listed reason names axis labels, SECTION is the nearest listed reason (figure content, not a figure number); flagged for review
+40	374	SECTION	figure axis tick label; no listed reason names axis labels, SECTION is the nearest listed reason (figure content, not a figure number); flagged for review
+60	375	SECTION	figure axis tick label; no listed reason names axis labels, SECTION is the nearest listed reason (figure content, not a figure number); flagged for review
+80	376	SECTION	figure axis tick label; no listed reason names axis labels, SECTION is the nearest listed reason (figure content, not a figure number); flagged for review
+100	377	SECTION	figure axis tick label; no listed reason names axis labels, SECTION is the nearest listed reason (figure content, not a figure number); flagged for review
+120	378	SECTION	figure axis tick label; no listed reason names axis labels, SECTION is the nearest listed reason (figure content, not a figure number); flagged for review
+5.5	416	SECTION	section number 5.5 on its own line
+5.6	435	SECTION	section number 5.6 on its own line
+6.1	452	SECTION	section number 6.1 on its own line
+2025	456	CITE	year inside author-year citation [Si et al., 2025b,a]
+6.2	462	SECTION	section number 6.2 on its own line
+6.3	474	SECTION	section number 6.3 on its own line
+2024	484	CITE	year inside author-year citation [Lu et al., 2024, ...]
+2026	485	CITE	year inside author-year citation [... Si et al., 2026]
+6.4	489	SECTION	section number 6.4 on its own line
+2025	502	CITE	year inside author-year citation [Si et al., 2025b]
+2025	504	CITE	year inside author-year citation [Baek et al., 2025, ...]
+2024	504	CITE	year inside author-year citation [Wang et al., 2024, ...]
+2025	504	CITE	year inside author-year citation [Li et al., 2025, ...]
+2024	505	CITE	year inside author-year citation [... Yang et al., 2024]
+2025	510	CITE	year inside author-year citation [Si et al., 2025a]
+2023	516	CITE	year inside author-year citation [Zheng et al., 2023, ...]
+2024	516	CITE	year inside author-year citation [... Gu et al., 2024]
+2025	517	CITE	year inside author-year citation [Shahid et al., 2025]
+2024	522	CITE	year inside author-year citation [Lu et al., 2024, ...]
+2025	522	CITE	year inside author-year citation [... Yamada et al., 2025]
+2026	524	CITE	year inside author-year citation [Si et al., 2026]
+10	526	SECTION	page number 10 printed at the foot of the page
+2023	530	CITE	year inside author-year citation [Madaan et al., 2023, ...]
+2023	530	CITE	year inside author-year citation [... Shinn et al., 2023]
+1998	535	CITE	year inside author-year citation [Carbonell and Goldstein, 1998, ...]
+2011	535	CITE	year inside author-year citation [... Lin and Bilmes, 2011]
+2025	541	CITE	year inside author-year citation [Si et al., 2025b]
+5.5	542	SECTION	cross-reference "Section 5.5"
+2025	548	CITE	year inside author-year citation [Si et al., 2025a]
+11	572	SECTION	page number 11 printed at the foot of the page

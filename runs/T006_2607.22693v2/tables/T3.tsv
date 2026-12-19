@@ -1,0 +1,12 @@
+#table	T3
+#caption_e1_line	385
+#e1_lines	386-405
+#e2_lines	396-428
+#note	Cell text is from text/E1.txt lines 386-405 and text/E2.txt lines 396-428. Cell for cell equal to the ltx_tabular table 3 in raw/paper.html.
+#note	E1 line 406 and E2 line 430 each hold one extra single digit 3 after the Total row. The HTML table has no such cell, so both lines are outside the windows.
+#note	Row arithmetic, checked by script (this is not a gate check; no avg_rule is declared because the Total row is a sum): 24+15+65=104, 21+11+39=71, 3+4+26=33; and Verified plus Hallucinated equals Total in each row (21+3=24, 11+4=15, 39+26=65, 71+33=104).
+Document	Total references	Verified	Hallucinated / problematic
+P1	24	21	3
+P2	15	11	4
+P3	65	39	26
+Total	104	71	33

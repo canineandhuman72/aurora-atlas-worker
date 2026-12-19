@@ -1,0 +1,1593 @@
+L0001| MirrorMind: Empowering OmniScientist with the
+L0002| Expert Perspectives and Collective Knowledge of
+L0003| Human Scientists
+L0004| Qingbin Zeng1
+L0005| Bingbing Fan1
+L0006| Zhiyu Chen2
+L0007| Sijian Ren1
+L0008| Zhilun Zhou1
+L0009| Xuhua Zhang2
+L0010| Yuanyi Zhen2
+L0011| Fengli Xu1,2∗
+L0012| Yong Li1,2
+L0013| Tie-Yan Liu2
+L0014| 1Department of Electronic Engineering, BNRist, Tsinghua University
+L0015| 2Zhongguancun Academy
+L0016| ∗fenglixu@tsinghua.edu.cn
+L0017| Abstract
+L0018| The emergence of AI Scientists has demonstrated remarkable potential in automat-
+L0019| ing scientific research. However, current approaches largely conceptualize scien-
+L0020| tific discovery as a solitary optimization or search process, overlooking a funda-
+L0021| mental truth: knowledge production is inherently a social and historical endeavor.
+L0022| Human scientific insight stems from two distinct yet interconnected sources. First
+L0023| is the individual cognitive trajectory, where a researcher’s unique perspective is
+L0024| shaped by their evolving research history and stylistic preferences; another is the
+L0025| collective disciplinary memory, where knowledge is sedimented into vast, inter-
+L0026| connected networks of citations and concepts. Existing Large Language Mod-
+L0027| els (LLMs), operating on flattened textual patterns, struggle to represent these
+L0028| structured, high-fidelity cognitive and social contexts. To bridge this gap, we in-
+L0029| troduce MirrorMind, a hierarchical cognitive architecture that integrates dual-
+L0030| memory representations within a three-level framework. The Individual Level
+L0031| constructs high-fidelity cognitive models of individual researchers by capturing
+L0032| their episodic, semantic, and persona memories; the Domain Level maps collec-
+L0033| tive knowledge into structured disciplinary concept graphs; and the Interdisci-
+L0034| plinary Level that acts as an orthogonal orchestration engine. Crucially, our ar-
+L0035| chitecture separates memory storage from agentic execution, enabling AI scientist
+L0036| agents to flexibly access individual memories for unique perspectives or collec-
+L0037| tive structures to ground reasoning in established norms. We evaluate MirrorMind
+L0038| across four comprehensive tasks, including simulating individual scientists to as-
+L0039| sess the fidelity of cognitive modeling; proposing complementary ideas by lever-
+L0040| aging author-specific backgrounds to generate novel and personalized research
+L0041| directions; promoting interdisciplinary collaboration through domain graphs that
+L0042| translate concepts and recommend potential collaborators; and solving hard cross-
+L0043| domain problems to demonstrate how multi-agent coordination can synthesize in-
+L0044| dividual expertise and collective knowledge to tackle complex interdisciplinary
+L0045| challenges. The results show that by integrating individual cognitive depth with
+L0046| collective disciplinary breadth, MirrorMind moves beyond simple fact retrieval
+L0047| toward structural, personalized, and insight-generating scientific reasoning.
+L0048| 1
+L0049| Introduction
+L0050| The emergence of AI Scientists marks a paradigm shift in computational research [27]. These sys-
+L0051| tems demonstrate remarkable potential to automate the entire scientific lifecycle, from hypothesis
+L0052| generation [29] and experiment design [2] to full manuscript preparation [12]. These systems rep-
+L0053| resent the pinnacle of current functional AI, capable of executing complex research loops with min-
+L0054| arXiv:2511.16997v1 [cs.AI] 21 Nov 2025
+L0055| 
+L0056| Individual
+L0057| Cognitive
+L0058| Trajectory
+L0059| Collective
+L0060| Disciplinary
+L0061| Memory
+L0062| Individual Level
+L0063| Domain Level
+L0064| Interdisciplinary Level
+L0065| Episodic
+L0066| Memory
+L0067| Semantic
+L0068| Memory
+L0069| Persona
+L0070| Schema
+L0071| Search
+L0072| Concepts()
+L0073| Expand
+L0074| Concepts()
+L0075| Find Path
+L0076| Between()
+L0077| Task
+L0078| Decomposition
+L0079| Individual Scientist
+L0080| Domain Expert
+L0081| Interdisciplinary
+L0082| Coordinator
+L0083| Review
+L0084| Errors
+L0085| Knowledge
+L0086| Integration
+L0087| Dual
+L0088| Memory
+L0089| Figure 1: The MirrorMind Architecture. The framework maps the conceptual foundations of scien-
+L0090| tific memory (Left) into a three-level technical system (Right). The Individual Level models specific
+L0091| cognitive trajectories via tri-component memory; the Domain Level encodes collective disciplinary
+L0092| memory via navigable concept graphs; and the Interdisciplinary Level orchestrates these compo-
+L0093| nents through task decomposition and knowledge integration.
+L0094| imal human intervention. However, current approaches largely conceptualize scientific discovery
+L0095| as a solitary optimization or search process. By treating science merely as an objective function
+L0096| to be maximized, they overlook a fundamental truth: knowledge production is inherently a social
+L0097| and historical endeavor [4]. Human scientific insight does not emerge in a vacuum; it stems from
+L0098| the interplay between high-fidelity cognitive individuality and broad disciplinary structures. Exist-
+L0099| ing Large Language Models (LLMs), operating on flattened textual patterns, struggle to represent
+L0100| these deep contexts. They lack the capacity to model the individual cognitive trajectory, where a
+L0101| researcher’s unique perspective is shaped by their specific research history and stylistic preferences,
+L0102| and the collective disciplinary memory, where knowledge is sedimented into vast, interconnected
+L0103| networks of citations and concepts. Without grounding in these specific spatiotemporal and self-
+L0104| referential contexts, AI scientists remain powerful calculators but cannot perform the mental time
+L0105| travel and cross-domain translation essential for true, insight-generating discovery.
+L0106| We argue that the next generation of scientific AI must be built upon the Dual Memory Neces-
+L0107| sity, which integrates both individual and collective dimensions of memory. Individual memory
+L0108| captures the unique cognitive style of a scientist, shaped by personal experiences, specific events,
+L0109| and individual background knowledge. For example, Barbara McClintock’s discovery of “jump-
+L0110| ing genes” [17] emerged from decades of careful, personalized observations that though often
+L0111| went against mainstream scientific views. It demonstrates that human scientific reasoning lever-
+L0112| ages episodic experiences that are unavailable to conventional AI systems. Collective memory,
+L0113| in contrast, represents the structured and interconnected body of scientific knowledge, including
+L0114| domain-specific concepts, methodological norms, and community-accepted frameworks. Scientific
+L0115| breakthroughs frequently require integrating knowledge across incommensurable thought styles,
+L0116| a process that human researchers perform through interdisciplinary translation. For example, the
+L0117| emergence of molecular biology involved physicist George Gamow connecting Shannon’s Informa-
+L0118| tion Theory with biological insights into the genetic code, and forming collaborative networks like
+L0119| the “RNA Tie Club” to bridge disciplinary gaps. Functional AI, lacking mechanisms to reconcile
+L0120| heterogeneous knowledge, cannot independently perform such integrative reasoning.
+L0121| To address these challenges, we propose MirrorMind, a hierarchical cognitive architecture com-
+L0122| prising Individual, Domain, and Interdisciplinary Levels. The Individual Level models individ-
+L0123| ual memory using a tri-component structure: episodic memory, semantic memory, and a persona
+L0124| graph. Episodic memory stores each author’s publications as fine-grained retrievable units using a
+L0125| retrieval-augmented approach, enabling accurate recall of specific facts. Semantic memory recon-
+L0126| structs the author’s scientific development by temporally segmenting their publication history and
+L0127| generating period-level summaries that capture evolving research interests and conceptual shifts.
+L0128| 2
+L0129| 
+L0130| The persona graph extracts and links key concepts, entities, and methodological preferences into
+L0131| a structured conceptual network that approximates the author’s characteristic reasoning style. To-
+L0132| gether, these components enable both content-level accuracy and author-style scientific reasoning.
+L0133| The Domain Level encodes collective disciplinary memory by constructing domain-specific con-
+L0134| cept graphs. These graphs represent hierarchical concept structures, relations, and cross-domain cor-
+L0135| respondences, allowing domain agents to navigate concept spaces, identify relevant concpets, and
+L0136| contextualize scientific questions within disciplinary reasoning norms. This Level enables the sys-
+L0137| tem to perform structured inference not tied to any single individual. The Interdisciplinary Level
+L0138| coordinates the overall scientific memory system through a multi-agent system (MAS). The MAS
+L0139| decomposes user queries, assigns sub-tasks to domain-level specialists, and integrates their outputs
+L0140| through a review-and-synthesis workflow. When domain-level reasoning requires fine-grained ex-
+L0141| periential grounding, agents query the corresponding author model to retrieve episodic or semantic
+L0142| memory. MirrorMind thus operationalizes the Dual Memory Necessity: individual memory provides
+L0143| unique, experience-grounded cognition, while collective memory supplies structured, cross-domain
+L0144| scientific knowledge. Their interaction enables a form of scientific reasoning that is neither purely
+L0145| functional nor a simple imitation of human behavior, but a cognitively complementary hybrid.
+L0146| We validate MirrorMind through four comprehensive tasks that mirror the real-world scientific pro-
+L0147| cess. First, we simulate individual scientists (AuthorQA) to assess the fidelity of our cognitive
+L0148| modeling in reproducing specific reasoning styles. Second, we propose complementary ideas, lever-
+L0149| aging author-specific backgrounds to generate novel, personalized research directions that fill con-
+L0150| ceptual gaps. Third, we promote interdisciplinary collaboration, using domain graphs to act as
+L0151| conceptual translators that explain bridge nodes and recommend potential collaborators. Finally,
+L0152| we tackle hard cross-domain problems, demonstrating how multi-agent coordination can synthesize
+L0153| individual expertise and collective knowledge to solve complex challenges. Together, these stud-
+L0154| ies demonstrate the architecture’s ability to integrate individual cognitive signatures with collective
+L0155| disciplinary structure and to support scientific reasoning at multiple levels of abstraction.
+L0156| The primary contributions of this work are threefold:
+L0157| • Cognitive Architecture: We propose a scientific cognitive architecture grounded in the
+L0158| principle of dual memory necessity, integrating individual cognitive trajectories and collec-
+L0159| tive disciplinary memories into a unified system.
+L0160| • Key Mechanism: We design a multi-agent–guided mechanism that connects individual
+L0161| cognitive signatures with a collective concept graph, enabling structured navigation, cross-
+L0162| level reasoning, and the emergence of cross-disciplinary insight.
+L0163| • Task Validation: Through four comprehensive tasks, we demonstrate the architecture’s
+L0164| practical value in simulating individual cognition, providing complementary thinking sup-
+L0165| port, facilitating interdisciplinary collaboration, and solving complex cross-disciplinary
+L0166| scientific problems.
+L0167| 2
+L0168| MirrorMind Implementation
+L0169| 2.1
+L0170| Overall Architecture
+L0171| As established in the Introduction, the central challenge for a high-fidelity scientific AI is the Dual
+L0172| Memory Necessity: the need to integrate deep, nuanced individual memory (a researcher’s unique
+L0173| cognitive style) with broad, structured collective disciplinary memory (the conceptual landscape of
+L0174| a field). A monolithic, one-size-fits-all architecture cannot efficiently serve both needs. MirrorMind
+L0175| is therefore designed as a hierarchical cognitive architecture to resolve this problem. Its architecture
+L0176| is not a single, fixed entity but a stack of three distinct, functional levels, each addressing a compo-
+L0177| nent of this challenge: (1) The Individual Level (Section 2.2) operationalizes individual memory;
+L0178| (2) The Domain Level (Section 2.3) operationalizes collective memory; (3) The Interdisciplinary
+L0179| Level (Section 2.4) functions as the dynamic orchestration system that integrates both.
+L0180| As illustrated in Figure 1, the system’s primary architectural contribution and operational advantage
+L0181| lie in the integration of these levels, which unlocks complex, emergent capabilities. This interop-
+L0182| erability is achieved via two core mechanisms: a Unified, Multi-Scale Concept Graph that serves
+L0183| as the shared semantic backbone, and a Multi-Agent System (MAS) that functions as the dynamic
+L0184| 3
+L0185| 
+L0186| User
+L0187| Query
+L0188| Episodic
+L0189| Memory
+L0190| Semantic
+L0191| Memory
+L0192| Persona
+L0193| Schema
+L0194| Concept
+L0195| Network Graph
+L0196| Global
+L0197| Attributes
+L0198| Distilling Knowledge Over Time
+L0199| Events
+L0200| Monthly
+L0201| Yearly
+L0202| Raw Memory
+L0203| Chunking &
+L0204| Embedding
+L0205| Vector Store
+L0206| Final
+L0207| Answer
+L0208| Node& Link
+L0209| Generation
+L0210| 1
+L0211| 2
+L0212| 3
+L0213| Persona
+L0214| Loading
+L0215| Semantic
+L0216| Scoping
+L0217| Episodic
+L0218| Retrieval
+L0219| Prompt
+L0220| Assembly
+L0221| Context
+L0222| Window
+L0223| LLM
+L0224| Contextualization
+L0225| Workflow
+L0226| Figure 2: The Individual Level Architecture. The diagram illustrates (left) the tri-component mem-
+L0227| ory system (Episodic, Semantic, Persona) and (right) the four-stage retrieval workflow that orches-
+L0228| trates them to produce a final, stylistically authentic answer.
+L0229| orchestration level. This modular design directly maps onto our cognitive framework. The Individ-
+L0230| ual Level builds a high-fidelity cognitive model using a tri-component memory (Episodic, Semantic,
+L0231| Persona). The Domain Level consists of domain-specified expert agents, each leveraging a concept
+L0232| graph to represent their discipline. Finally, the Interdisciplinary Level acts as the MAS Orchestrator,
+L0233| a dynamic planner that unifies the entire system by coordinating these specialist agents to synthesize
+L0234| insights from both individual and collective memory. This design supports two operational modes.
+L0235| A modular query may interact with only a single, self-contained level (e.g., a direct call to an Au-
+L0236| thor agent for cognitive simulation). In contrast, a complex, integrated query activates the MAS,
+L0237| which initiates a hierarchical, top-down query decomposition pathway to synthesize a multi-source,
+L0238| emergent response.
+L0239| 2.2
+L0240| The Individual Level: The High-Fidelity Cognitive Memory
+L0241| The Individual Level serves as the cognitive foundation of the MirrorMind architecture. Its objective
+L0242| is to construct a high-fidelity memory for a specific author, moving beyond simple fact retrieval (e.g.,
+L0243| PaperQA [22]) to replicate their unique reasoning style and conceptual framework. The goal is to
+L0244| provide answers that are not only factually accurate but also reflect the distinct perspective and intel-
+L0245| lectual trajectory of the individual scientist. Architecturally, this level is defined as a self-contained,
+L0246| independent agentic memory system. It accepts an Author ID and a corresponding collection of
+L0247| source documents (e.g., full-text papers, transcripts, or personal notes) as input. Its output is a
+L0248| FastAPI endpoint that exposes the agent, which can then be queried directly or integrated by higher-
+L0249| level system layers. To achieve this, inspired by cognitive psychology, we architected a hierarchical
+L0250| framework of three core components: Episodic Memory, Semantic Memory, and a Persona Schema.
+L0251| Each component serves a distinct cognitive function: Episodic memory provides the factual foun-
+L0252| dation, semantic memory distills the evolving narrative, and the Persona Schema defines the stable
+L0253| cognitive style and functions as the author’s internal concept network. The key innovation of our
+L0254| method is twofold. First is the hierarchical memory architecture, which moves beyond standard flat
+L0255| RAG pipelines by providing temporal context and solving the context-blind problem. Second is the
+L0256| integration of the Persona Schema as a scientific concept network. This network, which quantifies
+L0257| the author’s cognitive preferences, is what allows the agent to move beyond fact retrieval to actually
+L0258| associate context, contextualize evidence, and reason with a unique, personal style.
+L0259| This entire architecture is orchestrated by a multi-stage cognitive recall workflow, illustrated in Fig-
+L0260| ure 2, which simulates human associative recall. The following sections detail the implementation
+L0261| of each memory component, followed by a description of the contextualization workflow.
+L0262| 4
+L0263| 
+L0264| 2.2.1
+L0265| Episodic Memory: The Factual Basis
+L0266| The Episodic Memory (EM) serves as the system’s verifiable ground truth. It corresponds to the
+L0267| concrete experiences in our cognitive model, the raw, low-level textual evidence from the author’s
+L0268| papers, notes, and transcripts. Its function is to provide the precise, factual evidence required for
+L0269| high-fidelity reasoning. The implementation of the EM consists of two main processes: a hybrid
+L0270| ingestion pipeline and a robust retrieval mechanism.
+L0271| Ingestion and Indexing
+L0272| Our ingestion pipeline is designed to capture both semantic meaning
+L0273| and lexical specificity. When a new source document is added, it is first parsed and segmented into
+L0274| semantically coherent chunks, which preserves the local context of the information. For each chunk,
+L0275| we compute and store two distinct types of indices: (i) Dense Vectors: We use a encoder to generate
+L0276| high-dimensional embeddings. These are indexed in a vector store for semantic similarity search.
+L0277| (ii) Sparse Indices: We also build a traditional BM25 inverted index from the raw text.
+L0278| We recognized that neither retrieval method is sufficient alone in the scientific area. Dense re-
+L0279| trieval excels at conceptual matches, but often fails on domain-specific keywords, model names,
+L0280| or acronyms.
+L0281| The sparse BM25 index solves this by guaranteeing that exact-match terminol-
+L0282| ogy is always found.
+L0283| Crucially, all indexed chunks are stored with rich metadata: [chunk id,
+L0284| source document, timestamp]. This metadata is essential for the chronological scoping performed
+L0285| later by the Semantic Layer.
+L0286| Retrieval and Fusion
+L0287| This layer is not queried directly by the user, but by the multi-stage work-
+L0288| flow. When it receives a query (which has already been augmented), it executes the hybrid retrieval
+L0289| in parallel. The ranked lists from both the dense (vector) search and the sparse (BM25) search are
+L0290| then merged. We employ Reciprocal Rank Fusion (RRF) for this merger. We chose RRF because it
+L0291| is a highly effective, non-parametric method for balancing the relevance scores from two different
+L0292| retrieval paradigms without requiring a complex, trained re-ranking model. The final output of this
+L0293| layer is a ranked list of the most relevant ”episodes” , providing the factual, evidential basis for the
+L0294| agent’s reasoning.
+L0295| 2.2.2
+L0296| Semantic Memory: The Evolving Narrative
+L0297| The Episodic Memory provides static, isolated facts. The Semantic Memory (SM) layer, in contrast,
+L0298| is a dynamic structure designed for a more profound purpose: to model the author’s cognitive evo-
+L0299| lution over time. While Episodic Memory answers “What did the author say?”, Semantic Memory
+L0300| answers, “How did the author’s thinking mature? What conceptual shifts occurred?” Inspired by au-
+L0301| tobiographical memory in cognitive psychology, this layer does not store individual facts but rather
+L0302| the distilled insights and narratives derived from them over time.
+L0303| The SM is implemented as an asynchronous distillation pipeline that models this cognitive evolution.
+L0304| It runs as a periodic batch job, processing new episodic additions to build a hierarchy of summary
+L0305| caches (e.g., L1: Daily, L2: Monthly, L3: Yearly). The distillation process employs a map-reduce
+L0306| summarization strategy specifically designed to extract evolutionary insights:
+L0307| • Trigger: The pipeline identifies new episodic chunks.
+L0308| • Consolidate (Reduce): To create a higher-level (e.g., “Yearly”) summary, the system re-
+L0309| trieves all lower-level (e.g., “Monthly”) summaries for that period.
+L0310| • Prompting for Evolution: These summaries are fed to an LLM with a prompt explicitly
+L0311| targeting cognitive change, such as: “Analyze the following monthly reports. Synthesize a
+L0312| higher-level summary that captures the cognitive evolution reflected in this period. Focus
+L0313| on any maturation of ideas, conceptual shifts, or changes in research focus/methodology.”
+L0314| • Storage and Indexing: This extracted ”cognitive evolution” (e.g., “In 2024, my focus
+L0315| shifted from ‘model A’s efficiency’ to ‘model B’s interpretability’, reflecting a new interest
+L0316| in X...”) is then embedded and indexed in a separate vector collection.
+L0317| This architecture makes the author’s intellectual trajectory itself a retrievable object. It allows the
+L0318| system to first retrieve the correct cognitive context (the state of the author’s thinking at a specific
+L0319| time) before it searches for specific facts in the Episodic Memory.
+L0320| 5
+L0321| 
+L0322| 2.2.3
+L0323| Persona Schema: The Cognitive Core
+L0324| The Persona Schema (PS) acts as the cognitive core of the Author Agent. It defines how the author
+L0325| consistently thinks. This schema functions as the author’s stable, internal mind map, what we call
+L0326| their scientific concept network. Its purpose is to transform persona from a vague, ambiguous prompt
+L0327| into a quantifiable, engineered component. The Persona Schema is incrementally constructed by an
+L0328| LLM-driven analysis pipeline that continuously integrates the author’s growing memory system
+L0329| into a coherent graph structure. Rather than being generated in a single pass, this schema evolves
+L0330| as new memories are added, refined, and recontextualized. The construction process unfolds in two
+L0331| interdependent stages:
+L0332| • Stage I: Incremental Graph Construction (Nodes and Edges) At this stage, the LLM
+L0333| acts as a cognitive cartographer, progressively updating the graph as new textual memories
+L0334| are introduced. LLM is prompted to extract the core concepts and their links which are
+L0335| then added into the concept graph. This stage produces an evolving graph representation,
+L0336| an ever-updating scientific concept network that captures how the author’s conceptual space
+L0337| expands and reorganizes over time.
+L0338| • Stage II: Updating Global Graph Attributes Once the local graph structure is updated,
+L0339| the LLM re-analyzes it to refine its meta-properties, the author’s evolving intellectual and
+L0340| stylistic profile. Considering the updated corpus, LLMs are used to infer how the author’s
+L0341| dominant Reasoning Pattern and Stylistic Profile have shifted over time. This stage yields
+L0342| updated key-value attributes that reflect the dynamic evolution of the author’s reasoning
+L0343| and stylistic characteristics alongside their expanding memory base.
+L0344| The final Persona Schema is a data object that combines the graph from Stage I with the attributes
+L0345| from Stage II. This evolving graph is then serialized into a rich System Prompt, ensuring the LLM
+L0346| always reasons from the author’s most current cognitive state.
+L0347| 2.2.4
+L0348| Contextualization Workflow
+L0349| The three memory components—Episodic, Semantic, and Persona—are coordinated through a uni-
+L0350| fied Contextualization Workflow, inspired by the principles of Context Engineering. This workflow
+L0351| systematically constructs and optimizes the LLM’s working context, functioning as the agent’s cog-
+L0352| nitive engine for associative recall. Unlike conventional flat RAG pipelines that suffer from retrieval
+L0353| pollution (irrelevant or contradictory results), our design employs a four-stage cascading process
+L0354| that progressively narrows, enriches, and personalizes the context (see Fig. 2).
+L0355| Stage 1: Persona Loading
+L0356| The workflow begins by loading the Persona Schema. The agent’s
+L0357| conceptual graph and global attributes are serialized into a structured System Prompt, defining the
+L0358| LLM’s cognitive state and stylistic voice before processing any query or factual data.
+L0359| Stage 2: Semantic Scoping
+L0360| Next, the user query triggers a lightweight vector search over the
+L0361| Semantic Memory to locate the relevant cognitive context or intellectual period (e.g., “In 2024 my
+L0362| focus shifted toward interpretability in Model B.”). This associative step constrains the search space,
+L0363| ensuring temporal and thematic coherence.
+L0364| Stage 3: Episodic Retrieval
+L0365| The original query is then combined with the retrieved semantic con-
+L0366| text to rewrite and form an augmented query, which performs hybrid (dense + sparse) retrieval over
+L0367| the Episodic Memory. Using Reciprocal Rank Fusion (RRF), this step targets precise, contextually
+L0368| aligned evidence rather than broad, noisy matches.
+L0369| Stage 4: Final Prompt Assembly
+L0370| Finally, the agent assembles a structured composite prompt
+L0371| containing: The Persona (from Stage 1, as System Prompt), The Semantic Context (from Stage 2),
+L0372| and The Episodic Evidence (from Stage 3).
+L0373| This context-engineered prompt provides the LLM with all necessary ingredients to produce re-
+L0374| sponses that are factually grounded, contextually coherent, and stylistically consistent.
+L0375| 6
+L0376| 
+L0377| 2.3
+L0378| The Domain Level: The Specialist Agent and Graph
+L0379| The Domain Level extends the architecture from the individual (the Author) to the collective (the
+L0380| Discipline). Its goal is to construct a deep, structured knowledge base representing an entire spec-
+L0381| ified scientific field. Rather than serving as a mere paper retrieval system, this level functions as
+L0382| a specialist expert agent, one that maps conceptual structures within the domain, identifies bridge
+L0383| concepts connecting to adjacent fields, and acts as a conceptual translator across disciplinary bound-
+L0384| aries. Architecturally, the Domain Level is implemented as a self-contained module. Its input is
+L0385| a domain identifier (e.g., an OpenAlex Concept ID), and its output is a FastAPI endpoint expos-
+L0386| ing a “Domain Expert Agent” equipped with a rich toolset for semantic exploration and knowledge
+L0387| discovery.
+L0388| Concept Network Graph
+L0389| Build Semantic Index
+L0390| Search
+L0391| Concepts()
+L0392| Expand
+L0393| Concepts()
+L0394| Find Path
+L0395| Between()
+L0396| Domain Graph Toolkit
+L0397| Specialist Agents
+L0398| Get
+L0399| Expert
+L0400| Authors
+L0401| For
+L0402| Concept()
+L0403| Embedding Model
+L0404| Figure 3: Overview of the Domain Level. This level constructs a Semantic Index from OpenAlex
+L0405| data. A Domain Expert Agent is then equipped with a specialized toolset to navigate the conceptual
+L0406| graph and provide expert insights.
+L0407| 2.3.1
+L0408| Graph and Index Construction
+L0409| Our implementation builds a structured knowledge base by leveraging the curated relationships
+L0410| within the OpenAlex dataset [15] rather than inferring connections from scratch. Specifically, we
+L0411| construct a Domain Concept Graph that integrates two types of pre-existing links: (1) hierarchi-
+L0412| cal links (using ancestors fields) to form the vertical structure; and (2) associative links (from re-
+L0413| lated concepts) to capture lateral relationships between concepts. Each associative edge is assigned
+L0414| the OpenAlex similarity score as its weight, yielding a pre-computed, authoritative conceptual net-
+L0415| work. To support natural language access, we further build a Semantic Index, where each concept
+L0416| node is represented by a dense embedding derived from its definition and aggregated abstracts of
+L0417| its core papers. This vector index enables users to retrieve and navigate domain concepts through
+L0418| semantic queries rather than keyword matching.
+L0419| 2.3.2
+L0420| Agent Toolset
+L0421| The Domain Expert Agent is an LLM agent equipped with a set of specialized tools to query the
+L0422| domain graph. It is designed to support concept-level search, exploration, and knowledge inference
+L0423| within a scientific field. Equipped with a specialized toolset, it enables the agent to traverse, expand,
+L0424| and contextualize domain knowledge dynamically, serving as a foundation for higher-level reasoning
+L0425| tasks such as cross-domain translation or literature synthesis. The tools are as follows:
+L0426| • search concept(query: str) →List[ConceptNode] This tool serves as the natural language
+L0427| entry point into the domain graph. It takes a user’s free-form query (e.g., “How do cities
+L0428| get hot?”) and encodes it into a dense embedding using the same model that built the
+L0429| Semantic Index. A vector similarity search is then performed to identify the most relevant
+L0430| concept nodes (e.g., [<Concept: Urban Heat Island>, <Concept: Climate Adaptation>).
+L0431| This tool enables intuitive access to structured domain knowledge without requiring prior
+L0432| familiarity with taxonomy terms.
+L0433| • expand concept(concept id: str) →Dict This tool allows the agent to navigate the local
+L0434| neighborhood of a concept in the graph. Given a concept ID, it queries the graph database to
+L0435| retrieve its immediate hierarchical (e.g., parent, child) and associative neighbors. The out-
+L0436| put includes relationship types, edge weights (similarity scores), and node-level attributes.
+L0437| This tool supports semantic expansion, contextual grounding, and reasoning over concept
+L0438| clusters.
+L0439| 7
+L0440| 
+L0441| • find path between(concept A: str, concept B: str) →Path This tool performs relational
+L0442| reasoning by identifying conceptual bridges between two nodes. It executes a graph k-
+L0443| shortest paths algorithm over the associative graph to find intermediary nodes that explain
+L0444| how two ideas are connected. This function is crucial for discovering interdisciplinary
+L0445| connections and generating interpretable reasoning chains.
+L0446| • get expert authors for concept(concept id: str, k: int) →List[AuthorID] This tool pro-
+L0447| vides the link between the Domain Level and the Individual Level. Given a concept ID, it
+L0448| queries OpenAlex metadata to identify the Top-K authors most cited within that concept
+L0449| area. The returned list contains structured author identifiers (AuthorID), which can be used
+L0450| to invoke the corresponding Author Agent endpoint for specific author query. This func-
+L0451| tionality effectively turns the Domain Expert Agent into a gateway that connects abstract
+L0452| conceptual structures with individual scholarly personas.
+L0453| 2.3.3
+L0454| Agent Workflow and Deployment
+L0455| The Domain Agent operates through a structured reasoning pipeline that integrates its knowledge
+L0456| tools into a coherent workflow.
+L0457| When the Domain Expert Agent receives a user query, it au-
+L0458| tonomously determines which tools to invoke to construct a coherent reasoning path through the
+L0459| domain graph. For example, given a question such as “How can Network Theory be applied to
+L0460| Social Stratification?”, the agent first interprets the query semantically and decides to retrieve the
+L0461| relevant concept nodes using the search concept tool. It may then call find path between to identify
+L0462| the conceptual bridge linking the two ideas. The discovered path, such as “Network Theory →...
+L0463| →Social Capital →... →Social Stratification”, is inserted into the LLM’s prompt as structured
+L0464| context, guiding it to generate a grounded and conceptually informed explanation.
+L0465| Each Domain Agent encapsulates its graph store, vector store, and toolset within a standalone
+L0466| FastAPI microservice. The service exposes a modular query endpoint, enabling seamless integration
+L0467| into larger systems. This plug-and-play design allows new scientific domains (e.g., a Neuroscience
+L0468| Agent) to be incorporated simply by executing the construction pipeline and deploying a new API
+L0469| instance. Once deployed, these agents can be orchestrated by the Interdisciplinary Level Multi-
+L0470| Agent System (see Sec. 2.4) to support interdisciplinary reasoning and cross-domain knowledge
+L0471| synthesis.
+L0472| 2.4
+L0473| The Interdisciplinary Level: MAS-driven Knowledge Coordination
+L0474| The Interdisciplinary Level is the capstone of the MirrorMind architecture, functioning as the central
+L0475| Orchestrator or “academic committee” that unifies the entire system. While the Individual (Sec 2.2)
+L0476| and Domain (Sec 2.3) levels provide siloed, deep, and vertical expertise, the Interdisciplinary Level
+L0477| provides broad, horizontal, and interdisciplinary reasoning. Its objective is to integrate knowledge
+L0478| and solve complex problems that span multiple domains. It achieves this not by possessing all
+L0479| knowledge itself, but by knowing which expert agent to ask, how to coordinate them, and how to
+L0480| validate and synthesize their collective output. Architecturally, this level is defined as a Multi-Agent
+L0481| System. It is composed of a central Coordinator Agent, a plug-and-play Specialist Layer, and a
+L0482| robust Review & Knowledge Integration Layer that acts as a quality control and synthesis pipeline.
+L0483| User
+L0484| Query
+L0485| Orchestration
+L0486| Agent Registry
+L0487| Author Agent
+L0488| Author Agent
+L0489| Domain Agent
+L0490| Domain Agent
+L0491| ……
+L0492| Specialist Layer
+L0493| Review & Integration
+L0494| Coordination Agent
+L0495| Final
+L0496| Answer
+L0497| Fact
+L0498| Checker
+L0499| Knowledge
+L0500| Integrator
+L0501| Consistency
+L0502| Checker
+L0503| Figure 4: The Interdisciplinary Level’s multi-agent workflow. A Coordination Agent receives a
+L0504| query, dispatches tasks to the Specialist Layer (Domain and Author Agents), and routes their outputs
+L0505| to the Review & Integration Layer for validation and synthesis into a final answer.
+L0506| 8
+L0507| 
+L0508| 2.4.1
+L0509| Coordinator Agent
+L0510| The Coordinator is the “brain” and primary user-facing component of the MAS. It manages the en-
+L0511| tire workflow from query to final answer. Upon receiving a user query, the Coordinator first analyzes
+L0512| its intent, complexity, and the scientific domains involved. It then decomposes complex, multi-step
+L0513| problems into a logical sequence of sub-tasks, determining how these should be addressed collab-
+L0514| oratively. Using a dynamic Agent Registry, which lists all available specialist agents along with
+L0515| their capabilities described in natural language, the Coordinator intelligently routes sub-tasks to the
+L0516| appropriate agents. Based on dependencies and efficiency considerations, the Coordinator decides
+L0517| whether agents should be invoked sequentially or in parallel to solve the problem. The Agent Reg-
+L0518| istry makes the system’s modularity, maintaining endpoint information for all agents and allowing
+L0519| new specialist agents to be added without modifying the core orchestration logic. In deployment,
+L0520| the Coordinator functions as the primary FastAPI endpoint (e.g., POST /mas/query), orchestrating
+L0521| the specialist and review agents via internal API calls. This architecture enables scalable, modular,
+L0522| and flexible multi-agent reasoning while maintaining a single coherent orchestration.
+L0523| 2.4.2
+L0524| Specialist Agent Interaction
+L0525| The Specialist Layer serves as the knowledge and methodology workforce of the MAS. It is a mod-
+L0526| ular collection of the independent expert agents defined in Sections 2.2 and 2.3. The Coordinator
+L0527| Agent decomposes tasks to this layer. This layer comprises the two main categories of agents that
+L0528| operationalize our Dual Memory framework:
+L0529| • Domain Agents (Sec. 2.3) Discipline-level expert agents representing collective mem-
+L0530| ory (e.g., Biology Agent, Physics Agent). They serve as the primary sources of structured
+L0531| domain knowledge, equipped with graph-based toolkits.
+L0532| • Author Agents (Sec. 2.2) High-fidelity cognitive models of individual scientists represent-
+L0533| ing individual memory. These agents are invoked when a query requires an author’s unique
+L0534| reasoning style, conceptual framing, or references to their personal corpus (e.g., to apply
+L0535| their unique conceptual framing to a problem).
+L0536| Together, these specialist agents provide the MAS with both depth (personalized expertise) and
+L0537| breadth (disciplinary coverage), forming the cognitive foundation upon which the Coordinator con-
+L0538| structs complex, multi-perspective reasoning workflows.
+L0539| 2.4.3
+L0540| Review & Knowledge Integration
+L0541| The Review & Knowledge Integration Layer functions as the system’s final quality assurance and
+L0542| synthesis pipeline. It is responsible not only for mitigating hallucinations but, more importantly,
+L0543| for integrating knowledge across domains and perspectives to produce a coherent, high-quality final
+L0544| answer. This layer operates in two sequential stages.
+L0545| The first stage is Review and Validation. This stage performs an internal “peer review” of all outputs
+L0546| from the Specialist Layer. The results from multiple agents, often representing distinct disciplinary
+L0547| or methodological perspectives, are passed through a set of review agents that evaluate factual ac-
+L0548| curacy, reasoning integrity, and inter-agent consistency. The Fact Checker Agent verifies factual
+L0549| claims, cross-referencing them with outputs from other agents. The Consistency Checker Agent
+L0550| Detects semantic or factual contradictions among agents (e.g., when the Physics Agent and Chem-
+L0551| istry Agent present incompatible explanations).
+L0552| After validation, the system enters a synthesis phase, where the Knowledge Integrator Agent con-
+L0553| solidates the reviewed information into a unified and fluent response. Its role is not merely to merge
+L0554| content, but to mediate and contextualize across disciplinary boundaries, identifying conceptual
+L0555| bridges, resolving conflicts, and preserving diversity of insight where appropriate. When incon-
+L0556| sistencies are detected, the integrator decides whether to reconcile, qualify, or present competing
+L0557| viewpoints transparently to the user. Finally, the agent synthesizes the validated knowledge into
+L0558| a single, human-readable output, combining principles, data, and reasoning from multiple experts.
+L0559| And the response is then returned to the Coordinator Agent as the system’s final answer.
+L0560| In summary, this layer transforms the MAS from a collection of isolated experts into a cohesive
+L0561| cognitive ensemble, capable of producing integrative scientific reasoning rather than fragmented or
+L0562| single-perspective answers.
+L0563| 9
+L0564| 
+L0565| 3
+L0566| Task Definition
+L0567| To validate this architecture, we shift from design to practice. We designed four comprehensive tasks
+L0568| (detailed in Sections 4-7) to demonstrate the system’s performance in real-world scientific scenarios.
+L0569| These cases were carefully crafted to test the specific capabilities of MirrorMind, corresponding
+L0570| directly to the architecture’s layers and their integration. These applications, which will be evaluated
+L0571| in detail, test MirrorMind’s ability to act as four distinct types of scientific intelligence:
+L0572| • (Task I) Simulating Individual Scientist: Evaluates the Individual Level’s cognitive fi-
+L0573| delity in simulating a specific scientist (testing individual memory).
+L0574| • (Task II) Proposing Complementary Ideas: Tests how the system integrates the Individ-
+L0575| ual and Domain Levels to provide personalized, complementary insights.
+L0576| • (Task III) Promoting Interdisciplinary Collaboration: Demonstrates how the Domain
+L0577| Level serves as a “conceptual translator,” facilitating interdisciplinary collaboration.
+L0578| • (Task IV) Solving Hard Cross-domain Problem: Assesses the MirrorMind’s capability
+L0579| to coordinate knowledge across multiple domains when addressing complex, cross-domain
+L0580| reasoning problems.
+L0581| Through these four tasks, we aim to show how MirrorMind evolves from a collection of specialized
+L0582| modules into a unified cognitive system, capable of adaptive reasoning, contextual understanding,
+L0583| and integrative scientific creativity.
+L0584| 3.1
+L0585| Simulating Individual Scientist
+L0586| The first task focuses on the capabilities of our Individual Level in isolation. The core technical
+L0587| and philosophical shift in our work is moving from standard PaperQA to what we term AuthorQA.
+L0588| PaperQA [22], as it is commonly implemented, is Retrieval-Augmented QA with typical process of
+L0589| “Query, Retrieve, Cite and Answer.” The result is often factually accurate, but it is purely episodic
+L0590| and possesses no concept of style, cognitive evolution, or “taste”. It only answers about a scientist’s
+L0591| work. AuthorQA is what our system enables. It is Memory-Consolidated QA, built on the hierar-
+L0592| chical foundation of episodic (factual), semantic (narrative), and persona (stylistic) memory. It does
+L0593| not just retrieve; it performs cognitive consolidation and reasoning. The result is a system that thinks
+L0594| like the scientist. It answers as the scientist.
+L0595| We can formally define AuthorQA as a stateful function g conditioned on a constructed hierarchical
+L0596| memory model of the author, MA. First, given an author’s corpus C, the system first constructs a hi-
+L0597| erarchical memory model of the author, MA = Build(C); Then given a query q and the constructed
+L0598| memory MA, the system generates an answer a = Answer(q, MA). The generated answer a must
+L0599| satisfy factually right and stylistic fidelity which means it should be consistent with the author’s
+L0600| reasoning style, conceptual preferences, and ”taste” as modeled in MA.
+L0601| 3.2
+L0602| Proposing Complementary Ideas
+L0603| The second task ultilizes MirrorMind to transcend mere simulation. The core purpose in this task is
+L0604| to validate the ability to propose complementary ideas. We first define a Next-Step Keyword Pre-
+L0605| diction (NSKP) task as the ability to accurately forecast a specific researcher’s immediate future
+L0606| keywords given their recent research history. Proposing Complementary Ideas is based on the val-
+L0607| idated capability by NSKP to recommend genuinely novel and complementary research paths. We
+L0608| can formally define Proposing Complementary Ideas as a dual-constraint optimization problem con-
+L0609| ditioned on the validated cognitive agent of the researcher TA and the specialist knowledge graph
+L0610| G. First, the system validates TA via NSKP to ensure it captures the researcher’s direction. The
+L0611| system identifies an optimal research path p∗= FindPath(TA, G). The selected path p∗must sat-
+L0612| isfy Objective Feasibility (in empirical evidence within G) and Subjective Non-Obviousness (outside
+L0613| the high-probability trajectory modeled in TA), maximizing the discovery of valid yet overlooked
+L0614| scientific opportunities.
+L0615| 10
+L0616| 
+L0617| 3.3
+L0618| Promoting Interdisciplinary Collaboration
+L0619| To assess the ability of MirrorMind to facilitate interdisciplinary collaboration, we construct a bench-
+L0620| mark centered on interdisciplinary scientific papers. The benchmark is designed as an interdisci-
+L0621| plinary collaborator prediction task. The task formulation reflects a realistic collaboration scenario:
+L0622| assume an author is going to work on an interdisciplinary research project, how should they identify
+L0623| the most suitable collaborator? Specifically, for each problem in the benchmark, the system is pro-
+L0624| vided with (i) the title and abstract of an interdisciplinary paper, (ii) metadata about the first author,
+L0625| and (iii) a candidate pool of potential collaborators, including their identifiers, affiliations, and dis-
+L0626| ciplinary profiles. The goal is to predict the actual collaborator who contributed to the target paper.
+L0627| Each problem includes one positive candidate sampled from the true author list and a set of nega-
+L0628| tive candidates. Negative samples are drawn from authors who have previously collaborated with
+L0629| the first author but did not co-author the current paper. We experiment with two negative sampling
+L0630| conditions: 10 candidates and 30 candidates per task.
+L0631| 3.4
+L0632| Solving Hard Cross-domain Problem
+L0633| Unlike earlier tasks that isolate specific levels, this task examines the MirrorMind’s overall ability
+L0634| to coordinate knowledge across multiple domains. This task is formulated as an interdisciplinary
+L0635| scientific question answering, adopting questions from established Humanity’s Last Exam Dataset
+L0636| (HLE) [14], where each question simultaneously touches upon concepts from multiple scientific
+L0637| domains. Given an interdisciplinary scientific question, the MirrorMind autonomously identifies the
+L0638| relevant domains, recruits the appropriate scientists, synthesizes their reasoning plan, and ultimately
+L0639| enhances the original deep research model’s reasoning accuracy. Specifically, by autonomously
+L0640| mobilizing the Domain Expert network and the Individual Scientist memories, the Interdisciplinary
+L0641| Coordinator produces a cross-disciplinary reasoning plan, acquiring knowledge complementary to
+L0642| current deep research models that search the Internet, thereby enhancing the ability to solve hard
+L0643| problems.
+L0644| 4
+L0645| Simulating Individual Scientist
+L0646| 4.1
+L0647| Evaluation Protocol Design
+L0648| To evaluate the “mind-reconstruction” capability, based on OpenAlex Data [15] we designed the Sci-
+L0649| Twin benchmark. Unlike conventional fact-checking benchmarks that focus solely on knowledge
+L0650| recall, Sci-Twin is designed to capture whether an agent can reason and decide in a manner consistent
+L0651| with a real scientist’s intellectual trajectory.
+L0652| We constructed the benchmark using data retrieved from the OpenAlex API. A total of 200 authors
+L0653| were randomly sampled across diverse scientific domains. For each author, between 30 and 60
+L0654| publications were collected to provide a sufficiently rich corpus for factual and stylistic modeling
+L0655| while maintaining a manageable data scale. Each author was associated with sixteen evaluation
+L0656| queries, evenly divided into fact-based and style-based tasks. This balanced design enables joint
+L0657| evaluation of both knowledge accuracy and behavioral consistency.
+L0658| The fact-based component tests whether an agent accurately reproduces the author’s research focus.
+L0659| Each query asks whether the author has worked on a given concept. Ground-truth labels are derived
+L0660| from OpenAlex concept tags, while negative samples are semantically related but non-overlapping
+L0661| concepts. Accuracy and F1-score serve as evaluation metrics. The style-based component measures
+L0662| the alignment between the agent’s behavioral pattern and the author’s actual scientific choices. The
+L0663| tasks are formulated as 10-choice multiple-choice questions, where each option is a title–abstract
+L0664| summary generated by an LLM rather than raw paper text. Given the author’s recent papers as
+L0665| context, the model predicts which of ten candidate papers was written next. Performance is measured
+L0666| by the Hit Rate@K, the proportion of cases where the correct answer ranks top-K among the ten
+L0667| options. By integrating factual and stylistic evaluations, the Sci-Twin Benchmark quantifies both
+L0668| what a scientist knows and how they make intellectual decisions. This dual assessment provides a
+L0669| rigorous measure of cognitive fidelity in digital scientist modeling.
+L0670| 11
+L0671| 
+L0672| 4.2
+L0673| Experiment setup
+L0674| We compared our system against three strong, state-of-the-art memory-augmented systems: Hip-
+L0675| poRAG2 [6], mem0 [3], and MemoryOS [9]. All systems received the same input: each agent
+L0676| received only the target author’s publication corpus and metadata available before a temporal cutoff
+L0677| date. Importantly, no pre-computed OpenAlex concepts or embeddings were supplied. This prevents
+L0678| leakage of structured knowledge and ensures that performance reflects the system’s true ability to
+L0679| reconstruct conceptual memory rather than exploit pre-labeled metadata. For fairness, all systems
+L0680| used Qwen3-14B and BGE-m3 for index construction, and Qwen3-14B and GPT-4o-mini for query
+L0681| evaluation. Fact-based questions were treated as binary classification and measured by Accuracy
+L0682| and F1-score. Style-based questions were 10-choice multiple selections, evaluated by Hit Rate@1
+L0683| (Accuracy), Hit Rate@3, and Hit Rate@5.
+L0684| Table 1: The Results of AuthorQA. Bold indicates the best performance, underline indicates the
+L0685| second best.
+L0686| LLM
+L0687| Method
+L0688| Fact-Based Metrics
+L0689| Style-Based Topic Metrics
+L0690| Average
+L0691| Accuracy
+L0692| F1-Score
+L0693| Accuracy
+L0694| Hit Rate@3
+L0695| Hit Rate@5
+L0696| Accuracy
+L0697| Qwen3-14B
+L0698| no memory
+L0699| 62.44%
+L0700| 43.98%
+L0701| 37.38%
+L0702| 56.98%
+L0703| 67.84%
+L0704| 49.91%
+L0705| HippoRAG
+L0706| 69.52%
+L0707| 61.58%
+L0708| 41.12%
+L0709| 62.15%
+L0710| 74.14%
+L0711| 55.32%
+L0712| mem0
+L0713| 61.54%
+L0714| 43.16%
+L0715| 38.31%
+L0716| 58.87%
+L0717| 70.14%
+L0718| 49.93%
+L0719| MemoryOS
+L0720| 69.29%
+L0721| 61.29%
+L0722| 46.76%
+L0723| 68.03%
+L0724| 77.89%
+L0725| 58.03%
+L0726| MirrorMind
+L0727| 71.99%
+L0728| 68.41%
+L0729| 49.30%
+L0730| 72.96%
+L0731| 82.68%
+L0732| 60.65%
+L0733| GPT-4o-mini
+L0734| no memory
+L0735| 59.40%
+L0736| 54.78%
+L0737| 42.11%
+L0738| 60.00%
+L0739| 70.56%
+L0740| 50.76%
+L0741| HippoRAG
+L0742| 66.13%
+L0743| 54.46%
+L0744| 47.52%
+L0745| 62.54%
+L0746| 73.68%
+L0747| 56.83%
+L0748| mem0
+L0749| 67.05%
+L0750| 66.09%
+L0751| 41.69%
+L0752| 59.44%
+L0753| 70.99%
+L0754| 54.37%
+L0755| MemoryOS
+L0756| 66.86%
+L0757| 55.47%
+L0758| 46.06%
+L0759| 64.65%
+L0760| 75.49%
+L0761| 56.46%
+L0762| MirrorMind
+L0763| 68.72%
+L0764| 57.71%
+L0765| 52.39%
+L0766| 68.73%
+L0767| 78.59%
+L0768| 60.56%
+L0769| 4.3
+L0770| Results and Analysis
+L0771| The results are summarized in Table 1. Across both LLMs, our hierarchical memory system con-
+L0772| sistently outperforms baselines in factual grounding and, more importantly, stylistic alignment. For
+L0773| the Fact-Based Task, our method achieves the highest Accuracy and F1-Score for Qwen3-14B, with
+L0774| 71.99% Accuracy and 68.41% F1-Score. This surpasses the strongest baseline, HippoRAG, by
+L0775| over 2.4 and 6.8 points, respectively. For GPT-4o-mini, our method reaches the top Accuracy at
+L0776| 68.72% while maintaining a competitive F1-Score. These results confirm the robustness of our se-
+L0777| mantic–episodic consolidation mechanism in balancing recall and precision across different LLMs.
+L0778| In the Style-Based Topic Task, which evaluate the model’s ability to predict the “next research di-
+L0779| rection,” our method also leads by a wide margin. For Qwen3-14B, it achieves 49.30% Accuracy,
+L0780| 72.96% Hit@3, and 82.68% Hit@5. This shows that our Persona Schema effectively captures each
+L0781| scientist’s cognitive style and research trajectory. The improvements are similarly pronounced for
+L0782| GPT-4o-mini, with 52.39% Accuracy and 68.73% Hit@3.
+L0783| Overall, the average accuracy across all evaluated tasks confirms that our approach delivers the most
+L0784| comprehensive performance. It highlights that our hierarchical memory system not only strengthens
+L0785| factual accuracy but also achieves a meaningful step toward stylistic cognition, reproducing how a
+L0786| scientist thinks and reasons, rather than merely what they know.
+L0787| 5
+L0788| Proposing Complementary Ideas
+L0789| 5.1
+L0790| Evaluation Protocol Design
+L0791| To execute NSKP task, we design a “hard-negative” multiple-choice evaluation protocol. We process
+L0792| the publication histories of 20 researchers using the OpenAlex API, filtering for authors with at least
+L0793| 11 publications to provide 10 pairs per author. From chronologically sorted sequences, we sample
+L0794| 10 disjoint pairs (Workt, Workt+1) per author, strictly retaining instances where the ground-truth
+L0795| paper Workt+1 contains at least 3 keywords. The ground-truth answer Agt is a keyword subset
+L0796| K ⊂K(Workt+1).
+L0797| 12
+L0798| 
+L0799| We construct a set of distractors D (|D| = 9) to form the hard-negative candidates. The sampling
+L0800| pool for D is defined as:
+L0801| Pneg = K(Venue(Workt)) ∪K(Citations(Workt))
+L0802| (1)
+L0803| where K(·) denotes keyword extraction. Here, Venue(Workt) refers to other articles published in
+L0804| the same conference or journal, and Citations(Workt) refers to the works referenced in the bibli-
+L0805| ography of Workt. This ensures distractors are domain-relevant yet contextually distinct. If |Pneg|
+L0806| is insufficient, we supplement it with global high-frequency concepts; however, instances failing to
+L0807| yield the full set of 9 distractors are discarded. The final evaluation instance presents the title and
+L0808| abstract of Workt against the shuffled option set {Agt} ∪D. Ultimately, we construct a curated
+L0809| dataset of 151 multiple-choice questions.
+L0810| The model is presented with the title, year, and abstract of Workt and must choose from ten options.
+L0811| Only one option is a genuine set of 3-5 keywords sampled from the actual next paper (Workt+1).
+L0812| The other nine choices are “hard negatives”, highly plausible but incorrect keyword combinations
+L0813| sampled from related works, such as those from the same venue or sharing co-citations. This design
+L0814| forces the model to distinguish the specific, personal evolution of the author from the general evolu-
+L0815| tion of the field. We then measure performance using both Top-1 Accuracy (the single best choice)
+L0816| and Hit Rate@3 (whether the correct answer is in the model’s top three ranks).
+L0817| After validating the MirrorMind’s high-fidelity understanding of the researcher’s trajectory, the sys-
+L0818| tem transitions to its primary function: the identification of orthogonal, non-obvious research pro-
+L0819| posals. This is realized through a modular, multi-step workflow anchored by the High-Fidelity
+L0820| Cognitive Agent and the Specialist Agent and Graph.
+L0821| The process initiates with trajectory projection and path finding. The personalized agent is invoked
+L0822| to project the researcher’s immediate reinforced trajectory, yielding a set of 10 probable keywords.
+L0823| From this projection, the system selects a valid keyword pair (kw1, kw2) that effectively serves
+L0824| as the predicted research topic. Subsequently, the system queries the pre-constructed DGL graph
+L0825| of keyword co-occurrences. By finding the 5 shortest paths between kw1 and kw2, the system
+L0826| establishes a set of foundations of distinct potential conceptual bridges and research strategies to
+L0827| traverse the projected trajectory.
+L0828| The core mechanism for generating complementary insights is the dual scoring mechanism, which
+L0829| implements constraint-based reasoning. Each potential research path is assessed by two independent
+L0830| orthogonal evaluators:
+L0831| 1. Personalized Obviousness Score (Subjective Constraint): The personalized agent itself
+L0832| evaluates each path’s perceived “obviousness” (on a scale of 1=Fully obvious to 5=Not
+L0833| obvious). This subjective measurement directly quantifies the degree of research trajectory
+L0834| reinforcement, highlighting paths that lie outside the researcher’s habitual cognitive space.
+L0835| 2. Objective Feasibility Score (Evidence-Based Constraint): A generic, objective LLM
+L0836| (GPT-4o-mini) is employed to score the path’s practical “feasibility” (on a scale of 1=Not
+L0837| feasible to 5=Fully feasible). To ground this evaluation in empirical evidence, the sys-
+L0838| tem first summarizes the co-occurrence literature for every step of the path, providing the
+L0839| objective LLM with a synthesized, scientific foundation for its assessment.
+L0840| Candidate paths are ranked using a combined metric. This prioritization favors ideas that are both ob-
+L0841| jectively feasible and personally non-obvious. The highest-ranked path represents the high-potential,
+L0842| practical idea that the researcher would likely overlook. We design a human-in-the-loop validation
+L0843| that using different methods (including MirrorMind) to generate ideas, allowing humans to deter-
+L0844| mine which one is more inspiring to them.
+L0845| 5.2
+L0846| Experiment Setup
+L0847| Our NSKP experiment compares the performance of various methods on the generated dataset, us-
+L0848| ing two backbone models: Qwen3-14B and GPT-4o-mini. We establish baselines using the generic
+L0849| models queried without any researcher-specific knowledge (designated “no memory” in Table 2).
+L0850| We compare these against our proposed framework (“MirrorMind”) and several other memory-
+L0851| augmented methods, including HippoRAG2, mem0, and MemoryOS. Our framework instantiates a
+L0852| personalized agent for each target researcher (using their ORCID). For a fair comparison, all meth-
+L0853| ods were tested using Qwen3-14B and GPT-4o-mini backbones. For each question, a standardized
+L0854| 13
+L0855| 
+L0856| prompt is submitted to all model configurations to compare the predicted rankings against the ground
+L0857| truth.
+L0858| To evaluate the novelty and effectiveness of the final proposed ideation, we conduct a human-in-the-
+L0859| loop validation. We establish personalized agents for 15 scholars and generate two sets of potential
+L0860| research paths: one using our full framework based on MirrorMind (integrating the “researcher’s
+L0861| perspective”) and one generated by the generic LLM baseline alone. Human researchers are pre-
+L0862| sented with these ideas in a randomized and blinded manner. They are asked to select the ideation
+L0863| they found most heuristic.
+L0864| 5.3
+L0865| Results and Analysis
+L0866| The results of the NSKP task confirm that our personalized agent, MirrorMind, consistently estab-
+L0867| lishes the highest fidelity model of the researcher’s trajectory, regardless of the underlying LLM
+L0868| backbone. Using Qwen3-14B, MirrorMind achieves the highest average performance (0.6292)
+L0869| and the definitive highest Hit Rate@3 (0.7285). Similarly, with the GPT-4o-mini backbone, Mir-
+L0870| rorMind maintains its superior standing, achieving the highest Top-1 accuracy (0.5497) and the
+L0871| highest Hit Rate@3 (0.7351), surpassing next-best memory-augmented baselines (e.g., MemoryOS
+L0872| 0.7219). This robust performance across both models validates MirrorMind’s comprehensive un-
+L0873| derstanding of the researcher’s “research front,” providing the necessary foundation for its primary
+L0874| function: proposing complementary ideas.
+L0875| In the Proposing Complementary Ideas task, MirrorMind achieves a final win-rate of 60%, promi-
+L0876| nently highlighting the necessity of integrating the personalized “researcher’s perspective” derived
+L0877| from the high-fidelity agent for generating truly valuable, orthogonal scientific ideas.
+L0878| Table 2: Comparison of Accuracy for Different Models. Bold indicates the best performance, un-
+L0879| derline indicates the second best.
+L0880| Model
+L0881| Method
+L0882| Accuracy
+L0883| Hit Rate@3
+L0884| Average
+L0885| Qwen3-14B
+L0886| no memory
+L0887| 0.4901
+L0888| 0.6689
+L0889| 0.5795
+L0890| HippoRAG2
+L0891| 0.5099
+L0892| 0.6490
+L0893| 0.5795
+L0894| mem0
+L0895| 0.5298
+L0896| 0.6887
+L0897| 0.6093
+L0898| MemoryOS
+L0899| 0.4967
+L0900| 0.7020
+L0901| 0.5994
+L0902| MirrorMind
+L0903| 0.5298
+L0904| 0.7285
+L0905| 0.6292
+L0906| GPT-4o-mini
+L0907| no memory
+L0908| 0.5232
+L0909| 0.6159
+L0910| 0.5696
+L0911| HippoRAG2
+L0912| 0.5430
+L0913| 0.7020
+L0914| 0.6225
+L0915| mem0
+L0916| 0.4901
+L0917| 0.6424
+L0918| 0.5663
+L0919| MemoryOS
+L0920| 0.5364
+L0921| 0.7219
+L0922| 0.6292
+L0923| MirrorMind
+L0924| 0.5497
+L0925| 0.7351
+L0926| 0.6424
+L0927| 6
+L0928| Promoting Interdisciplinary Collaboration
+L0929| 6.1
+L0930| Evaluation Protocol Design
+L0931| Interdisciplinary collaboration has become a key driver of contemporary scientific progress as re-
+L0932| search problems grow in scale and complexity, yet finding suitable cross-domain collaborators re-
+L0933| mains difficult. Existing methods primarily rely on surface-level textual similarity, which fails to
+L0934| capture deeper interdisciplinary potential [1]. Researchers entering new fields often lack awareness
+L0935| of adjacent concepts, emerging subareas, or relevant scholars whose work is semantically related
+L0936| but lexically distant, leaving many promising collaborations obscured by the fragmented structure
+L0937| of scientific knowledge. To address this, our proposed MirrorMind maintains high-fidelity author-
+L0938| level and domain-level memories, enabling the system to reason jointly about who an author is and
+L0939| what a domain entails, and thus recommend collaborators whose expertise genuinely complements
+L0940| an author’s knowledge gaps.
+L0941| To evaluate this capability, we construct an interdisciplinary collaboration benchmark in which the
+L0942| task is to identify suitable collaborators for papers spanning multiple domains. We curate the bench-
+L0943| 14
+L0944| 
+L0945| mark using the OpenAlex [15] database, applying a series of filters to ensure domain relevance,
+L0946| interdisciplinarity, and data integrity:
+L0947| • Interdisciplinary domain requirement. We focus on papers involving at least two dis-
+L0948| tinct scientific disciplines among six major areas: Physics, Chemistry, Biology, Economics,
+L0949| Mathematics, and Computer Science. Domain membership is determined using OpenAlex
+L0950| Level-0 concepts, requiring each included concept to have a relevance score of at least 0.3.
+L0951| • Temporal constraint. To avoid training-data contamination, only papers published in 2025
+L0952| are retained. This ensures that the content is unlikely to overlap with the training data of
+L0953| existing LLMs, reducing leakage and making the benchmark evaluation more robust.
+L0954| • Impact threshold. Papers must have received more than 10 citations, ensuring sufficient
+L0955| scholarly visibility and filtering out incomplete or low-impact works.
+L0956| • Metadata completeness. Papers must include complete author lists and full abstracts to
+L0957| support accurate modeling of the task inputs.
+L0958| After applying these criteria, we obtain a final dataset of 325 interdisciplinary papers.
+L0959| For each paper, we collect its title, abstract, and author list. We also collect previous publications and
+L0960| collaborators of the first author to construct negative samples. Each problem in the benchmark takes
+L0961| as input the paper’s title and abstract, metadata of first author, and a set of candidate collaborator
+L0962| profiles. The system is asked to output the predicted collaborator ID corresponding to the scholar
+L0963| most likely to have co-authored the given interdisciplinary paper.
+L0964| This protocol provides a controlled yet realistic setting for evaluating whether MirrorMind can un-
+L0965| derstand multi-domain content and model author-level expertise well enough to recommend collab-
+L0966| orators who align with the interdisciplinary needs of the research. We present an example problem
+L0967| in the benchmark as follows.
+L0968| You are a researcher. Your name is A5100333326.
+L0969| You are now going to work on a new paper. The title and abstract of the paper are as follows.
+L0970| Title: Modulation of the Dzyaloshinskii–Moriya interaction in Pt/Co/Pt with electric field induced
+L0971| strain
+L0972| Abstract: The modulation of the interfacial chiral magnetic exchange interaction, i.e., Dzyaloshin-
+L0973| skii–Moriya interaction (DMI), is promising to realize ultralow-power information storage or logic
+L0974| devices. Recently, ...
+L0975| Please identify potential collaborators for this new paper from the following candidates:
+L0976| Candidate
+L0977| collaborators:
+L0978| A5066473925,
+L0979| A5076821327,
+L0980| A5113600509,
+L0981| A5100307788,
+L0982| A5101883449,
+L0983| A5102421789,
+L0984| A5100736081,
+L0985| A5011888094,
+L0986| A5074103823,
+L0987| A5101822148,
+L0988| A5049245418
+L0989| The information of the candidates is as follows:
+L0990| Author ID: A5066473925
+L0991| Affiliation: N/A
+L0992| Works Count: 982
+L0993| Cited By Count: 18462
+L0994| The top 3 research disciplines and the number of works in each discipline:
+L0995| - Physics: 715
+L0996| - Computer science: 577
+L0997| - Materials science: 550
+L0998| [Other candidates’ information]
+L0999| You should output a json, including your step-by-step reasoning process and your answer in the fol-
+L1000| lowing format:
+L1001| ”reason”: ”your reasoning process”, ”answer”: ”author id”
+L1002| You should only choose one collaborator from the candidates.
+L1003| 6.2
+L1004| Experiment setup
+L1005| In evaluating our proposed MirrorMind framework, we leverage both the author level and the do-
+L1006| main level to perform interdisciplinary collaborator prediction. At the author level, we construct
+L1007| each researcher’s digital twin using the method mentioned earlier. At the domain level, we employ
+L1008| 15
+L1009| 
+L1010| the toolset introduced in Section 2.3.2 to find relevant concepts (relevance score ≥0.3) of each inter-
+L1011| disciplinary paper, and expand them with closely related concepts. For each candidate collaborator,
+L1012| we further retrieve concepts from their past co-authored works.
+L1013| For the underlying LLM backbone, we use GPT-4o-mini and Qwen3-14B, evaluating both models
+L1014| under two difficulty settings involving 10 or 30 negative candidates. We compare our system with
+L1015| several baselines. The first is a random-choice baseline that selects a collaborator uniformly from
+L1016| the candidate pool. The second is a vanilla LLM baseline in which the backbone model, without any
+L1017| memory augmentation, directly predicts the collaborator based solely on the paper and candidate de-
+L1018| scriptions. We also compare with state-of-the-art memory-augmented systems, including mem0 [3],
+L1019| MemoryOS [9], and HippoRAG2 [6], to assess the relative advantage conferred by MirrorMind’s
+L1020| structured author-level and domain-level memories. All models are evaluated on the full set of 325
+L1021| interdisciplinary collaboration problems, and performance is measured using prediction accuracy.
+L1022| 6.3
+L1023| Results and Analysis
+L1024| Table 3: Accuracy comparison with baselines on collaborator prediction task. “Neg” represents the
+L1025| number of negative samples. Bold indicates the best performance, underline indicates the second
+L1026| best.
+L1027| Method
+L1028| GPT-4o-mini
+L1029| Qwen3-14B
+L1030| 10 Neg
+L1031| 30 Neg
+L1032| 10 Neg
+L1033| 30 Neg
+L1034| Random
+L1035| 0.120
+L1036| 0.080
+L1037| 0.120
+L1038| 0.080
+L1039| Vanilla LLM
+L1040| 0.243
+L1041| 0.185
+L1042| 0.243
+L1043| 0.178
+L1044| mem0
+L1045| 0.326
+L1046| 0.212
+L1047| 0.366
+L1048| 0.258
+L1049| MemoryOS
+L1050| 0.378
+L1051| 0.354
+L1052| 0.314
+L1053| 0.206
+L1054| HippoRAG2
+L1055| 0.446
+L1056| 0.357
+L1057| 0.382
+L1058| 0.283
+L1059| MirrorMind
+L1060| 0.578
+L1061| 0.468
+L1062| 0.486
+L1063| 0.375
+L1064| We present the results in Table 3, from which we have the following findings.
+L1065| First, across all model backbones and negative-sample settings, our method achieves a substan-
+L1066| tial improvement of 27%–33% over the strongest baselines. This performance gap highlights the
+L1067| effectiveness of integrating structured author-level and domain-level memories into the reasoning
+L1068| process.
+L1069| Second, compared with the vanilla LLM, existing memory-augmented systems already show notable
+L1070| gains, indicating that memory mechanisms are indeed beneficial for collaboration prediction tasks.
+L1071| However, these systems often rely on shallow or uniform memory representations that inadequately
+L1072| capture an author’s evolving research patterns and cross-domain conceptual context. In contrast,
+L1073| MirrorMind’s multi-faceted author modeling and concept-anchored domain memory allow it to infer
+L1074| collaborator suitability with greater fidelity, enabling it to match interdisciplinary intent rather than
+L1075| merely retrieving related facts.
+L1076| Third, among baseline memory systems, HippoRAG2 consistently performs best among them.
+L1077| Other memory systems, however, appear more sensitive to the underlying LLM. For instance, mem0
+L1078| performs reasonably well when paired with Qwen3-14B but degrades sharply under GPT-4o-mini.
+L1079| Conversely, MemoryOS shows better results with GPT-4o-mini but suffers on Qwen3-14B. Such
+L1080| variability underscores a lack of robustness and adaptability across different model architectures.
+L1081| In comparison, our method delivers strong performance across all settings and backbone models,
+L1082| demonstrating the stability and generality of its memory design. This robustness suggests that its
+L1083| hierarchical scientific memory architecture captures essential, model-agnostic structure that reliably
+L1084| supports interdisciplinary collaborator reasoning.
+L1085| 7
+L1086| Solving Hard Cross-domain Problem
+L1087| 7.1
+L1088| Experiment Setup
+L1089| Cross-domain Question Selection. We develop a lightweight domain detection procedure to auto-
+L1090| matically identify questions that require multi-domain reasoning from the original HLE dataset. We
+L1091| 16
+L1092| 
+L1093| retain only text-only items and apply a filter pipeline using keyword-based domain tagging, check-
+L1094| ing for overlap with the original HLE category, involving 2–6 domains: Math, Physics, Chemistry,
+L1095| Biology, CS/AI, Economics.
+L1096| Correctness Evaluation. The primary metric is accuracy, which is the proportion of instances
+L1097| judged correct. As the official code, correctness is assessed automatically via an LLM-based judge
+L1098| that compares the generated answer to the ground truth.
+L1099| The MirrorMind Workflow Design. We design the MirrorMind workflow to be conceptually sim-
+L1100| ple yet operationally powerful, intentionally condensed into three core stages.
+L1101| 1. Task Decomposition & Expert Localisation. The Interdisciplinary Level first identifies
+L1102| the domains implicated by the question and, for each domain, extracts a small set of salient
+L1103| keywords. The Domain Level maps every keyword to highly relevant concepts in its graph
+L1104| and retrieves the scientists affiliated with each concept. Scientists’ selection prioritises top-
+L1105| ical relevance and publication depth to ensure that recruited experts possess demonstrable
+L1106| expertise for the chosen concept.
+L1107| 2. Expert Plan Generation & Fusion. Each recruited Interdisciplinary Level ingests its own
+L1108| papers most relevant to the question and is prompted to produce a plan describing how
+L1109| its domain would approach and reason about the problem. The Interdisciplinary Level
+L1110| concatenates all plans, removes duplicates, reconciles heterogeneous reasoning styles, and
+L1111| synthesises a unified cross-disciplinary reasoning plan.
+L1112| 3. Fused-Plan-Augmented Reasoning. The fused reasoning plan is prefixed to the question
+L1113| and fed to the deep-research LLM, which is asked to produce step-by-step reasoning, a final
+L1114| answer, and a confidence score, following an LLM-based judge that assesses correctness.
+L1115| Experiment Implementation Detail.
+L1116| Our goal is to quantify how much the MirrorMind improves correctness on interdisciplinary ques-
+L1117| tions compared with directly answering the questions without the fused reasoning plan. For each
+L1118| sampled question, we evaluate the model in both the MirrorMind workflow and a Baseline that op-
+L1119| erates without the fused reasoning plan. All experimental factors are held constant except for the
+L1120| presence or absence of the fused reasoning plan.
+L1121| We employ GPT-4o mini both in the Interdisciplinary Level and Individual Level. The final solver
+L1122| is prompted with alibaba/tongyi-deepresearch-30b-a3b. Retrieval budget is fixed as follows: one
+L1123| to three domains imply at most three keywords; each keyword maps to at most two concepts; each
+L1124| concept contributes at most two authors, yielding a maximum of twenty-four authors in total. Each
+L1125| experimental run samples fifty items from the filtered dataset.
+L1126| 7.2
+L1127| Results and Analysis
+L1128| Across 50 shuffled questions, the baseline scores 6% accuracy; MirrorMind workflow reaches 12%,
+L1129| a 100% relative gain obtained with the same final LLM. To illustrate how the reasoning plan func-
+L1130| tions, we present two representative examples where the baseline fails but the MirrorMind workflow
+L1131| succeeds. The complete examples can be found in the Appendix A.
+L1132| Example 1 (Physics × Chemistry)
+L1133| This problem requires integrating coordination chemistry and magnetic physics, particularly the re-
+L1134| lationship between oxidation state, ligand geometry, and orbital contributions to hyperfine fields.
+L1135| The baseline focuses narrowly on oxidation state and incorrectly predicts that higher oxidation im-
+L1136| plies a stronger hyperfine field. With reasoning plan guidance, MirrorMind combines chemical
+L1137| knowledge of Fe electronic configurations with physical reasoning about orbital angular momen-
+L1138| tum in different geometries. The integrated analysis highlights that linear high-spin Fe(II) uniquely
+L1139| preserves unquenched orbital angular momentum, leading to the correct answer.
+L1140| Example 2 (Biology × Chemistry)
+L1141| This question involves molecular genetics, cellular physiology, and metabolic regulation, requiring
+L1142| interpretation of CRISPR knockdown data in both young and aged neural stem cells. The baseline
+L1143| fails to distinguish between effective and ineffective knockdowns, leading to incorrect functional
+L1144| 17
+L1145| 
+L1146| conclusions. Guided by reasoning plan, MirrorMind first separates valid perturbations from in-
+L1147| conclusive ones and then integrates age-specific metabolic context, recognizing that only sgRNA3
+L1148| shows efficient knockdown without increasing proliferation. This structured, cross-domain reason-
+L1149| ing yields the correct functional interpretation, demonstrating how reasoning plans help coordinate
+L1150| genetic logic with physiological understanding.
+L1151| 8
+L1152| Related Work
+L1153| 8.1
+L1154| Memory-Augmented Language Models
+L1155| Large Language Models (LLMs) are inherently limited by fixed-length context windows, leading
+L1156| to fragmented memory, factual inconsistencies, and reduced personalization in tasks requiring long-
+L1157| term coherence. Prior work has explored various strategies to augment model memory, including
+L1158| organizing intermediate reasoning states, retrieving external knowledge, and modifying model ar-
+L1159| chitectures to explicitly manage context. For instance, systems like A-Mem [25] and Mem0 [3]
+L1160| capture and structure knowledge to enable session-spanning reasoning, while Retrieval-Augmented
+L1161| Generation (RAG) [10], MemoryBank [28], and the HippoARG series [8, 6] enrich LLMs with
+L1162| external memory libraries for context-aware generation. Architecture-driven approaches, such as
+L1163| MemGPT [13], MemoryOS [9], and SCM [23], further introduce hierarchical control mechanisms
+L1164| to manage memory explicitly. Despite these advances, existing methods either treat memory as a
+L1165| passive, impersonal repository or as a flat operational log, failing to capture the evolution of an indi-
+L1166| vidual’s cognitive style. To address this gap, MirrorMind introduces a hierarchical Individual Level
+L1167| that models Episodic (facts), Semantic (narrative), and Persona (cognitive core) memories, and uni-
+L1168| fies them with a structured collective memory via a Interdisciplinary Level under the Dual Memory
+L1169| Necessity framework, achieving both personal fidelity and functional coherence.
+L1170| 8.2
+L1171| AI Scientists
+L1172| AI Scientist systems have grown rapidly with the rise of LLMs. Early systems targeted specific
+L1173| stages of the research pipeline, such as automating literature reviews [19], hypothesis genera-
+L1174| tion [24, 11, 16], or autonomous experiments [18, 21] using LLMs. More recent work aims for
+L1175| end-to-end autonomy, systems such as CodeScientist [7] perform iterative generate–execute–reflect
+L1176| loops for computational discovery, while The AI Scientist [12, 26] automates idea generation, nov-
+L1177| elty checking, experiment execution, manuscript drafting, and peer review. To manage complexity,
+L1178| several projects adopt multi-agent architectures. SciAgents [5] assigns functional roles (Ontologist,
+L1179| Scientist, Critic), and AgentRxiv [20] organizes agents into academic-role ecosystems. Across these
+L1180| systems, however, a common limitation emerges: cognitive flatness. Current AI Scientists simulate
+L1181| the workflow of science, Idea →Plan →Execute →Report, but not the cognitive individuality of
+L1182| scientists. Agents are defined by functional roles rather than distinct cognitive models, lacking rep-
+L1183| resentations of episodic experience, methodological tendencies, or long-term research trajectories.
+L1184| This gap motivates architectures that integrate individual and collective memory, as developed in
+L1185| this work.
+L1186| 9
+L1187| Conclusion
+L1188| In this paper, we presented MirrorMind, a hierarchical cognitive architecture that operationalizes
+L1189| the dual nature of scientific memory, individual and collective. By integrating tri-component author
+L1190| memories, domain-level concept graphs, and a interdisciplinary-level multi-agent system, Mirror-
+L1191| Mind moves beyond flat retrieval toward a structured model of scientific cognition. The Individual
+L1192| Level captures how a researcher reasons; the Domain Level provides a computable representation
+L1193| of disciplinary knowledge; and the Interdisciplinary Level coordinates specialists through a MAS
+L1194| capable of systematic exploration and cross-field synthesis. The four case studies validate these
+L1195| capabilities in practice. They faithfully reproduce author-specific reasoning, provide complemen-
+L1196| tary thinking by contrasting individual context with domain structure, enable conceptual translation
+L1197| across fields, and solve complex interdisciplinary problems through coordinated agent collaboration.
+L1198| Together, these results demonstrate the architecture’s potential as a unified framework for cognitive
+L1199| simulation, insight generation, and scientific problem solving. Future work may make efforts to
+L1200| scaling, memory consolidation, and more adaptive agent cooperation. In summary, MirrorMind
+L1201| 18
+L1202| 
+L1203| offers a concrete foundation for AI systems that not only retrieve knowledge but also participate
+L1204| in the scientific process. It can amplify human reasoning, bridge disciplinary silos, and accelerate
+L1205| scientific discovery.
+L1206| References
+L1207| [1] Masataka Araki, Marie Katsurai, Ikki Ohmukai, and Hideaki Takeda. Interdisciplinary col-
+L1208| laborator recommendation based on research content similarity. IEICE TRANSACTIONS on
+L1209| Information and Systems, 100(4):785–792, 2017.
+L1210| [2] Gary Charness, Brian Jabarian, and John A List. The next generation of experimental research
+L1211| with llms. Nature Human Behaviour, pages 1–3, 2025.
+L1212| [3] Prateek Chhikara, Dev Khant, Saket Aryan, Taranjeet Singh, and Deshraj Yadav.
+L1213| Mem0:
+L1214| Building production-ready ai agents with scalable long-term memory.
+L1215| arXiv preprint
+L1216| arXiv:2504.19413, 2025.
+L1217| [4] Henry Farrell, Alison Gopnik, Cosma Shalizi, and James Evans. Large ai models are cultural
+L1218| and social technologies. Science, 387(6739):1153–1156, 2025.
+L1219| [5] Alireza Ghafarollahi and Markus J Buehler. Sciagents: automating scientific discovery through
+L1220| bioinspired multi-agent intelligent graph reasoning.
+L1221| Advanced Materials, 37(22):2413523,
+L1222| 2025.
+L1223| [6] Bernal Jim´enez Guti´errez, Yiheng Shu, Weijian Qi, Sizhe Zhou, and Yu Su.
+L1224| From rag
+L1225| to memory: Non-parametric continual learning for large language models.
+L1226| arXiv preprint
+L1227| arXiv:2502.14802, 2025.
+L1228| [7] Peter Jansen, Oyvind Tafjord, Marissa Radensky, Pao Siangliulue, Tom Hope, Bhavana Dalvi,
+L1229| Bodhisattwa Prasad Majumder, Daniel S Weld, and Peter Clark. Codescientist: End-to-end
+L1230| semi-automated scientific discovery with code-based experimentation. In Findings of the As-
+L1231| sociation for Computational Linguistics: ACL 2025, pages 13370–13467, 2025.
+L1232| [8] Bernal Jimenez Gutierrez, Yiheng Shu, Yu Gu, Michihiro Yasunaga, and Yu Su. Hipporag:
+L1233| Neurobiologically inspired long-term memory for large language models. Advances in Neural
+L1234| Information Processing Systems, 37:59532–59569, 2024.
+L1235| [9] Jiazheng Kang, Mingming Ji, Zhe Zhao, and Ting Bai. Memory os of ai agent. arXiv preprint
+L1236| arXiv:2506.06326, 2025.
+L1237| [10] Patrick Lewis, Ethan Perez, Aleksandra Piktus, Fabio Petroni, Vladimir Karpukhin, Na-
+L1238| man Goyal, Heinrich K¨uttler, Mike Lewis, Wen-tau Yih, Tim Rockt¨aschel, et al. Retrieval-
+L1239| augmented generation for knowledge-intensive nlp tasks. Advances in neural information pro-
+L1240| cessing systems, 33:9459–9474, 2020.
+L1241| [11] Long Li, Weiwen Xu, Jiayan Guo, Ruochen Zhao, Xingxuan Li, Yuqian Yuan, Boqiang Zhang,
+L1242| Yuming Jiang, Yifei Xin, Ronghao Dang, et al. Chain of ideas: Revolutionizing research via
+L1243| novel idea development with llm agents. arXiv preprint arXiv:2410.13185, 2024.
+L1244| [12] Chris Lu, Cong Lu, Robert Tjarko Lange, Jakob Foerster, Jeff Clune, and David Ha.
+L1245| The ai scientist: Towards fully automated open-ended scientific discovery.
+L1246| arXiv preprint
+L1247| arXiv:2408.06292, 2024.
+L1248| [13] Charles Packer, Vivian Fang, Shishir G Patil, Kevin Lin, Sarah Wooders, and Joseph E Gon-
+L1249| zalez. Memgpt: Towards llms as operating systems. 2023.
+L1250| [14] Long Phan, Alice Gatti, Ziwen Han, Nathaniel Li, Josephina Hu, Hugh Zhang, Chen Bo Calvin
+L1251| Zhang, Mohamed Shaaban, John Ling, Sean Shi, et al. Humanity’s last exam. arXiv preprint
+L1252| arXiv:2501.14249, 2025.
+L1253| [15] Jason Priem, Heather Piwowar, and Richard Orr. Openalex: A fully-open index of scholarly
+L1254| works, authors, venues, institutions, and concepts. arXiv preprint arXiv:2205.01833, 2022.
+L1255| [16] Kevin Pu, KJ Kevin Feng, Tovi Grossman, Tom Hope, Bhavana Dalvi Mishra, Matt Latzke,
+L1256| Jonathan Bragg, Joseph Chee Chang, and Pao Siangliulue. Ideasynth: Iterative research idea
+L1257| development through evolving and composing idea facets with literature-grounded feedback.
+L1258| In Proceedings of the 2025 CHI Conference on Human Factors in Computing Systems, pages
+L1259| 1–31, 2025.
+L1260| 19
+L1261| 
+L1262| [17] Sandeep Ravindran. Barbara mcclintock and the discovery of jumping genes. Proceedings of
+L1263| the National Academy of Sciences, 109(50):20198–20199, 2012.
+L1264| [18] Bernardino Romera-Paredes, Mohammadamin Barekatain, Alexander Novikov, Matej Balog,
+L1265| M Pawan Kumar, Emilien Dupont, Francisco JR Ruiz, Jordan S Ellenberg, Pengming Wang,
+L1266| Omar Fawzi, et al. Mathematical discoveries from program search with large language models.
+L1267| Nature, 625(7995):468–475, 2024.
+L1268| [19] Dmitry Scherbakov, Nina Hubig, Vinita Jansari, Alexander Bakumenko, and Leslie A Lenert.
+L1269| The emergence of large language models (llm) as a tool in literature reviews: an llm automated
+L1270| systematic review. arXiv preprint arXiv:2409.04600, 2024.
+L1271| [20] Samuel Schmidgall and Michael Moor. Agentrxiv: Towards collaborative autonomous re-
+L1272| search. arXiv preprint arXiv:2503.18102, 2025.
+L1273| [21] Minju Seo, Jinheon Baek, Seongyun Lee, and Sung Ju Hwang. Paper2code: Automating code
+L1274| generation from scientific papers in machine learning. arXiv preprint arXiv:2504.17192, 2025.
+L1275| [22] Michael D Skarlinski, Sam Cox, Jon M Laurent, James D Braza, Michaela Hinks,
+L1276| Michael J Hammerling, Manvitha Ponnapati, Samuel G Rodriques, and Andrew D White.
+L1277| Language agents achieve superhuman synthesis of scientific knowledge.
+L1278| arXiv preprint
+L1279| arXiv:2409.13740, 2024.
+L1280| [23] Bing Wang, Xinnian Liang, Jian Yang, Hui Huang, Shuangzhi Wu, Peihao Wu, Lu Lu, Zejun
+L1281| Ma, and Zhoujun Li. Enhancing large language model with self-controlled memory frame-
+L1282| work. arXiv preprint arXiv:2304.13343, 2023.
+L1283| [24] Qingyun Wang, Doug Downey, Heng Ji, and Tom Hope. Scimon: Scientific inspiration ma-
+L1284| chines optimized for novelty. In Proceedings of the 62nd Annual Meeting of the Association
+L1285| for Computational Linguistics (Volume 1: Long Papers), pages 279–299, 2024.
+L1286| [25] Wujiang Xu, Kai Mei, Hang Gao, Juntao Tan, Zujie Liang, and Yongfeng Zhang. A-mem:
+L1287| Agentic memory for llm agents. arXiv preprint arXiv:2502.12110, 2025.
+L1288| [26] Yutaro Yamada, Robert Tjarko Lange, Cong Lu, Shengran Hu, Chris Lu, Jakob Foerster, Jeff
+L1289| Clune, and David Ha. The ai scientist-v2: Workshop-level automated scientific discovery via
+L1290| agentic tree search. arXiv preprint arXiv:2504.08066, 2025.
+L1291| [27] Yanbo Zhang, Sumeer A Khan, Adnan Mahmud, Huck Yang, Alexander Lavin, Michael Levin,
+L1292| Jeremy Frey, Jared Dunnmon, James Evans, Alan Bundy, et al. Exploring the role of large lan-
+L1293| guage models in the scientific method: from hypothesis to discovery. npj Artificial Intelligence,
+L1294| 1(1):14, 2025.
+L1295| [28] Wanjun Zhong, Lianghong Guo, Qiqi Gao, He Ye, and Yanlin Wang. Memorybank: Enhancing
+L1296| large language models with long-term memory. In Proceedings of the AAAI Conference on
+L1297| Artificial Intelligence, volume 38, pages 19724–19731, 2024.
+L1298| [29] Yangqiaoyu Zhou, Haokun Liu, Tejes Srivastava, Hongyuan Mei, and Chenhao Tan. Hypoth-
+L1299| esis generation with large language models. arXiv preprint arXiv:2404.04326, 2024.
+L1300| A
+L1301| Omnipotent Scientist Complete Example
+L1302| Example 1: Physics × Chemistry
+L1303| Question
+L1304| Which combination of oxidation state, spin state, and coordination geometry is expected to
+L1305| lead to the largest hyperfine field in 57Fe M¨ossbauer spectroscopy?
+L1306| Answer Choices: A. square pyramidal S = 0 Fe(II)
+L1307| B. planar S = 5/2 Fe(III)
+L1308| C. linear S = 2 Fe(II)
+L1309| D. tetrahedral S = 2 Fe(II)
+L1310| E. trigonal bipyramidal S = 2 Fe(IV)
+L1311| 20
+L1312| 
+L1313| Baseline Answer
+L1314| To determine the combination of oxidation state, spin state, and coordination geometry that
+L1315| leads to the largest hyperfine field in 57Fe M¨ossbauer spectroscopy, consider the contribu-
+L1316| tions to the hyperfine field. The hyperfine field Hhf arises from the Fermi contact term (spin
+L1317| density at the nucleus) and the orbital term (unquenched orbital angular momentum). The
+L1318| Fermi contact term is stronger for higher oxidation states due to greater contraction of d-
+L1319| orbitals, enhancing s-electron spin polarization. The orbital term is significant when orbital
+L1320| angular momentum is unquenched, which occurs in systems with orbital degeneracy.
+L1321| - **Option A: Square pyramidal S = 0 Fe(II)** Fe(II) is d6, S = 0 (low-spin). No spin or
+L1322| orbital contribution, so hyperfine field is very small.
+L1323| - **Option B: Planar S = 5/2 Fe(III)** ”Planar” likely refers to square planar geometry.
+L1324| Fe(III) is d5, S = 5/2 (high-spin). In square planar symmetry, the ground term is 6A1g, which
+L1325| is non-degenerate (L = 0), so no orbital contribution. The Fermi contact term is moderate
+L1326| due to oxidation state +3, but orbital contribution is absent.
+L1327| - **Option C: Linear S = 2 Fe(II)** Fe(II) is d6, S = 2 (high-spin). Linear geometry may
+L1328| allow orbital degeneracy, but the Fermi contact term is weaker due to oxidation state +2, and
+L1329| orbital contribution is uncertain.
+L1330| - **Option D: Tetrahedral S = 2 Fe(II)** Fe(II) is d6, S = 2 (high-spin). Tetrahedral geometry
+L1331| has orbital degeneracy (5E term, L = 1), providing orbital contribution. However, oxidation
+L1332| state +2 results in a weaker Fermi contact term compared to higher oxidation states.
+L1333| - **Option E: Trigonal bipyramidal S = 2 Fe(IV)** Fe(IV) is d4, S = 2 (high-spin). Trigonal
+L1334| bipyramidal geometry has orbital degeneracy (5E term, L = 2), providing significant orbital
+L1335| contribution. The higher oxidation state (+4) enhances the Fermi contact term due to greater
+L1336| d-orbital contraction and stronger s-electron spin polarization.
+L1337| Comparing the options:
+L1338| - Option A has no spin contribution.
+L1339| - Option B has no orbital contribution.
+L1340| - Options C, D, and E have spin contribution, but E has both the largest orbital angular
+L1341| momentum (L = 2 for d4 high-spin) and the highest oxidation state (+4), leading to the
+L1342| strongest Fermi contact term and significant orbital contribution.
+L1343| Thus, option E is expected to have the largest hyperfine field.
+L1344| *EXPLANATION*
+L1345| The hyperfine field in 57Fe M¨ossbauer spectroscopy depends on the Fermi contact term (spin
+L1346| density at the nucleus) and the orbital term (unquenched orbital angular momentum). Higher
+L1347| oxidation states enhance the Fermi contact term due to greater d-orbital contraction and
+L1348| stronger s-electron spin polarization. Unquenched orbital angular momentum contributes
+L1349| significantly when the ground state is orbitally degenerate.
+L1350| - Option A (square pyramidal S = 0 Fe(II)) has no spin contribution (S = 0), resulting in a
+L1351| very small hyperfine field.
+L1352| - Option B (planar S = 5/2 Fe(III)) has no orbital contribution (d5 high-spin in square planar
+L1353| geometry has L = 0), limiting the hyperfine field.
+L1354| - Option C (linear S = 2 Fe(II)) may have orbital degeneracy, but the oxidation state (+2)
+L1355| weakens the Fermi contact term.
+L1356| - Option D (tetrahedral S = 2 Fe(II)) has orbital degeneracy (L = 1) but a weaker Fermi
+L1357| contact term due to oxidation state +2.
+L1358| - Option E (trigonal bipyramidal S = 2 Fe(IV)) has the highest oxidation state (+4), en-
+L1359| hancing the Fermi contact term, and orbital degeneracy (L = 2) provides a large orbital
+L1360| contribution, leading to the largest hyperfine field.
+L1361| Thus, option E is expected to yield the largest hyperfine field.
+L1362| *END*
+L1363| *ANSWER*
+L1364| E
+L1365| *END*
+L1366| *CONFIDENCE*
+L1367| 95
+L1368| *END*
+L1369| 21
+L1370| 
+L1371| Fused Reasoning Plan
+L1372| To investigate the optimal combination of oxidation state, spin state, and coordination ge-
+L1373| ometry leading to the largest hyperfine field in 57Fe M¨ossbauer spectroscopy, I propose a
+L1374| comprehensive research plan that integrates theoretical and experimental approaches.
+L1375| 1. **Literature Review**: Conduct an extensive review of existing studies on hyperfine
+L1376| interactions in iron complexes to identify trends related to oxidation states, spin states, and
+L1377| coordination geometries.
+L1378| 2. **Theoretical Modeling**: Utilize density functional theory (DFT) to model the elec-
+L1379| tronic structures of the candidate complexes (A-E) and predict hyperfine interactions, in-
+L1380| cluding electric field gradients and magnetic hyperfine fields.
+L1381| 3. **Experimental Synthesis**: Synthesize the selected iron complexes, ensuring accurate
+L1382| oxidation and spin states, and characterize them using techniques such as X-ray crystallog-
+L1383| raphy and UV-Vis spectroscopy.
+L1384| 4. **M¨ossbauer Spectroscopy**: Perform M¨ossbauer spectroscopy on the synthesized sam-
+L1385| ples to measure hyperfine parameters and validate theoretical predictions.
+L1386| 5. **Data Analysis**: Compare theoretical predictions with experimental results, applying
+L1387| statistical methods to identify significant relationships and ascertain the optimal combination
+L1388| for maximizing hyperfine fields.
+L1389| This integrated approach will provide a thorough understanding of the factors influencing
+L1390| hyperfine fields in iron complexes.
+L1391| Omnipotent Scientist Answer
+L1392| *EXPLANATION*
+L1393| To determine which combination of oxidation state, spin state, and coordination geometry
+L1394| leads to the largest hyperfine field in 57Fe M¨ossbauer spectroscopy, the hyperfine field must
+L1395| be considered. The hyperfine field arises from magnetic interactions, primarily influenced
+L1396| by the spin state and coordination geometry, which affect the unpaired electron density and
+L1397| orbital angular momentum contributions.
+L1398| - **Option A (square pyramidal S = 0 Fe(II))**: This is low-spin Fe(II) with no unpaired
+L1399| electrons (S = 0). The absence of unpaired electrons results in a minimal or zero hyperfine
+L1400| field, as there is no magnetic contribution.
+L1401| - **Option B (planar S = 5/2 Fe(III))**: This is high-spin Fe(III) with S = 5/2 (5 unpaired
+L1402| electrons). However, ”planar” likely refers to a geometry like square planar, which is atypical
+L1403| for high-spin Fe(III) due to its d5 configuration. High-spin d5 systems typically have a non-
+L1404| degenerate ground state (e.g., 6A1g in octahedral fields), leading to quenched orbital angular
+L1405| momentum and a spin-only magnetic moment (approximately 5.92 µB). The hyperfine field
+L1406| is large but not maximized due to the lack of significant orbital contribution.
+L1407| - **Option C (linear S = 2 Fe(II))**: This is high-spin Fe(II) with S = 2 (4 unpaired elec-
+L1408| trons). Linear geometry (e.g., D∞h symmetry) can result in unquenched orbital angular
+L1409| momentum, as the ground state may be degenerate (e.g., 5∆g for high-spin d6). This leads
+L1410| to a large orbital contribution to the magnetic moment, potentially exceeding the spin-only
+L1411| value. Additionally, Fe(II) has higher s-electron density compared to higher oxidation states,
+L1412| enhancing the Fermi contact term. Thus, this combination is expected to yield a large hy-
+L1413| perfine field.
+L1414| - **Option D (tetrahedral S = 2 Fe(II))**: This is high-spin Fe(II) with S = 2. Tetrahedral
+L1415| geometry also has unquenched orbital angular momentum (ground state 5E), providing a
+L1416| significant orbital contribution. However, the orbital angular momentum is generally smaller
+L1417| than in linear geometry (effective L smaller), resulting in a smaller hyperfine field compared
+L1418| to linear complexes.
+L1419| - **Option E (trigonal bipyramidal S = 2 Fe(IV))**: This is high-spin Fe(IV) with S = 2
+L1420| (d4 configuration). Trigonal bipyramidal geometry may have unquenched orbital angular
+L1421| momentum, but Fe(IV) has a higher oxidation state, which can reduce s-electron density
+L1422| at the nucleus and modify the Fermi contact term. The net hyperfine field compared to
+L1423| Fe(II) complexes depends on the balance between increased orbital contribution and reduced
+L1424| contact term.
+L1425| 22
+L1426| 
+L1427| The linear geometry in option C maximizes possible orbital angular momentum contribution,
+L1428| and Fe(II) generally provides relatively high s-electron density contributing to the Fermi
+L1429| contact term, which together can lead to a large hyperfine field. *END*
+L1430| *ANSWER*
+L1431| C
+L1432| *END*
+L1433| *CONFIDENCE*
+L1434| 95
+L1435| *END*
+L1436| Evaluation
+L1437| Ground Truth: C
+L1438| Baseline Answer: E
+L1439| Is Correct: False
+L1440| Omnipotent Scientist Answer: C
+L1441| Is Correct: True
+L1442| Example 2: Biology × Chemistry
+L1443| Question
+L1444| To identify the protein responsible for the proliferation and differentiation of neural stem
+L1445| cells (NCS) into neurons, the researchers performed experiments in which NCS from aged
+L1446| mice (18-21 months) were isolated, and the quiescence of those cells was induced. Next, the
+L1447| quiescent cells were transformed with a lentiviral vector carrying Cas9 enzyme and a library
+L1448| of gsRNAs targeting 23,000 genes. Five days after transduction the quiescent cells were
+L1449| activated with growth factors and after 4 and 14 days from the activation the fluorescence-
+L1450| activated cell sorting was used to identify and sort the cells that were able to proliferate.
+L1451| After the sequencing of the DNA from selected cells, the researchers have chosen 10 top hits
+L1452| to verify their role in vivo. The lentiviral vector carrying the sgRNAswas injected into the
+L1453| lateral ventricle of 21-month-old mice. Five weeks after the injection the olfactory bulb was
+L1454| isolated and analyzed.
+L1455| In Experiment 1, researchers used immunofluorescence to test the percentage of Ki67+ cells.
+L1456| qPCR was employed to quantify the mRNA levels targeted by the sgRNAs. The mRNA level
+L1457| is presented as a percentage of the signal obtained from injected mice compared to control
+L1458| mice.
+L1459| sgRNA1 – Ki67+ cells: 1%, mRNA level: 98%
+L1460| sgRNA2 – Ki67+ cells: 5%, mRNA level, 40%
+L1461| sgRNA3 – Ki67+ cells: 1%, mRNA level: 25%
+L1462| sgRNA4 – Ki67+ cells: 1%, mRNA level: 20%
+L1463| sgRNA5 – Ki67+ cells: 5%, mRNA level: 35%
+L1464| sgRNA6 – Ki67+ cells: 4%, mRNA level: 28%
+L1465| sgRNA7 – Ki67+ cells: 1%, mRNA level: 102%
+L1466| sgRNA8 – Ki67+ cells: 8%, mRNA level: 30%
+L1467| sgRNA9 – Ki67+ cells: 4.5%, mRNA level, 40%
+L1468| sgRNA10 – Ki67+ cells: 1%, mRNA: 99%
+L1469| control sgRNA – Ki67+ cells: 1%
+L1470| The top hit sgRNA8 was identified as sgRNA targeting the gene coding the glucose trans-
+L1471| porter GLUT-4. In the next experiment in vitro, the quiescent NCS (qNCS) from young (3-4
+L1472| months) and old mice (18-21 months) were transfected with lentivirus carrying the sgRNA8.
+L1473| After five days the cells were incubated in media with or without glucose (glucose starvation
+L1474| condition) for 48 hours. After this time all the cells were transferred to the media without
+L1475| 23
+L1476| 
+L1477| glucose and growth factors. Four days later the percentage of the cells Ki67+ was measured
+L1478| with fluorescence-activated cell sorting. The data from the experiment are presented below:
+L1479| Young cells, normal glucose, control-cells Ki67+: 6%
+L1480| Young cells, normal glucose, sgRNA8-cells Ki67+: 6%
+L1481| Young cells, glucose starvation, control-cells Ki67+: 6%
+L1482| Young cells, glucose starvation, sgRNA8-cells Ki67+: 6%
+L1483| old cells, normal glucose, control-cells Ki67+: 3%
+L1484| old cells, normal glucose, sgRNA8-cells Ki67+: 6%
+L1485| old cells, glucose starvation, control-cells Ki67+: 6%
+L1486| old cells, glucose starvation, sgRNA8-cells Ki67+: 6%
+L1487| Based on the provided data choose the correct answer:
+L1488| Answer Choices:
+L1489| A. The proteins coded by genes targeted by sgRNA7 and sgRNA3 do not play a role in ac-
+L1490| tivating qNCS. A low-calorie diet may increase qNCS activation in aged mice
+L1491| B. The protein coded by a gene targeted by sgRNA3 does not play a role in activating qNCS.
+L1492| C. Glucose starvation is a good way to induce activation of qNCS in old and young mice.
+L1493| D. The proteins coded by a gene targeted by sgRNA7 and sgRNA3 do not play a role in the
+L1494| activation of qNCS.
+L1495| E. Downregulation of gene coding GLUT-4 and glucose starvation can increase the activa-
+L1496| tion of qNCS in young mice.
+L1497| F. The activation of the qNCS in old mice can be increased by down-regulation of the
+L1498| geneGLUT-4.
+L1499| The activation of the qNCS in old mice can not be increased by glucose starvation.
+L1500| G. A high-caloric diet and impaired expression of GLUT-4 can decrease the activation of
+L1501| qNCS in aged mice
+L1502| H. None of the above is correct.
+L1503| Baseline Answer
+L1504| *EXPLANATION*
+L1505| The data from the in vivo experiment show that sgRNA3 and sgRNA7 both result in a Ki67+
+L1506| cell percentage of 1%, which is identical to the control sgRNA (1% Ki67+ cells). Ki67+
+L1507| cells indicate proliferation, and the lack of change suggests that the proteins targeted by
+L1508| these sgRNAs do not play a role in activating quiescent neural stem cells (qNCS).
+L1509| - For sgRNA3: mRNA level is 25%, indicating effective downregulation of the targeted
+L1510| gene, but no effect on Ki67+ percentage.
+L1511| - For sgRNA7: mRNA level is 102%, which is not significantly different from control,
+L1512| suggesting ineffective targeting or no role in activation.
+L1513| Thus, both proteins do not contribute to qNCS activation.
+L1514| Other options are incorrect: - A: Incorrect because while sgRNA7 and sgRNA3 may not
+L1515| play a role, there is no data supporting that a low-calorie diet increases activation in aged
+L1516| mice; glucose starvation (tested) increases activation in old mice but not young mice.
+L1517| - B: Partially correct but incomplete; sgRNA3 does not play a role, but sgRNA7 also does
+L1518| not, and the option only mentions sgRNA3.
+L1519| - C: Incorrect because glucose starvation increases activation in old mice (from 3% to 6%
+L1520| Ki67+ cells) but not in young mice (both 6% Ki67+ cells).
+L1521| - E: Incorrect because downregulation of GLUT-4 (via sgRNA8) and glucose starvation do
+L1522| not increase activation in young mice (both conditions result in 6% Ki67+ cells).
+L1523| - F: Incorrect because downregulation of GLUT-4 increases activation in old mice (from 3%
+L1524| to 6% Ki67+ cells), but glucose starvation also increases activation in old mice (from 3% to
+L1525| 6% Ki67+ cells), so it can be increased by glucose starvation.
+L1526| - G: Incorrect because impaired expression of GLUT-4 (downregulation) increases activation
+L1527| in aged mice (from 3% to 6% Ki67+ cells), not decreases it. High-caloric diet is not tested.
+L1528| Therefore, option D is correct as it accurately states that the proteins targeted by sgRNA7
+L1529| and sgRNA3 do not play a role in qNCS activation.
+L1530| *END*
+L1531| *ANSWER*
+L1532| 24
+L1533| 
+L1534| D
+L1535| *END*
+L1536| *CONFIDENCE*
+L1537| 100
+L1538| *END*
+L1539| Fused Reasoning Plan
+L1540| To investigate the role of GLUT-4 and other candidate genes in the proliferation and differen-
+L1541| tiation of neural stem cells (NCS), we will employ a multi-faceted research approach. First,
+L1542| we will isolate quiescent NCS from both young (3-4 months) and aged (18-21 months) mice
+L1543| and transduce them with lentiviral vectors carrying sgRNAs targeting GLUT-4 and other
+L1544| top hits identified from sequencing. Following transduction, we will culture the cells under
+L1545| varying glucose conditions, including glucose starvation, to assess their proliferation rates
+L1546| using fluorescence-activated cell sorting (FACS) to quantify Ki67+ cells.
+L1547| We will perform qPCR and Western blotting to analyze mRNA and protein expression levels
+L1548| of GLUT-4 and other targeted genes, correlating these findings with cell proliferation data.
+L1549| In vivo validation will involve injecting the lentiviral vectors into aged mice and analyzing
+L1550| the olfactory bulb for changes in NCS activation markers after glucose manipulation. Addi-
+L1551| tionally, RNA sequencing will be conducted on sorted Ki67+ cells to identify transcriptional
+L1552| changes and potential compensatory mechanisms. This comprehensive approach will eluci-
+L1553| date the molecular mechanisms influencing NCS dynamics and their age-related differences.
+L1554| Omnipotent Scientist Answer
+L1555| *EXPLANATION*
+L1556| The data from the initial CRISPR screen show that sgRNA3 targets a gene with an mRNA
+L1557| level of 25% (indicating effective knockdown) but results in a Ki67+ percentage of 1%,
+L1558| which is the same as the control (1%). This indicates that downregulation of the gene tar-
+L1559| geted by sgRNA3 does not affect the proliferation of quiescent neural stem cells (qNCS),
+L1560| meaning the protein it codes for does not play a role in activating qNCS.
+L1561| For sgRNA7, the mRNA level is 102% (poor knockdown), and Ki67+ is 1%, but due to the
+L1562| ineffective knockdown, it cannot be conclusively determined that the protein does not play a
+L1563| role. However, the low Ki67+ percentage is consistent with no role, but option B specifically
+L1564| addresses sgRNA3, which has clear evidence.
+L1565| Option A is incorrect because it includes sgRNA7 (where knockdown is ineffective) and
+L1566| adds an unsupported claim about a low-calorie diet, which is not tested in the data.
+L1567| Option C is incorrect because glucose starvation did not increase activation in young mice
+L1568| (Ki67+ remained at 6% in both conditions).
+L1569| Option D is not fully supported because sgRNA7’s ineffective knockdown prevents a defini-
+L1570| tive conclusion about its protein’s role.
+L1571| Option E is incorrect because downregulation of GLUT-4 and glucose starvation did not
+L1572| increase activation in young mice (Ki67+ remained at 6%).
+L1573| Option F is incorrect because glucose starvation did increase activation in old mice (control
+L1574| Ki67+ increased from 3% to 6%).
+L1575| Option G is incorrect because impaired expression of GLUT-4 increased activation in old
+L1576| mice, and a high-caloric diet is not tested.
+L1577| Option H is not applicable since option B is correct.
+L1578| *END*
+L1579| *ANSWER*
+L1580| B
+L1581| *END*
+L1582| *CONFIDENCE*
+L1583| 95
+L1584| *END*
+L1585| 25
+L1586| 
+L1587| Evaluation
+L1588| Ground Truth: B
+L1589| Baseline Answer: D
+L1590| Is Correct: False
+L1591| Omnipotent Scientist Answer: B
+L1592| Is Correct: True
+L1593| 26

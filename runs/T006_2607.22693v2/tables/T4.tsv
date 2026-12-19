@@ -1,0 +1,12 @@
+#table	T4
+#caption_e1_line	412
+#e1_lines	414-454
+#e2_lines	439-508
+#note	Cell text is from text/E1.txt lines 414-454 and text/E2.txt lines 439-508. Cell for cell equal to the ltx_tabular table 4 in raw/paper.html.
+#note	Row arithmetic, checked by script: TP+FN = 33 and TN+FP = 71 in every row, matching the problematic total (33) and the verified total (71) in Table 3.
+Tool	Correctly detected problematic / hallucinated refs (TP)	Correctly accepted real / verified refs (TN)	Real refs incorrectly flagged as problematic (FP)	Problematic / hallucinated refs missed by the tool (FN)
+CheckIfExist	31	37	34	2
+HalluCiteChecker	18	51	20	15
+Hallucinator	29	43	28	4
+HalRef	24	18	53	9
+RefChecker	32	35	36	1

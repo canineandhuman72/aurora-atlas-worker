@@ -1,0 +1,25 @@
+num_id	value	e1_line	e2_line	e3_line	kind	quote
+N001	2025	33	40	57	date	tens of thousands of publications from 2025 may contain invalid references generated
+N002	100	44	51	58	result	100 accepted papers (Jurgens et al., 2026). Similarly, other studies indicate that
+N003	28	53	63	32	date	arXiv:2607.22693v2 [cs.DL] 28 Jul 2026
+N004	2026	53	63	32	date	arXiv:2607.22693v2 [cs.DL] 28 Jul 2026
+N005	4,046	191	199	129	result	2026) found 4,046 fabricated citations in 2,810 biomedical papers and showed that
+N006	2,810	191	199	129	result	2026) found 4,046 fabricated citations in 2,810 biomedical papers and showed that
+N007	2023	192	200	129	date	from 2023 to 2025/2026. In 2023, a fabricated reference was identified in
+N008	2025	192	200	129	date	from 2023 to 2025/2026. In 2023, a fabricated reference was identified in
+N009	2026	192	200	129	date	from 2023 to 2025/2026. In 2023, a fabricated reference was identified in
+N010	2,828	192	200	130	result	was identified in approximately one in 2,828 papers; in 2025, this increased
+N011	2025	193	201	130	date	2025, this increased to one in 458 papers; and in early 2026,
+N012	458	193	201	130	result	2025, this increased to one in 458 papers; and in early 2026,
+N013	2026	193	201	130	date	in 458 papers; and in early 2026, to one in 277 papers.
+N014	277	193	201	130	result	in early 2026, to one in 277 papers. The Zhao et al.
+N015	2024	194	202	130	date	that hallucinated citations increased particularly after mid-2024 and estimated that around 146,932
+N016	146,932	195	203	130	result	around 146,932 such citations may have appeared across the four corpora in
+N017	2025	195	203	130	date	appeared across the four corpora in 2025. The estimated rates for 2025
+N018	0.39%	196	204	130	result	were 0.39% for arXiv, 0.21% for bioRxiv, 1.91% for SSRN, and 0.27%
+N019	0.21%	196	204	130	result	were 0.39% for arXiv, 0.21% for bioRxiv, 1.91% for SSRN, and 0.27%
+N020	1.91%	196	204	130	result	0.39% for arXiv, 0.21% for bioRxiv, 1.91% for SSRN, and 0.27% for
+N021	0.27%	196	204	130	result	for bioRxiv, 1.91% for SSRN, and 0.27% for PubMed Central. The Lancet
+N022	2023	199	208	132	date	et al. study also interprets the post-2023 increase as a signal consistent
+N023	104	381	390	215	data	verified test set of 104 references from three scholarly documents, including 33
+N024	33	381	390	215	data	references from three scholarly documents, including 33 problematic references. The test set

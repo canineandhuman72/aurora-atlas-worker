@@ -1,0 +1,32 @@
+num_id	value	e1_line	e2_line	e3_line	kind	quote
+N001	23	1	1	NA	date	September 23, 2025 DeepResearch Bench:
+N002	2025	1	1	NA	date	September 23, 2025 DeepResearch Bench:
+N003	100	12	15	48	count	of 100 PhD-level research tasks, each meticulously crafted by domain
+N004	22	12	15	48	count	tasks, each meticulously crafted by domain experts across 22 distinct fields.
+N005	13	25	79	32	date	arXiv:2506.11763v1 [cs.CL] 13 Jun 2025
+N006	2025	25	757	32	date	arXiv:2506.11763v1 [cs.CL] 13 Jun 2025
+N007	100	45	93	62	count	end-to-end research agents, we introduce DeepResearch Bench, a 100-task benchmark
+N008	22	46	94	62	count	spanning 22 domains, with each task meticulously crafted and iteratively
+N009	96,000	48	96	62	count	is guided by a statistical analysis of over 96,000 real-world user queries, adhering to the pipeline
+N010	96,147	72	129	84	count	this distribution, we collect an in-house dataset of 96,147 raw user queries from interactions
+N011	44,019	83	143	86	count	process ultimately yields a dataset of 44,019 queries conforming to our deep research task definition.
+N012	22	84	145	92	count	the topic taxonomy proposed by WebOrganizer [29], selecting 22
+N013	44,019	85	146	92	count	classification. We then employ DeepSeek-V3-0324 to classify these 44,019 queries into
+N014	22	86	147	92	count	the 22 selected topic domains. By statistically aggregating the LLM’s
+N015	100	94	156	96	count	of 100 tasks, 50 in Chinese and 50 in English.
+N016	50	94	156	96	count	of 100 tasks, 50 in Chinese and 50 in English. This compression
+N017	100	103	167	98	count	This rigorous vetting process yields the 100 high-quality benchmark tasks that comprise the DeepResearch Bench.
+N018	44,019	104	169	100	count	Figure 3: Topic distribution of the 44,019 filtered deep-research tasks. Left: Donut chart showing the
+N019	22	106	171	102	count	absolute task counts for all 22 domains.
+N020	20253	197	280	NA	date	the Gemini-2.5-pro-based Deep Research, as available in April 20253.
+N021	45	366	483	461	other	different reference frame (similar to how scores of 45 and 50 are compared to human scores of
+N022	50	366	483	461	other	frame (similar to how scores of 45 and 50 are compared to human scores of 90 and
+N023	90	366	483	461	other	and 50 are compared to human scores of 90 and 100). Therefore,
+N024	100	366	483	461	other	are compared to human scores of 90 and 100). Therefore,
+N025	111.21	382	501	467	result	Notably, Gemini-2.5-Pro Deep Research achieves an average of 111.21 effective
+N026	50	393	513	473	count	assess its human consistency. We conduct experiments using 50 Chinese
+N027	70	400	522	477	count	To gather human judgments, we recruit 70+ annotators with Master’s degrees and relevant domain expertise.
+N028	37	421	544	493	count	poor inter-rater reliability. After applying this filtering criterion, 37 tasks (out of the original set)
+N029	0.13	506	657	623	cost	performance but also maintains a competitive average cost ($0.13 per query), only higher than that of o4-mini.
+N030	100	575	741	709	count	web retrieval capabilities of Deep Research Agents. Comprising 100 high-quality research tasks across 22 distinct
+N031	22	575	741	709	count	Research Agents. Comprising 100 high-quality research tasks across 22 distinct

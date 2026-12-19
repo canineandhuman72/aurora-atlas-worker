@@ -1,0 +1,14 @@
+#table	T2
+#caption_e1_line	210
+#e1_lines	211-376
+#e2_lines	222-384
+#note	Cell text is from text/E1.txt lines 211-376. Line-break hyphens are joined into the word.
+#note	No cell in this table contains a number, so the table gate checks nothing here.
+#note	E2 gives the cell text in a different order (for example Semantic / Crossref, / Scholar, and OpenAlex.), so the text cells were checked against E1 only.
+#note	Cell for cell equal to the ltx_tabular table 2 in raw/paper.html.
+Feature	CheckIfExist	HalluCiteChecker	Hallucinator	HalRef	RefChecker
+Input	PDF/DOCX paper, single reference, BibTeX entry, or reference text.	PDF paper.	PDF paper.	ACL-style academic PDF paper (acl.sty, two-column, natbib) or a pre-existing bib file.	ArXiv IDs/URLs, PDFs, LaTeX (.tex), BibTeX (.bib/.bbl), and plain text.
+Reference parsing	Extracts bibliographic fields such as title, authors, journal, year, and DOI.	Uses a citation recognition model to extract the citation title, authors, year from the reference string.	Extracts title, authors, DOI, arXiv ID, and the raw citation text.	Extracts references from PDF, or BibTeX and parses authors, titles, years, and venues for later verification.	Parses titles, authors, years, venues, DOIs, ArXiv IDs, and URLs from the input references.
+Main matching method	Compares title, authors, journal, year, and DOI with records found in scholarly databases.	Mainly uses title-based fuzzy matching against local databases.	Uses title, author, DOI, arXiv ID, and database matching to verify references.	Verifies each reference based on title , author , year , and cross-database consensus.	Combines metadata matching with deterministic pre-filters and LLM-assisted deep web search and metadata reverification for suspicious cases.
+Databases	Crossref, Semantic Scholar, and OpenAlex.	Local ACL Anthology, arXiv, and DBLP databases.	Crossref, Semantic Scholar, OpenAlex, arXiv, DBLP, PubMed, Europe PMC, ACL Anthology, DOI resolver, and others.	Semantic Scholar, Crossref, DBLP, and OpenAlex.	Semantic Scholar, OpenAlex, Crossref, DBLP, ACL Anthology.
+Output	Verified, partial match, mismatch, or suspicious reference.	Suspicious citation candidates and optionally a highlighted PDF.	Reference-level status such as verified, not found, or mismatch, with detailed database results.	JSON and annotated BibTeX output showing flagged references, best matches, and hallucination scores.	JSON, JSONL, CSV, or text reports with errors, warnings, corrections, and hallucination assessments.

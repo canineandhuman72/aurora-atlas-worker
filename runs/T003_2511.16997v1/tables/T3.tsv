@@ -1,0 +1,14 @@
+#table	T3
+#caption_e1_line	1024
+#e1_lines	1027-1063
+#e2_lines	1087-1130
+#note	* marks a numeric cell that is bold or underlined in raw/paper.html (tabular 3). Bold and underline are not told apart.
+#note	The caption says underline marks the second best, but raw/paper.html carries no underline in this table, so no underline is marked.
+#note	Column headers combine the two printed header rows (group, then Neg setting).
+Method	GPT-4o-mini / 10 Neg	GPT-4o-mini / 30 Neg	Qwen3-14B / 10 Neg	Qwen3-14B / 30 Neg
+Random	0.120	0.080	0.120	0.080
+Vanilla LLM	0.243	0.185	0.243	0.178
+mem0	0.326	0.212	0.366	0.258
+MemoryOS	0.378	0.354	0.314	0.206
+HippoRAG2	0.446	0.357	0.382	0.283
+MirrorMind	0.578*	0.468*	0.486*	0.375*

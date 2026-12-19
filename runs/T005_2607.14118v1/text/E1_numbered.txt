@@ -1,0 +1,1099 @@
+L0001| Budgeted Subset Refinement for Execution-Aware LLM
+L0002| Research Ideation
+L0003| Micah Zhang
+L0004| Independent Researcher
+L0005| micah.zhang@colorado.edu
+L0006| Abstract
+L0007| Large language models (LLMs) can generate research ideas that appear novel to expert reviewers, but recent work
+L0008| also shows that such ideas often lack diversity, are difficult for LLMs to evaluate reliably, and may fail to translate
+L0009| into strong executed projects. This paper evaluates a controlled proxy benchmark for a pre-execution scaffolding
+L0010| problem: given a noisy pool of LLM-generated research ideas, how should a system allocate limited refinement effort
+L0011| to construct a stronger, more diverse, more execution-aware portfolio for human researchers under a fixed rubric? We
+L0012| introduce Budgeted Subset Refinement, a family of strategies that refine only a selected subset of candidates rather
+L0013| than refining all candidates uniformly. In a unified shared-candidate-pool evaluation across 10 random seeds and 10
+L0014| research-ideation environments, raw generation and reranking alone produce no research-strong nonduplicate ideas
+L0015| under the benchmark rubric, while refinement is necessary for strong proxy-rated portfolios. Uniform refinement
+L0016| produces strong individual ideas but is not the best portfolio-level allocation of compute. Random-k refinement
+L0017| is a strong low-cost baseline, while diversity-aware MMR-k refinement gives the best overall proxy tradeoff: the
+L0018| highest research-strong nonduplicate yield, the lowest duplicate rate among successful methods, and the best cost per
+L0019| research-strong nonduplicate idea. A blinded external-judge robustness check on a balanced 72-item sample supports
+L0020| the broad refinement effect across independent model families, while showing that per-item rankings among refined
+L0021| strategies vary by judge. These results suggest that LLM research ideation systems should be evaluated not only as
+L0022| idea generators, but as budgeted support-allocation systems. The claims are scoped to proxy-rated portfolio quality and
+L0023| do not substitute for expert review or execution-grounded validation.
+L0024| 1
+L0025| Introduction
+L0026| Large language models are increasingly used to support scientific work, including literature search, brainstorming,
+L0027| writing, code generation, and experiment planning. Research ideation is an especially important test case: if LLMs are
+L0028| to augment researchers rather than merely automate surface-level writing, they must help produce ideas that are not
+L0029| only plausible, but novel, grounded, diverse, feasible, and eventually executable. Recent large-scale studies have made
+L0030| this tension clear. LLM-generated research ideas can be judged more novel than expert-written ideas at the ideation
+L0031| stage [Si et al., 2025b], yet the same line of work finds substantial limitations in diversity and automatic idea evaluation.
+L0032| Follow-up execution studies show an even sharper failure mode: LLM-generated ideas that look promising before
+L0033| execution can drop substantially more than human ideas after expert implementation and review [Si et al., 2025a]. In
+L0034| short, novelty at the proposal stage is not enough.
+L0035| This paper studies a scalable pre-execution scaffold for LLM-assisted research ideation. Full execution is the most
+L0036| trustworthy evaluation of a research idea, but it is costly: execution requires implementation, experiments, analysis, and
+L0037| expert review. Before spending that effort, a human researcher or automated execution pipeline needs a useful portfolio
+L0038| of candidate ideas. The bottleneck is not simply generating more ideas. Prior work has shown that overgeneration can
+L0039| lead to severe duplication [Si et al., 2025b], and our experiments find that raw generation and reranking alone do not
+L0040| produce research-strong nonduplicate proposals under our rubric. The central question is therefore: given a noisy pool
+L0041| of generated ideas, which ideas should receive deeper refinement?
+L0042| We deliberately frame this as a methodology and benchmark paper under proxy evaluation. The object of study is not
+L0043| downstream scientific success after months of implementation. Instead, we ask a narrower allocation question: under a
+L0044| fixed generation pool, fixed refinement budget, fixed duplicate-aware metrics, and fixed execution-aware scoring rubric,
+L0045| which policy produces the strongest proxy-rated portfolio? This scope is important. Proxy-rated execution-readiness
+L0046| can help decide where to spend attention, but it is not a substitute for expert taste, implementation, or downstream
+L0047| empirical success.
+L0048| 1
+L0049| arXiv:2607.14118v1 [cs.CL] 9 May 2026
+L0050| 
+L0051| We formulate this as a test-time compute allocation problem over candidate ideas, following the broader observation that
+L0052| inference-time compute can be more useful when allocated adaptively rather than spent uniformly [Snell et al., 2025].
+L0053| The system first generates a shared pool of raw candidate ideas. It then either returns raw or reranked candidates, refines
+L0054| all candidates uniformly, or selects a small subset for expensive refinement. We call the resulting family Budgeted
+L0055| Subset Refinement. Unlike a pure reranking pipeline, Budgeted Subset Refinement treats idea quality as transformable:
+L0056| weak or underspecified ideas may become stronger after refinement. Unlike uniform refinement, it treats refinement as
+L0057| scarce support that should be allocated selectively across a portfolio.
+L0058| We evaluate three budgeted subset policies. Random-k refinement selects a small random subset and is an important
+L0059| non-strawman baseline: if most gains come from refining fewer ideas, random selection should be hard to beat. MMR-k
+L0060| refinement selects for a quality-diversity tradeoff using maximal marginal relevance, aiming to reduce duplicate
+L0061| collapse. Micro-low →heavy-k refinement first applies cheap micro-triage and then performs expensive refinement on
+L0062| selected low-raw-score candidates that appear potentially recoverable. These policies test whether different scaffolding
+L0063| strategies optimize different portfolio goals, including cost, diversity, final strength, and recoverability.
+L0064| Across 10 seeds and 10 research-ideation environments, we find a consistent pattern under a unified shared-pool final
+L0065| matrix. Raw generation and reranking alone produce zero research-strong nonduplicate ideas. Uniformly refining all
+L0066| candidates works, but it is not the best use of the refinement budget. Random-k refinement achieves similar yield at
+L0067| substantially lower total cost. MMR-k refinement achieves the strongest overall tradeoff, improving strong-nonduplicate
+L0068| yield, cost per strong nonduplicate, duplicate rate, and total cost relative to fixed refinement. Micro-low →heavy-k
+L0069| refinement remains competitive with fixed refinement but does not improve on MMR under this shared-pool comparison.
+L0070| Thus, the robust finding is not that every selector is universally optimal. Research ideation benefits from treating
+L0071| refinement as a portfolio-level support-allocation problem.
+L0072| Our contributions are:
+L0073| • We identify refinement-budget allocation as a scalable pre-execution scaffolding problem for LLM research ideation,
+L0074| and frame it as a controlled proxy-evaluation benchmark rather than as a claim about final scientific validity.
+L0075| • We introduce Budgeted Subset Refinement, a family of strategies for allocating expensive refinement to selected
+L0076| candidate ideas rather than applying refinement uniformly.
+L0077| • We evaluate raw generation, reranking, uniform refinement, random subset refinement, diversity-aware refinement,
+L0078| and micro-triage refinement across 10 seeds and 10 research-ideation environments in a unified shared-candidate-
+L0079| pool final matrix.
+L0080| • We show that diversity-aware MMR subset refinement gives the best overall portfolio tradeoff, while random subset
+L0081| refinement is a strong low-cost baseline and micro-low triage is a secondary recoverable-idea variant.
+L0082| • We analyze qualitative examples, threshold sensitivity, per-topic variation, cost decomposition, and a blinded
+L0083| multi-judge robustness check to characterize when and why budgeted refinement helps under proxy evaluation.
+L0084| 2
+L0085| Problem Setup: Pre-Execution Portfolio Scaffolding
+L0086| We study LLM-assisted research ideation as a portfolio construction problem. Given a research environment e, a
+L0087| generation model produces a pool of raw candidate ideas Ce = {c1, . . . , cn}. A strategy then produces a final portfolio
+L0088| Pe of ideas intended for human inspection, further development, or eventual execution. The system is evaluated not
+L0089| by whether any single output is fluent, but by whether the final portfolio contains useful, distinct, execution-aware
+L0090| proposals.
+L0091| Research environments.
+L0092| Our final experiments use 10 research-ideation environments: human-AI collaboration,
+L0093| language-model research ideation, execution-aware evaluation, adaptive inference for cognitive scaffolding, retrieval-
+L0094| grounded novelty checking, research writing assistance, evaluation cards for human-AI systems, budgeted support
+L0095| systems that preserve agency, duplicate-aware brainstorming, and predicting refinement lift in generated research plans.
+L0096| 2
+L0097| 
+L0098| We choose these environments because they stress high-friction knowledge work rather than closed-form benchmark
+L0099| tasks: each environment requires a proposal to specify a method, data or corpus, baseline, metric, feasibility constraints,
+L0100| and expected artifact. The benchmark is therefore intended to test whether an ideation system can construct a usable
+L0101| portfolio of research directions, not merely whether it can produce fluent brainstorming text.
+L0102| Execution-aware proposals.
+L0103| We use “execution-aware” to mean that an idea is evaluated for the information a
+L0104| researcher would need before deciding whether to spend implementation effort on it. In addition to novelty or excitement,
+L0105| an execution-aware proposal should state a concrete research question, method, dataset or corpus, baseline, metric,
+L0106| expected result, implementation plan, resource assumptions, and likely failure modes. This definition is deliberately
+L0107| weaker than completed execution: it measures whether an idea is a plausible starting point for execution, not whether
+L0108| the executed project would succeed.
+L0109| Strategies.
+L0110| Each strategy receives the same task framing and produces a final set of ideas. We compare strategies that
+L0111| differ in whether they refine candidates and how they allocate refinement effort. The key contrast is between selection
+L0112| without transformation, uniform transformation, and budgeted transformation.
+L0113| Primary metric.
+L0114| Our primary metric is cost per research-strong nonduplicate idea, measured end-to-end. An idea is
+L0115| considered research-strong when it meets a threshold under the research-strength rubric. Nonduplication is measured
+L0116| after deduplication so that repeated variants of the same idea do not count as multiple successes. For strategy s, let Ps
+L0117| be the final portfolio, Cost(s) be end-to-end token cost, and SND(Ps) be the number of research-strong nonduplicate
+L0118| ideas. We report
+L0119| CPSN(s) =
+L0120| Cost(s)
+L0121| max(1, SND(Ps)),
+L0122| (1)
+L0123| with lower values preferred. The max(1, ·) term avoids division by zero for failed strategies while preserving the
+L0124| interpretation that raw and rerank-only produce no successful portfolio under the primary threshold. This metric reflects
+L0125| the practical goal of ideation support: a researcher benefits more from a diverse set of strong proposals than from many
+L0126| polished variants of the same idea.
+L0127| Secondary metrics.
+L0128| We also report strong nonduplicate yield, total end-to-end cost, duplicate rate, and average
+L0129| research-strength score. Reporting total cost separately is important because a method can improve cost per strong
+L0130| idea without minimizing total tokens. In the final unified result, MMR has the best cost per strong nonduplicate
+L0131| idea, random-k has the lowest total cost among successful methods, and fixed refinement has the highest average
+L0132| research-strength score.
+L0133| 3
+L0134| Method: Budgeted Subset Refinement
+L0135| Budgeted Subset Refinement separates research ideation into three stages: candidate generation, subset selection, and
+L0136| expensive refinement. The method family is intentionally simple. Its goal is not to prove that a single selector is
+L0137| universally optimal, but to test whether budgeted subset refinement is a better scaffold than raw generation, reranking,
+L0138| or uniform refinement. Abstractly, for each environment e, a policy π selects a subset Se ⊆Ce with |Se| = k, applies
+L0139| expensive refinement R only to selected candidates, and returns a portfolio
+L0140| Pe(π) = R(Se) ∪B(Ce \ Se),
+L0141| (2)
+L0142| where B denotes the strategy-specific treatment of unselected candidates, such as bypassing, retaining raw ideas, or
+L0143| using them only for comparison. Fixed refinement is the special case where Se = Ce. Reranking-only is the case where
+L0144| R is never applied.
+L0145| 3
+L0146| 
+L0147| 3.1
+L0148| Shared candidate pool
+L0149| For each environment and seed, the system first generates a raw candidate pool. In the final configuration, the pool
+L0150| contains 16 raw candidates per topic. All strategies in the final matrix operate over the same generated pool for a given
+L0151| seed and environment. This shared-pool design isolates the effect of refinement allocation from variation in separately
+L0152| generated candidate pools. Raw candidates are unrefined: they may be vague, underspecified, redundant, or infeasible,
+L0153| but they provide the broad search space from which later strategies select.
+L0154| 3.2
+L0155| Baselines
+L0156| Raw first-n.
+L0157| The raw baseline returns the first candidates from the generated pool without reranking or refinement. It
+L0158| tests whether the generator alone produces sufficiently strong research proposals.
+L0159| Rerank only.
+L0160| The reranking baseline selects candidates from the raw pool without applying expensive refinement.
+L0161| It tests whether selection alone is enough. This is important because many ideation systems rely on overgeneration
+L0162| followed by ranking.
+L0163| Fixed refine all.
+L0164| The uniform-refinement baseline applies expensive refinement broadly rather than selecting a subset.
+L0165| It tests whether simply refining everything is a competitive use of the budget. This is the strongest non-budgeted
+L0166| baseline: if cost were ignored, it should have an advantage because every candidate receives support.
+L0167| 3.3
+L0168| Budgeted subset refinement policies
+L0169| Random-k refinement.
+L0170| Random-k selects a subset of k = 4 candidates uniformly at random and applies heavy
+L0171| refinement only to those candidates. We aggregate five random trials per seed. This baseline is deliberately strong:
+L0172| if random subset refinement performs well, then future selector methods should compare against random budgeted
+L0173| refinement, not only against raw generation or uniform refinement.
+L0174| MMR-k refinement.
+L0175| MMR-k uses maximal marginal relevance to select candidates that balance candidate promise
+L0176| and diversity [Carbonell and Goldstein, 1998]. Let qt(c) = 1/(1 + rankt(c)) be the rank-based relevance score of
+L0177| candidate c in the current ordered candidate list, and let d(c, St−1) = maxc′∈St−1 sim(c, c′) be its maximum embedding
+L0178| similarity to the already-selected set, with d(c, ∅) = 0. Starting from S0 = ∅, MMR iteratively applies
+L0179| scoret(c) = λqt(c) −(1 −λ)d(c, St−1),
+L0180| ct = argmaxc∈Ce\St−1 scoret(c),
+L0181| St = St−1 ∪{ct}.
+L0182| (3)
+L0183| until |St| = k. In the implementation, the candidate order is updated after each selection, so qt(c) is recomputed
+L0184| from the remaining ordered list. The similarity term uses normalized sentence embeddings, with a lexical fallback if
+L0185| embeddings are unavailable. The final configuration uses λ = 0.65 and selects k = 4 candidates for heavy refinement.
+L0186| This policy targets duplicate collapse, a known failure mode in LLM ideation systems [Si et al., 2025b].
+L0187| Micro-low →heavy-k refinement.
+L0188| Micro-low triage first applies a cheap micro-triage pass using a small token
+L0189| budget, then selects candidates for heavier refinement. For each candidate c, the triage output gives a score rmicro(c), a
+L0190| binary need-for-refinement flag n(c), a fatal-flaw flag f(c), and a corpus-novelty proxy v(c). The implementation ranks
+L0191| candidates by a recoverability score and then applies the same MMR-style diversity selection to that ranked list:
+L0192| amicro(c) = (10 −rmicro(c)) + 2n(c) + v(c) −3f(c),
+L0193| Smicro−low = MMRTopKk (Ce, rankamicro, sim) .
+L0194| (4)
+L0195| 4
+L0196| 
+L0197| The policy therefore sorts candidates by cheap recoverability signals, then applies the same diversity-aware selection
+L0198| rule used by MMR. It focuses on candidates that the triage signal treats as weak but potentially recoverable, while still
+L0199| preserving diversity. This variant tests whether cheap pre-refinement signals can identify ideas that deserve deeper help.
+L0200| 3.4
+L0201| Cost accounting
+L0202| We report end-to-end token cost, including raw generation and downstream strategy costs. For micro-low, this includes
+L0203| the additional micro-triage cost. Consequently, micro-low should not be interpreted as a method for minimizing total
+L0204| tokens. Its role in the final unified result is as a recoverable-idea triage variant rather than the best overall method.
+L0205| 4
+L0206| Experimental Setup
+L0207| Models.
+L0208| The final experiments use Qwen/Qwen2.5-3B-Instruct as both generator and judge [Qwen Team,
+L0209| 2024]. The model is run locally with bfloat16 on CUDA. The configuration uses generation temperature 0.9 for cheap
+L0210| generation, 0.7 for expensive generation, and 0.6 for refinement. Heavy generation uses up to 768 new tokens. Judge
+L0211| calls use up to 256 new tokens for single scoring and 1536 tokens for batched scoring.
+L0212| Final matrix.
+L0213| We run 10 seeds. For each seed and research environment, all strategies are evaluated in a unified
+L0214| shared-pool matrix: the system first generates one raw candidate pool, and raw first-n, rerank-only, fixed refinement,
+L0215| random-k, MMR-k, and micro-low →heavy-k all operate over that same pool. The final aggregate includes all six
+L0216| primary strategy groups with 10 runs each. This design isolates the effect of the refinement-allocation policy from
+L0217| variation in separately generated candidate pools.
+L0218| Deduplication.
+L0219| Deduplication uses the all-MiniLM-L6-v2 sentence embedding model [Reimers and Gurevych,
+L0220| 2019] with a near-duplicate threshold of 0.82. We report duplicate rate as a portfolio-level failure mode and count only
+L0221| nonduplicate strong ideas in the primary yield metric.
+L0222| Judging and thresholds.
+L0223| Candidate ideas are scored by the LLM judge under a research-idea rubric. The high-score
+L0224| threshold is 6.0. We treat LLM judging as a proxy rather than a substitute for expert human evaluation. This is a central
+L0225| limitation, especially given prior evidence that LLMs are unreliable evaluators of research ideas [Si et al., 2025b] and
+L0226| broader concerns about LLM-as-a-judge reliability [Zheng et al., 2023, Gu et al., 2024]. To reduce ambiguity in what
+L0227| the automatic judge is measuring, the rubric emphasizes execution-aware fields such as method specificity, dataset
+L0228| or corpus specificity, baseline completeness, metric completeness, implementation clarity, resource feasibility, and
+L0229| human-subject dependency. The purpose of the experiment is therefore to compare budget-allocation policies under a
+L0230| controlled proxy protocol, not to establish that any generated idea would survive expert execution. Appendix E reports
+L0231| sensitivity to alternative thresholds. Appendix J describes the blinded validation packet and cross-model robustness
+L0232| protocol.
+L0233| Statistics.
+L0234| We report means and confidence intervals over 10 seeds. Random-k results average five random subset
+L0235| trials per seed. Where possible, we use seed-paired comparisons between strategies and report win counts and bootstrap
+L0236| intervals. Appendix D reports compute resources, external assets, license information, and artifact-availability status.
+L0237| 5
+L0238| 
+L0239| Table 1: Main portfolio results across 10 seeds and 10 research-ideation environments under a unified shared-candidate-
+L0240| pool final matrix. Cost is reported in end-to-end tokens. Raw generation and reranking alone produce no research-strong
+L0241| nonduplicate ideas. Among successful methods, MMR-k gives the best overall tradeoff.
+L0242| Method
+L0243| Strong nondup. ↑
+L0244| Cost / strong ↓
+L0245| Total cost ↓
+L0246| Dup. rate ↓
+L0247| Avg. strength ↑
+L0248| Raw first-n
+L0249| 0.00
+L0250| –
+L0251| 60.7k
+L0252| 0.022
+L0253| 3.882
+L0254| Rerank only
+L0255| 0.00
+L0256| –
+L0257| 77.4k
+L0258| 0.072
+L0259| 2.743
+L0260| Fixed refine all
+L0261| 21.80
+L0262| 5387
+L0263| 115.4k
+L0264| 0.238
+L0265| 6.386
+L0266| Random-k refinement
+L0267| 22.18
+L0268| 4859
+L0269| 105.0k
+L0270| 0.186
+L0271| 5.996
+L0272| MMR-k refinement
+L0273| 23.70
+L0274| 4492
+L0275| 105.2k
+L0276| 0.172
+L0277| 6.249
+L0278| Micro-low →heavy-k
+L0279| 22.40
+L0280| 5181
+L0281| 113.3k
+L0282| 0.190
+L0283| 6.100
+L0284| 5
+L0285| Results
+L0286| 5.1
+L0287| Main portfolio results
+L0288| Table 1 reports the unified shared-pool final result. Raw generation and reranking alone produce no research-strong
+L0289| nonduplicate ideas. Fixed refinement works, producing 21.8 strong nonduplicate ideas on average, but budgeted subset
+L0290| refinement improves the tradeoff. Random-k reaches slightly higher yield than fixed refinement at lower total cost.
+L0291| MMR-k gives the best overall portfolio tradeoff: it has the highest strong-nonduplicate yield, the best cost per strong
+L0292| nonduplicate, the lowest duplicate rate among successful methods, and roughly the same total cost as random-k.
+L0293| The negative controls are informative. Raw first-n and rerank-only both fail on the primary metric. This suggests
+L0294| that the main bottleneck is not merely choosing from raw ideas. Ideas need transformation. Uniform refinement is a
+L0295| much stronger baseline and has the highest average research-strength score, but it is also the most expensive successful
+L0296| method and has the highest duplicate rate. This supports the paper’s central claim: expensive refinement helps, but
+L0297| applying it uniformly is not the best allocation.
+L0298| 5.2
+L0299| Cost-yield frontier and cost decomposition
+L0300| Figure 1 shows the resulting cost-yield frontier. Random-k lies on the low-cost successful part of the frontier: it
+L0301| produces slightly more strong nonduplicate ideas than fixed refinement while reducing total end-to-end cost from
+L0302| 115.4k to 105.0k tokens. MMR-k nearly matches random-k in total cost, while increasing strong-nonduplicate yield
+L0303| from 22.18 to 23.70 and lowering duplicate rate from 0.186 to 0.172.
+L0304| The cost decomposition in Figure 2 clarifies where savings come from. All methods share the same raw candidate-pool
+L0305| cost. Random-k and MMR-k reduce downstream cost by refining 40 selected candidates per seed rather than uniformly
+L0306| refining all 50 final candidates. Micro-low also refines 40 candidates, but pays an extra micro-triage cost and therefore
+L0307| does not match the total-cost efficiency of random-k or MMR-k.
+L0308| 5.3
+L0309| Selector roles
+L0310| Table 2 summarizes the role of each successful budgeted refinement policy. Random-k is the low-cost successful
+L0311| baseline. MMR-k gives the best overall tradeoff and should be treated as the main final method. Micro-low is best
+L0312| interpreted as a recoverable-idea triage variant: it can find strong ideas in some environments, but it is less stable and
+L0313| less efficient than MMR in the unified comparison.
+L0314| The strength of random-k is important. It shows that future work on learned or heuristic idea selection should compare
+L0315| against random budgeted refinement, not only against uniform refinement or raw generation. Much of the gain comes
+L0316| from the decision to spend expensive refinement on a subset. MMR improves on this baseline by making the subset
+L0317| diversity-aware rather than purely random.
+L0318| 6
+L0319| 
+L0320| 60
+L0321| 70
+L0322| 80
+L0323| 90
+L0324| 100
+L0325| 110
+L0326| 120
+L0327| End-to-end cost (k tokens)
+L0328| 0
+L0329| 5
+L0330| 10
+L0331| 15
+L0332| 20
+L0333| 25
+L0334| Research-strong nonduplicate ideas
+L0335| Unified shared-pool cost-yield tradeoff
+L0336| Raw first-n
+L0337| Rerank only
+L0338| Fixed refine all
+L0339| Random-k
+L0340| MMR-k
+L0341| Micro-low heavy-k
+L0342| Figure 1: Cost-yield frontier for budgeted subset refinement strategies. The x-axis shows mean end-to-end token cost
+L0343| and the y-axis shows mean research-strong nonduplicate ideas across 10 seeds and 10 research-ideation environments.
+L0344| Raw generation and reranking produce no strong nonduplicate ideas. MMR-k gives the best successful tradeoff.
+L0345| Table 2: Different budgeted subset policies emphasize different portfolio goals under the unified shared-pool final result.
+L0346| Policy
+L0347| Primary role
+L0348| Evidence
+L0349| Random-k
+L0350| Low-cost successful baseline
+L0351| Lowest total cost among successful methods: 105.0k
+L0352| MMR-k
+L0353| Best overall portfolio tradeoff
+L0354| 23.7 strong nonduplicates, 4492 cost/strong, 0.172 duplicate rate
+L0355| Micro-low →heavy-k
+L0356| Recoverable-idea triage variant
+L0357| Competitive with fixed, but lower yield and higher cost than MMR
+L0358| 5.4
+L0359| Paired comparisons
+L0360| The seed-paired tests reinforce the main result. Compared with fixed refine all, MMR produces 1.9 more strong
+L0361| nonduplicate ideas on average, lowers cost per strong nonduplicate by 895 tokens, and lowers duplicate rate by 0.066.
+L0362| MMR beats fixed refinement on cost per strong nonduplicate in 9/10 seeds and on duplicate rate in 10/10 seeds.
+L0363| Compared with random-k, MMR produces 1.52 more strong nonduplicate ideas on average and lowers cost per strong
+L0364| nonduplicate by 367 tokens, while increasing total end-to-end cost by only 211 tokens on average. This is the central
+L0365| tradeoff: random-k is a strong low-cost baseline, but MMR preserves almost the same total cost while improving yield
+L0366| and diversity.
+L0367| Micro-low remains a secondary variant. Compared with fixed refinement, it modestly improves total cost and duplicate
+L0368| rate, but compared with MMR it has lower yield, higher cost per strong, higher total cost, and a higher duplicate rate.
+L0369| We therefore interpret micro-low as a recoverable-idea triage policy rather than the primary result.
+L0370| 7
+L0371| 
+L0372| 0
+L0373| 20
+L0374| 40
+L0375| 60
+L0376| 80
+L0377| 100
+L0378| 120
+L0379| Mean cost (k tokens)
+L0380| Raw first-n
+L0381| Rerank only
+L0382| Fixed refine all
+L0383| Random-k
+L0384| MMR-k
+L0385| Micro-low heavy-k
+L0386| End-to-end cost decomposition
+L0387| shared raw pool
+L0388| strategy/refinement/judging
+L0389| micro-triage
+L0390| Figure 2: Mean end-to-end cost decomposition. All final strategies share the same raw candidate-pool cost. MMR-k
+L0391| and random-k reduce total cost by limiting expensive refinement, while micro-low pays an additional micro-triage cost.
+L0392| Table 3: Blinded external-judge validation on a balanced 72-item sample. Scores are averaged over four independent-
+L0393| family judge models. Composite is the mean of 1-9 proxy-quality ratings. Lower mean rank is better. The panel
+L0394| supports the broad value of refinement, while per-item rankings among refined strategies vary by judge.
+L0395| Strategy
+L0396| Composite ↑
+L0397| Mean rank ↓
+L0398| Raw first-n
+L0399| 5.34
+L0400| 5.50
+L0401| Rerank only
+L0402| 5.29
+L0403| 5.50
+L0404| Fixed refine all
+L0405| 7.01
+L0406| 1.75
+L0407| Random-k refinement
+L0408| 6.91
+L0409| 2.75
+L0410| MMR-k refinement
+L0411| 6.77
+L0412| 2.50
+L0413| Micro-low →heavy-k
+L0414| 6.77
+L0415| 3.00
+L0416| 5.5
+L0417| External-judge robustness check
+L0418| Because the main benchmark uses the same open model family for generation and automatic judging, we run a blinded
+L0419| cross-model robustness check on a balanced 72-item validation packet sampled from the unified final run. The packet
+L0420| contains 12 ideas per strategy, hides strategy labels, and asks independent external judge models to score research
+L0421| strength, execution-readiness, novelty, feasibility, specificity, and development priority. We use this panel to test
+L0422| whether the broad refinement effect is visible outside the original generator/judge model family. It is not intended as a
+L0423| benchmark of judge models themselves.
+L0424| Table 3 summarizes the independent-family results. The average composite score of refined strategies is 6.87, compared
+L0425| with 5.31 for raw or reranked strategies, a 1.55-point gap on the 1-9 quality scale. This supports the broad conclusion
+L0426| that refinement improves proxy-rated idea quality beyond the original judge. However, the external panel does not
+L0427| show uniform per-item dominance by MMR. Fixed refinement has the best mean per-item rank among external judges,
+L0428| while MMR ranks first under two judges and lower under two others. We therefore interpret MMR’s main advantage
+L0429| as portfolio-level: in the shared-pool benchmark, it achieves better strong-nonduplicate yield, duplicate rate, and cost
+L0430| efficiency, even though fixed refinement can receive stronger per-item ratings when every candidate is refined. The
+L0431| validation panel should be read as a robustness check for the proxy benchmark, not as a replacement for expert review
+L0432| or execution-grounded evaluation.
+L0433| 8
+L0434| 
+L0435| 5.6
+L0436| Qualitative patterns
+L0437| Qualitative inspection helps explain why selection alone fails and why diversity-aware refinement helps. Raw candidates
+L0438| can be thematically plausible while missing the executable details needed for a research plan. For example, a raw
+L0439| idea on crowdsourced feedback for quality–cost tradeoffs scored poorly because it violated the no-new-human-study
+L0440| constraint and lacked a concrete method. Reranking can select better-looking candidates, but it still cannot transform
+L0441| underspecified ideas or prevent duplicates by itself. In one rerank-only example, the highest-scoring candidate for
+L0442| novelty checking was still marked duplicate.
+L0443| Refinement changes the character of the outputs. Fixed refinement can produce highly specific ideas, such as near-
+L0444| duplicate detection using title embeddings with explicit baselines and metrics, but it spends compute on every candidate
+L0445| and yields the highest duplicate rate among successful methods. MMR-k refinement tends to select a more varied
+L0446| subset before refinement. Representative MMR outputs cover evaluation-card quality, context-aware citation generation,
+L0447| adaptive support budgeting, and cost-effective experiment selection, rather than over-concentrating on one local cluster
+L0448| of novelty-checking ideas. This pattern supports the quantitative result: when refinement budget is scarce, selecting
+L0449| diverse candidates is not merely aesthetic. It improves the proxy-rated final portfolio.
+L0450| 6
+L0451| Analysis and Design Implications
+L0452| 6.1
+L0453| Refinement is necessary, but not all refinement is equally useful
+L0454| The sharpest negative result is that raw generation and reranking alone produce no strong nonduplicate ideas. This
+L0455| mirrors concerns in recent research-ideation studies: plausible-looking proposals are not necessarily executable, and
+L0456| LLMs are not reliable evaluators of their own ideas [Si et al., 2025b,a]. In our setting, selection without transformation
+L0457| is insufficient. The system must improve candidate ideas, not merely sort them.
+L0458| At the same time, uniform refinement is not the best answer. Fixed refine all is strong, but it is less efficient and
+L0459| more duplicative than budgeted alternatives. This suggests that ideation support should be adaptive at the level of
+L0460| candidate ideas: some ideas need deep refinement, some need diversity-preserving selection, and some should simply
+L0461| be discarded.
+L0462| 6.2
+L0463| Why does diversity-aware subset refinement win?
+L0464| The unified result makes the role of diversity clearer than the earlier non-unified aggregate. Raw generation creates
+L0465| a broad but redundant candidate pool. Uniform refinement then spends expensive support on candidates even when
+L0466| they are semantically close to one another. Random-k avoids some of this waste by refining fewer candidates, which
+L0467| explains why it is a strong baseline. MMR-k improves the random baseline by explicitly selecting a subset that balances
+L0468| promise and nonredundancy.
+L0469| This mechanism explains why MMR can improve both duplicate rate and strong nonduplicate yield. Diversity-aware
+L0470| selection does not merely make the portfolio look more varied. It changes where expensive refinement is spent. Refining
+L0471| four diverse candidates is often more useful than refining four near-neighbors, because only nonduplicate successes
+L0472| count toward the portfolio objective. This is why MMR’s lowest duplicate rate and highest strong-nonduplicate yield
+L0473| are aligned rather than competing in the final result.
+L0474| 6.3
+L0475| Budgeted refinement as human-centered scaffolding
+L0476| Although this paper is an automatic evaluation study, its motivation is human-centered. A useful research ideation
+L0477| system should not merely generate polished text for a user. It should help a researcher explore, compare, and develop a
+L0478| portfolio of possibilities while preserving human agency. Budgeted subset refinement is one step toward that goal. The
+L0479| 9
+L0480| 
+L0481| system provides deeper support only to selected ideas, making the final portfolio more useful for a human researcher to
+L0482| inspect, critique, revise, and eventually execute.
+L0483| This framing connects to broader work on human-centered LLM systems and research agents. End-to-end automated
+L0484| research systems aim to generate ideas, implement them, execute experiments, and learn from feedback [Lu et al., 2024,
+L0485| Si et al., 2026]. Our work studies a lower-cost layer before full execution: improving the candidate portfolio so that
+L0486| human or automated executors have better starting points. From a design perspective, the result suggests that future
+L0487| research assistants should expose multiple refined directions, preserve portfolio diversity, and allocate more support to
+L0488| ideas where refinement is likely to produce a distinct executable plan.
+L0489| 6.4
+L0490| Scope of the proxy benchmark
+L0491| The blinded external-judge panel reduces, but does not eliminate, the evaluation-validity concern. It shows that the
+L0492| broad refinement effect transfers to several independent model families, while keeping the paper’s claims scoped to
+L0493| proxy-rated proposal quality. The correct interpretation is therefore layered: the shared-pool benchmark supports
+L0494| relative conclusions about portfolio-level refinement-budget allocation, and the external-judge panel supports the broad
+L0495| per-item value of refinement under independent proxy rubrics. The paper does not claim that these proposals would
+L0496| necessarily produce stronger completed research artifacts after implementation.
+L0497| 7
+L0498| Related Work
+L0499| LLM research ideation.
+L0500| Recent work has evaluated whether LLMs can generate novel research ideas. Si et al.
+L0501| conduct a large-scale human study with over 100 NLP researchers and find that LLM-generated ideas can be judged
+L0502| more novel than expert ideas, while also identifying limitations in diversity and LLM self-evaluation [Si et al., 2025b].
+L0503| Other research-agent systems use retrieval, iterative feedback, multi-agent collaboration, and automated review to
+L0504| generate scientific hypotheses or project proposals [Baek et al., 2025, Wang et al., 2024, Li et al., 2025, Yang et al.,
+L0505| 2024]. Our work differs by focusing on refinement-budget allocation after candidate generation.
+L0506| The ideation-execution gap.
+L0507| The most direct motivation for our work is the gap between ideas that look good
+L0508| before execution and ideas that survive implementation. Si et al. recruit expert researchers to execute human- and
+L0509| LLM-generated ideas and find that LLM ideas drop substantially more after execution across novelty, excitement,
+L0510| effectiveness, and overall score [Si et al., 2025a]. Our work studies a pre-execution intervention: can allocating
+L0511| refinement across a candidate portfolio improve the starting point before expensive execution?
+L0512| LLM-as-judge and novelty evaluation.
+L0513| Because our benchmark relies on proxy scoring, it is also related to work on
+L0514| LLM-as-a-judge evaluation and literature-grounded novelty assessment. General LLM-as-judge studies emphasize
+L0515| that automatic judges can be useful but require careful calibration, bias analysis, and transparent reporting [Zheng
+L0516| et al., 2023, Gu et al., 2024]. Recent novelty-checking work similarly argues that scientific-idea evaluation should be
+L0517| grounded in retrieved prior literature rather than judged from a prompt alone [Shahid et al., 2025]. Our external-model
+L0518| panel is therefore a robustness check, not a substitute for expert or execution-grounded validation.
+L0519| Execution-grounded automated research.
+L0520| Recent systems move beyond proposal-stage evaluation by using au-
+L0521| tomated executors and execution feedback. The AI Scientist and related work aim to automate parts of the research
+L0522| process [Lu et al., 2024, Yamada et al., 2025]. Si et al. build automated execution environments for LLM pre-training
+L0523| and post-training and show that execution-guided search can outperform baselines, while reinforcement learning from
+L0524| execution reward can suffer diversity collapse [Si et al., 2026]. Our work is complementary: it studies budgeted
+L0525| refinement as a lower-cost scaffold before full execution feedback.
+L0526| 10
+L0527| 
+L0528| Self-refinement and critique.
+L0529| LLM systems can improve outputs through iterative feedback, critique, and revision
+L0530| [Madaan et al., 2023, Shinn et al., 2023]. In research ideation, refinement is especially important because raw ideas may
+L0531| be underspecified, infeasible, or redundant. Our contribution is not a new refinement prompt alone, but a comparison of
+L0532| policies for deciding which ideas should receive expensive refinement.
+L0533| Diversity-aware selection.
+L0534| Maximal marginal relevance and related diversity-aware or submodular selection methods
+L0535| balance relevance with novelty or nonredundancy [Carbonell and Goldstein, 1998, Lin and Bilmes, 2011]. We use
+L0536| MMR as a simple diversity-aware selector and find that it improves the overall portfolio tradeoff relative to both uniform
+L0537| refinement and random subset refinement in the unified final result.
+L0538| 8
+L0539| Limitations
+L0540| The most important limitation is evaluation validity. Our main benchmark relies on an LLM judge and automatic
+L0541| deduplication, while prior work shows that LLMs can be unreliable research-idea evaluators [Si et al., 2025b]. The same
+L0542| open model family is also used for generation and automatic judging. The blinded external-judge panel in Section 5.5
+L0543| partially addresses this concern by showing that the refinement effect transfers across independent model families, but it
+L0544| is still a proxy-evaluation check. We therefore interpret the results as controlled comparisons among allocation strategies
+L0545| under proxy evaluation protocols, not as final evidence that the generated ideas would succeed after implementation or
+L0546| expert review.
+L0547| Second, “research-strong” does not mean experimentally validated. The execution-gap literature shows that ideas can
+L0548| lose apparent quality after implementation [Si et al., 2025a]. The benchmark should therefore be understood as a way
+L0549| to compare pre-execution allocation policies, not as a substitute for downstream execution studies or expert domain
+L0550| review.
+L0551| Third, our cost metric is a token-based proxy. It captures end-to-end generation and refinement cost, but not wall-clock
+L0552| latency, throughput, or API pricing under different deployment settings.
+L0553| Fourth, the study uses one main open model setup and a bounded set of research environments. Broader model families,
+L0554| domains, human-in-the-loop workflows, and execution-grounded studies are needed before drawing general conclusions
+L0555| about LLM research ideation.
+L0556| Finally, our subset policies are intentionally simple. This is a strength for interpretability, but future work should test
+L0557| learned selectors, uncertainty-aware selectors, retrieval-grounded novelty estimators, and human-in-the-loop routing
+L0558| policies against random-k and MMR-k baselines.
+L0559| 9
+L0560| Conclusion
+L0561| We introduced Budgeted Subset Refinement for execution-aware LLM research ideation. The main finding is that
+L0562| useful ideation support requires more than generation or reranking under a controlled proxy benchmark: raw and
+L0563| reranked candidates produce no research-strong nonduplicate ideas under our rubric, while refinement is necessary
+L0564| for strong proxy-rated portfolios. However, refinement should not be applied uniformly. Random subset refinement
+L0565| is a strong low-cost baseline, but diversity-aware MMR subset refinement gives the best overall portfolio tradeoff
+L0566| under a unified shared-candidate-pool evaluation: higher strong-nonduplicate yield, lower duplicate rate, lower cost
+L0567| per strong nonduplicate, and lower total cost than fixed refinement. A blinded external-judge panel supports the broad
+L0568| value of refinement while reinforcing that MMR’s advantage is portfolio-level rather than uniform per-item dominance.
+L0569| These results suggest that LLM research ideation systems should be understood as scaffolding systems that allocate
+L0570| support across candidate ideas, while leaving downstream scientific value to expert judgment and execution-grounded
+L0571| validation.
+L0572| 11
+L0573| 
+L0574| Broader Impact Statement
+L0575| This work aims to improve LLM-assisted research ideation as a form of cognitive scaffolding for difficult knowledge
+L0576| work. More effective ideation support could help researchers explore more possibilities, refine weak ideas, and identify
+L0577| promising directions earlier. However, more capable ideation systems could also increase the volume of low-quality
+L0578| or automated submissions if used without human judgment and execution-grounded validation. We therefore frame
+L0579| budgeted subset refinement as a support mechanism for human researchers, not as a substitute for expert evaluation,
+L0580| responsible experimentation, or scientific accountability.
+L0581| AI Assistance Disclosure
+L0582| The author used AI-assisted tools for implementation support, debugging, analysis checks, and manuscript editing. The
+L0583| author reviewed, modified, and takes responsibility for all code, experiments, analyses, interpretations, and claims.
+L0584| References
+L0585| Jinheon Baek, Sujay Kumar Jauhar, Silviu Cucerzan, and Sung Ju Hwang. Researchagent: Iterative research idea
+L0586| generation over scientific literature with large language models. In Proceedings of the 2025 Conference of the North
+L0587| American Chapter of the Association for Computational Linguistics, 2025.
+L0588| Jaime Carbonell and Jade Goldstein. The use of mmr, diversity-based reranking for reordering documents and producing
+L0589| summaries. In Proceedings of the 21st Annual International ACM SIGIR Conference on Research and Development
+L0590| in Information Retrieval, 1998.
+L0591| Jiawei Gu, Xuhui Jiang, Zhichao Shi, Hexiang Tan, Xuehao Zhai, Chengjin Xu, Wei Li, Yinghan Shen, Shengjie
+L0592| Ma, Honghao Liu, Saizhuo Wang, Kun Zhang, Yuanzhuo Wang, Wen Gao, Lionel Ni, and Jian Guo. A survey on
+L0593| llm-as-a-judge. arXiv preprint arXiv:2411.15594, 2024.
+L0594| Long Li, Weiwen Xu, Jiayan Guo, Ruochen Zhao, Xingxuan Li, Yuqian Yuan, Boqiang Zhang, Yuming Jiang, Yifei
+L0595| Xin, Ronghao Dang, Deli Zhao, Yu Rong, Tian Feng, and Bing Li. Chain of ideas: Revolutionizing research via
+L0596| novel idea development with llm agents. In Findings of the Association for Computational Linguistics: EMNLP
+L0597| 2025, 2025.
+L0598| Hui Lin and Jeff Bilmes. A class of submodular functions for document summarization. In Proceedings of the 49th
+L0599| Annual Meeting of the Association for Computational Linguistics: Human Language Technologies, pages 510–520,
+L0600| 2011.
+L0601| Chris Lu, Cong Lu, Robert Tjarko Lange, Jakob Foerster, Jeff Clune, and David Ha. The ai scientist: Towards fully
+L0602| automated open-ended scientific discovery. arXiv preprint arXiv:2408.06292, 2024.
+L0603| Aman Madaan, Niket Tandon, Prakhar Gupta, Skyler Hallinan, Luyu Gao, Sarah Wiegreffe, Uri Alon, Nouha Dziri,
+L0604| Shrimai Prabhumoye, Yiming Yang, Shashank Gupta, Bodhisattwa Prasad Majumder, Katherine Hermann, Sean
+L0605| Welleck, Amir Yazdanbakhsh, and Peter Clark. Self-refine: Iterative refinement with self-feedback. In Advances in
+L0606| Neural Information Processing Systems, 2023.
+L0607| Qwen Team. Qwen2.5 technical report. arXiv preprint arXiv:2412.15115, 2024.
+L0608| Nils Reimers and Iryna Gurevych. Sentence-bert: Sentence embeddings using siamese bert-networks. In Proceedings
+L0609| of the 2019 Conference on Empirical Methods in Natural Language Processing, 2019.
+L0610| Simra Shahid, Marissa Radensky, Raymond Fok, Pao Siangliulue, Daniel S. Weld, and Tom Hope. Literature-grounded
+L0611| novelty assessment of scientific ideas. In Proceedings of the Fifth Workshop on Scholarly Document Processing,
+L0612| pages 96–113, 2025.
+L0613| 12
+L0614| 
+L0615| Noah Shinn, Federico Cassano, Edward Berman, Ashwin Gopinath, Karthik R. Narasimhan, and Shunyu Yao. Reflexion:
+L0616| Language agents with verbal reinforcement learning. In Advances in Neural Information Processing Systems, 2023.
+L0617| Chenglei Si, Tatsunori Hashimoto, and Diyi Yang. The ideation-execution gap: Execution outcomes of llm-generated
+L0618| versus human research ideas. arXiv preprint arXiv:2506.20803, 2025a.
+L0619| Chenglei Si, Diyi Yang, and Tatsunori Hashimoto. Can llms generate novel research ideas? a large-scale human study
+L0620| with 100+ nlp researchers. In International Conference on Learning Representations, 2025b. arXiv:2409.04109.
+L0621| Chenglei Si, Zitong Yang, Yejin Choi, Emmanuel Candès, Diyi Yang, and Tatsunori Hashimoto. Towards execution-
+L0622| grounded automated ai research. arXiv preprint arXiv:2601.14525, 2026.
+L0623| Charlie Snell, Jaehoon Lee, Kelvin Xu, and Aviral Kumar. Scaling llm test-time compute optimally can be more effective
+L0624| than scaling model parameters. In International Conference on Learning Representations, 2025. arXiv:2408.03314.
+L0625| Qingyun Wang, Doug Downey, Heng Ji, and Tom Hope. Scimon: Scientific inspiration machines optimized for novelty.
+L0626| In Proceedings of the 62nd Annual Meeting of the Association for Computational Linguistics, 2024.
+L0627| Yutaro Yamada, Robert Tjarko Lange, Cong Lu, Shengran Hu, Chris Lu, Jakob Foerster, Jeff Clune, and David
+L0628| Ha. The ai scientist-v2: Workshop-level automated scientific discovery via agentic tree search. arXiv preprint
+L0629| arXiv:2504.08066, 2025.
+L0630| Zonglin Yang, Xinya Du, Junxian Li, Jie Zheng, Soujanya Poria, and Erik Cambria. Large language models for
+L0631| automated open-domain scientific hypotheses discovery. In Findings of the Association for Computational Linguistics:
+L0632| ACL 2024, 2024.
+L0633| Lianmin Zheng, Wei-Lin Chiang, Ying Sheng, Siyuan Zhuang, Zhanghao Wu, Yonghao Zhuang, Zi Lin, Zhuohan Li,
+L0634| Dacheng Li, Eric P. Xing, Hao Zhang, Joseph E. Gonzalez, and Ion Stoica. Judging llm-as-a-judge with mt-bench
+L0635| and chatbot arena. In Advances in Neural Information Processing Systems Datasets and Benchmarks Track, 2023.
+L0636| A
+L0637| Full Experimental Configuration
+L0638| The final unified matrix uses Qwen/Qwen2.5-3B-Instruct as both generator and judge, bfloat16 CUDA inference,
+L0639| 10 random seeds, and 10 research-ideation environments. Each environment begins with 16 raw candidates. Final
+L0640| portfolios contain 50 ideas per strategy group aggregated across the 10 environments for one seed. The evaluated
+L0641| strategy groups are raw first-n, rerank-only, fixed refine all, random-k refinement, MMR-k refinement, and micro-low
+L0642| →heavy-k refinement. The random-k result averages five random subset draws per seed. Internal run identifiers are
+L0643| used in the project code and result CSVs, but the paper uses descriptive strategy names throughout.
+L0644| Generation temperature is 0.9 for cheap raw generation, 0.7 for expensive generation, and 0.6 for heavy refinement.
+L0645| Heavy refinement uses up to 768 new tokens. Single judge calls use up to 256 new tokens and batched judging uses up
+L0646| to 1536 new tokens. The high-score threshold is 6.0. Deduplication uses all-MiniLM-L6-v2 embeddings with a
+L0647| near-duplicate threshold of 0.82.
+L0648| B
+L0649| Algorithmic Summary
+L0650| The following pseudocode summarizes the shared-pool evaluation used by all final strategies. It is intended to make the
+L0651| allocation comparison explicit. Appendix C gives compact prompt templates, and Appendix D summarizes compute
+L0652| resources and external assets.
+L0653| 1. For each seed and research environment, generate one shared raw candidate pool Ce of 16 ideas.
+L0654| 13
+L0655| 
+L0656| 2. For each strategy s, choose a strategy-specific selected set Ss
+L0657| e: raw first-n keeps raw candidates, rerank-only selects
+L0658| without refinement, fixed refinement sets Ss
+L0659| e = Ce, random-k samples k = 4, MMR-k applies Equation 3, and
+L0660| micro-low applies Equation 4.
+L0661| 3. Apply heavy refinement only to the candidates selected for refinement by s.
+L0662| 4. Score all final strategy outputs with the execution-aware judge rubric.
+L0663| 5. Deduplicate each final portfolio using sentence-embedding similarity and count only research-strong nonduplicate
+L0664| ideas.
+L0665| 6. Aggregate yield, cost, duplicate rate, and paired differences across the same 10 seed indices.
+L0666| C
+L0667| Prompts and Rubrics
+L0668| All strategies share the same research-environment framing, which specifies the problem, allowed data or corpora,
+L0669| allowed baselines, allowed metrics, constraints, forbidden approaches, and expected artifact. This appendix gives
+L0670| compact templates so that the experimental interface is auditable. The implementation uses these templates with
+L0671| environment-specific fields filled from the benchmark configuration.
+L0672| Research-environment framing.
+L0673| Fields. Environment name, goal, allowed data or corpora, allowed baselines, allowed metrics, constraints, forbidden
+L0674| approaches, and expected artifact.
+L0675| Instruction. Propose concrete, execution-aware ML/NLP research ideas that can be developed as a 1-2 week project
+L0676| plan with a method, data source, baseline, metric, expected result, and likely failure mode.
+L0677| Raw generation prompt.
+L0678| Generate diverse research ideas for the specified environment. Each idea must include a title, research question,
+L0679| method, dataset or corpus, baseline, metric, expected result, implementation plan, and likely failure mode. Prefer
+L0680| specific, feasible, low-resource ideas over vague product concepts. Avoid new human-subject studies unless explicitly
+L0681| allowed. Return structured records.
+L0682| Heavy refinement prompt.
+L0683| Given a candidate idea, refine it into a more specific and execution-ready research proposal. Strengthen the research
+L0684| question, mechanism, dataset or corpus, baseline, metric, expected result, implementation plan, feasibility assumptions,
+L0685| and failure modes. Do not merely polish wording: if the idea is vague, make it concrete. If it is too broad, narrow it to
+L0686| a runnable 1-2 week study. Return the same structured fields as the raw idea.
+L0687| Micro-triage prompt.
+L0688| Given a rough candidate idea, cheaply assess whether it is a low-scoring but recoverable idea that deserves heavy
+L0689| refinement. Score recoverability, missing execution details, feasibility, and likely improvement after refinement. Return
+L0690| a compact structured output with a recoverability score and brief rationale.
+L0691| Automatic judge rubric.
+L0692| Score each idea on novelty, excitement, feasibility, expected effectiveness, specificity, execution-readiness, dataset
+L0693| specificity, baseline specificity, metric specificity, resource feasibility, implementation clarity, human-subject depen-
+L0694| dency, and method sanity. The aggregate research-strength score combines these dimensions and penalizes vague
+L0695| methods, weak metrics, excessive human-subject dependence, unrealistic compute requirements, and proposals that
+L0696| restate the benchmark goal without an executable mechanism.
+L0697| 14
+L0698| 
+L0699| External-judge validation prompt.
+L0700| Act as an independent research-idea evaluator who does not know which method produced the idea. Rate the idea as a
+L0701| potential 1-2 week ML/NLP research project for one independent researcher with a local GPU or modest API budget.
+L0702| Use 1-9 ratings for research strength, execution-readiness, novelty, feasibility, and specificity, and a 1-5 rating for
+L0703| development priority. Be strict about vague methods, missing baselines or metrics, expensive human-subject studies,
+L0704| unrealistic compute, and ideas that merely restate a system goal. Return only the requested structured rating fields and
+L0705| a brief rationale.
+L0706| D
+L0707| Compute Resources, External Assets, and Licenses
+L0708| Hardware.
+L0709| The final experiments and validation runs were conducted locally on a single NVIDIA RTX 3090 GPU
+L0710| with 24GB of VRAM. Larger external judge models were loaded with 4-bit quantization when needed to fit on the device.
+L0711| Exact wall-clock runtime and GPU-hours were not logged systematically. The paper therefore reports token-based
+L0712| end-to-end cost as the primary compute proxy.
+L0713| Models and software.
+L0714| The main generator and automatic judge is Qwen/Qwen2.5-3B-Instruct [Qwen Team,
+L0715| 2024]. We record external-asset licenses here for transparency. The public repository metadata lists Qwen2.5-3B-Instruct
+L0716| under qwen-research, Phi-4-mini-instruct under MIT, Llama-3.1-8B-Instruct under the Llama 3.1 Community
+L0717| License, Mistral-7B-Instruct-v0.3 under Apache-2.0, Granite-3.3-8B-Instruct under Apache-2.0, and all-MiniLM-L6-v2
+L0718| under Apache-2.0. The external validation panel uses Phi-4-mini-instruct, Llama-3.1-8B-Instruct, Mistral-7B-Instruct-
+L0719| v0.3, and Granite-3.3-8B-Instruct. Deduplication uses the all-MiniLM-L6-v2 sentence embedding model [Reimers
+L0720| and Gurevych, 2019]. The implementation uses standard Python ML tooling, including PyTorch, Transformers,
+L0721| sentence-transformers, pandas, NumPy, and scikit-learn-compatible analysis utilities.
+L0722| Data and human subjects.
+L0723| The benchmark environments and candidate ideas are generated research-proposal
+L0724| artifacts rather than human-subject data. The paper does not collect new human ratings or conduct a human-subject
+L0725| study. The external-judge validation packet is a blinded sample of generated ideas used for the cross-model robustness
+L0726| check.
+L0727| Reporting details.
+L0728| The main text and appendices report the paper’s claims and scope (Sections 1 and 8), experimental
+L0729| configuration (Appendix A), algorithmic structure (Appendix B), prompts and rubrics (Appendix C), statistics and
+L0730| paired comparisons (Sections 4-5 and Appendix G), compute resources, external assets, licenses, and human-subject
+L0731| status. No new human-subject data are collected.
+L0732| E
+L0733| Threshold Sensitivity
+L0734| Table 4 recomputes the primary yield metric at several research-strength thresholds while preserving the same dedupli-
+L0735| cation assignments. MMR remains the highest-yield successful refinement method at thresholds 5.5, 6.0, 6.5, and 7.0.
+L0736| Raw generation and reranking remain ineffective at the paper’s main threshold of 6.0 and above.
+L0737| Table 4: Threshold sensitivity: mean nonduplicate ideas above each research-strength threshold.
+L0738| Threshold
+L0739| Raw
+L0740| Rerank
+L0741| Fixed
+L0742| Random-k
+L0743| MMR-k
+L0744| Micro-low
+L0745| 5.5
+L0746| 3.90
+L0747| 1.40
+L0748| 23.70
+L0749| 24.26
+L0750| 25.80
+L0751| 23.80
+L0752| 6.0
+L0753| 0.00
+L0754| 0.00
+L0755| 21.80
+L0756| 22.18
+L0757| 23.70
+L0758| 22.40
+L0759| 6.5
+L0760| 0.00
+L0761| 0.00
+L0762| 20.50
+L0763| 20.30
+L0764| 21.60
+L0765| 20.90
+L0766| 7.0
+L0767| 0.00
+L0768| 0.00
+L0769| 17.50
+L0770| 17.24
+L0771| 18.70
+L0772| 17.00
+L0773| 15
+L0774| 
+L0775| 5.5
+L0776| 6.0
+L0777| 6.5
+L0778| 7.0
+L0779| Research-strength threshold
+L0780| 0
+L0781| 5
+L0782| 10
+L0783| 15
+L0784| 20
+L0785| 25
+L0786| Mean nonduplicate ideas above threshold
+L0787| Threshold sensitivity
+L0788| Raw first-n
+L0789| Rerank only
+L0790| Fixed refine all
+L0791| Random-k
+L0792| MMR-k
+L0793| Micro-low heavy-k
+L0794| Figure 3: Threshold sensitivity for strong nonduplicate yield. MMR-k remains the highest-yield successful method
+L0795| across the tested thresholds.
+L0796| F
+L0797| Per-Seed and Per-Topic Results
+L0798| Table 5 reports per-seed research-strong nonduplicate counts for the four successful refinement methods. Raw first-n
+L0799| and rerank-only produce zero research-strong nonduplicate ideas in every seed.
+L0800| Table 5: Per-seed research-strong nonduplicate counts for successful refinement methods.
+L0801| Seed
+L0802| Fixed
+L0803| Random-k
+L0804| MMR-k
+L0805| Micro-low
+L0806| 0
+L0807| 23
+L0808| 23.6
+L0809| 23
+L0810| 21
+L0811| 1
+L0812| 26
+L0813| 23.4
+L0814| 24
+L0815| 24
+L0816| 2
+L0817| 22
+L0818| 21.4
+L0819| 23
+L0820| 18
+L0821| 3
+L0822| 22
+L0823| 24.8
+L0824| 23
+L0825| 17
+L0826| 4
+L0827| 20
+L0828| 23.4
+L0829| 26
+L0830| 25
+L0831| 5
+L0832| 23
+L0833| 20.6
+L0834| 24
+L0835| 28
+L0836| 6
+L0837| 18
+L0838| 22.2
+L0839| 26
+L0840| 22
+L0841| 7
+L0842| 22
+L0843| 21.2
+L0844| 18
+L0845| 24
+L0846| 8
+L0847| 21
+L0848| 22.0
+L0849| 27
+L0850| 19
+L0851| 9
+L0852| 21
+L0853| 19.2
+L0854| 23
+L0855| 26
+L0856| Table 6 reports per-topic mean research-strong nonduplicate counts for successful refinement methods. No single policy
+L0857| dominates every environment, which supports interpreting the result as a portfolio-allocation finding rather than as
+L0858| proof of a universally optimal selector.
+L0859| 16
+L0860| 
+L0861| Table 6: Per-topic mean research-strong nonduplicate counts over 10 seeds. Topic labels are shortened for readability.
+L0862| The full environment descriptions are summarized in Appendix A.
+L0863| Topic
+L0864| Fixed
+L0865| Random-k
+L0866| MMR-k
+L0867| Micro-low
+L0868| Adaptive support budgeting
+L0869| 1.50
+L0870| 1.96
+L0871| 2.00
+L0872| 2.40
+L0873| Agent evaluation cards
+L0874| 2.80
+L0875| 1.58
+L0876| 2.20
+L0877| 2.10
+L0878| Cognitive scaffolding tasks
+L0879| 2.10
+L0880| 1.66
+L0881| 1.80
+L0882| 1.60
+L0883| Collaborative agent evaluation
+L0884| 3.10
+L0885| 2.78
+L0886| 3.30
+L0887| 2.90
+L0888| Duplicate-aware ideation
+L0889| 2.80
+L0890| 2.88
+L0891| 2.60
+L0892| 3.00
+L0893| Execution-readiness prediction
+L0894| 1.10
+L0895| 2.58
+L0896| 2.90
+L0897| 1.40
+L0898| Execution-trace selection
+L0899| 1.40
+L0900| 1.16
+L0901| 1.30
+L0902| 2.30
+L0903| Ideation quality-cost
+L0904| 2.40
+L0905| 2.66
+L0906| 2.60
+L0907| 3.30
+L0908| Novelty-checking pipeline
+L0909| 2.40
+L0910| 1.72
+L0911| 1.90
+L0912| 2.10
+L0913| Research writing assistance
+L0914| 2.20
+L0915| 3.20
+L0916| 3.10
+L0917| 1.30
+L0918| G
+L0919| Additional Paired Comparisons
+L0920| Table 7 summarizes selected seed-paired comparisons. Positive yield differences favor the first method; negative cost
+L0921| and duplicate-rate differences favor the first method.
+L0922| Table 7: Selected paired comparisons over 10 seeds.
+L0923| Comparison
+L0924| Metric
+L0925| Mean diff.
+L0926| 95% CI
+L0927| Win count
+L0928| MMR −fixed
+L0929| Strong nondup.
+L0930| +1.90
+L0931| [0.20, 3.60]
+L0932| 7/10
+L0933| MMR −fixed
+L0934| Cost / strong
+L0935| -895
+L0936| [-1327, -498]
+L0937| 9/10
+L0938| MMR −fixed
+L0939| Duplicate rate
+L0940| -0.066
+L0941| [-0.090, -0.042]
+L0942| 10/10
+L0943| MMR −random
+L0944| Strong nondup.
+L0945| +1.52
+L0946| [-0.22, 2.82]
+L0947| 9/10
+L0948| MMR −random
+L0949| Cost / strong
+L0950| -367
+L0951| [-667, 71]
+L0952| 9/10
+L0953| MMR −micro-low
+L0954| Cost / strong
+L0955| -690
+L0956| [-1325, -45]
+L0957| 7/10
+L0958| Random −fixed
+L0959| Cost / strong
+L0960| -528
+L0961| [-918, -134]
+L0962| 7/10
+L0963| Micro-low −fixed
+L0964| Cost / strong
+L0965| -205
+L0966| [-839, 504]
+L0967| 6/10
+L0968| H
+L0969| Cost Decomposition
+L0970| Table 8 reports the same cost decomposition shown in Figure 2. All methods share the same raw candidate-pool cost.
+L0971| The main cost differences arise from downstream refinement, judging, and micro-triage.
+L0972| Table 8: Mean cost decomposition in thousands of tokens. Downstream cost includes strategy-specific refinement,
+L0973| routing, and judging after the shared raw pool.
+L0974| Method
+L0975| Raw pool
+L0976| Micro pool
+L0977| Downstream
+L0978| End-to-end
+L0979| Refined count
+L0980| Raw first-n
+L0981| 42.2
+L0982| 0.0
+L0983| 18.5
+L0984| 60.7
+L0985| 0
+L0986| Rerank only
+L0987| 42.2
+L0988| 0.0
+L0989| 35.3
+L0990| 77.4
+L0991| 0
+L0992| Fixed refine all
+L0993| 42.2
+L0994| 0.0
+L0995| 73.2
+L0996| 115.4
+L0997| 50
+L0998| Random-k refinement
+L0999| 42.2
+L1000| 0.0
+L1001| 62.9
+L1002| 105.0
+L1003| 40
+L1004| MMR-k refinement
+L1005| 42.2
+L1006| 0.0
+L1007| 63.1
+L1008| 105.2
+L1009| 40
+L1010| Micro-low →heavy-k
+L1011| 42.2
+L1012| 6.6
+L1013| 64.6
+L1014| 113.3
+L1015| 40
+L1016| 17
+L1017| 
+L1018| I
+L1019| Qualitative Examples
+L1020| Table 9 gives representative examples illustrating the patterns discussed in Section 5.6. The examples are included to
+L1021| make the automatic metrics more interpretable, not as independent validation evidence. We choose examples with
+L1022| concrete titles and explicit research questions so the reader can inspect the mechanism without relying only on aggregate
+L1023| scores.
+L1024| Table 9: Representative qualitative examples from the unified final run.
+L1025| Pattern
+L1026| Example title
+L1027| Research question
+L1028| Interpretation
+L1029| Raw failure
+L1030| Quality-Cost Evaluation via Corpus
+L1031| Analysis
+L1032| How can we evaluate LLM-generated ideas in terms of
+L1033| quality and cost using a literature corpus?
+L1034| Low-scoring raw idea. It repeats the
+L1035| benchmark framing but lacks a
+L1036| concrete method, baseline, and
+L1037| executable measurement plan.
+L1038| Rerank failure
+L1039| Early Signal Analysis for Selecting
+L1040| Executable Plans
+L1041| Can we use cheap pre-execution signals to predict which
+L1042| LLM-generated experiment plans will lead to successful
+L1043| executions?
+L1044| Reranking can select a plausible
+L1045| candidate, but the output remains
+L1046| near-duplicate and underspecified
+L1047| without refinement.
+L1048| Fixed success
+L1049| Detection of Near-Duplicate Research
+L1050| Ideas Using Title Embeddings
+L1051| Can we accurately detect AI-generated research ideas that
+L1052| are too close to existing literature?
+L1053| Uniform refinement can produce very
+L1054| strong ideas, but it spends the same
+L1055| effort on many candidates and has the
+L1056| highest duplicate rate.
+L1057| MMR success
+L1058| Adaptive Budgeting for High-Stakes
+L1059| Support Responses
+L1060| How does dynamic allocation of LLM resources affect
+L1061| the quality and cost of support responses in high-stakes
+L1062| scenarios?
+L1063| MMR selects a diverse high-quality
+L1064| candidate outside the dominant
+L1065| novelty-checking cluster.
+L1066| MMR coverage
+L1067| Cost-Effective Experiment Selection for
+L1068| LLM-generated Plans
+L1069| What criteria can be used to select LLM-generated
+L1070| experiment plans with the lowest expected cost per
+L1071| executable plan?
+L1072| MMR adds portfolio coverage of
+L1073| execution-planning topics while
+L1074| maintaining strong specificity.
+L1075| Micro-low success
+L1076| Optimizing Execution Plan Selection for
+L1077| Cheap Pre-Execution Signals
+L1078| How can we effectively select LLM-generated experiment
+L1079| plans for execution using cheap pre-execution signals?
+L1080| Micro-low sometimes recovers strong
+L1081| ideas from cheap triage, but is not as
+L1082| stable as MMR overall.
+L1083| J
+L1084| Validation Packet and External-Model Robustness Protocol
+L1085| The external-model robustness check uses a balanced, blinded validation packet generated from the unified final
+L1086| run. The external-judge prompt template is shown in Appendix C. Each sampled idea hides its generating strategy
+L1087| and includes the research environment, title, research question, method summary, dataset or corpus, baseline, and
+L1088| metric. The packet contains 72 items, with 12 items per strategy group. The rating form asks external judge models to
+L1089| score research strength, execution-readiness, novelty, feasibility, specificity, and development priority, with duplicate
+L1090| judgments computed within small portfolios.
+L1091| We use this packet for the cross-model robustness check in Section 5.5. The same blinded packet was evaluated with a
+L1092| four-model independent-family panel: Phi-4-mini, Llama-3.1-8B, Mistral-7B-Instruct-v0.3, and Granite-3.3-8B. These
+L1093| ratings are reported only as a robustness check for the broad refined-versus-unrefined gap. Additional evaluator runs
+L1094| were used only as internal diagnostics and are not part of the paper’s headline validation result.
+L1095| External-judge robustness protocol.
+L1096| The paper reports only the pre-specified primary validation summary rather
+L1097| than treating evaluator implementation details as scientific results. The scoring protocol, prompt template, and aggregate
+L1098| validation table are included here so that the check can be inspected from the paper itself.
+L1099| 18

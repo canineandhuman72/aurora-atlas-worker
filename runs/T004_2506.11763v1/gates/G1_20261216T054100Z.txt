@@ -1,0 +1,8 @@
+ok raw/abs.html 41434 bytes status 200
+ok raw/abs_latest.html 41420 bytes status 200
+ok raw/paper.pdf 3677743 bytes status 200
+ok raw/paper.html 352581 bytes status 200
+versions listed on abstract page: v1
+PROBLEMS:
+none
+GATE G1 PASS

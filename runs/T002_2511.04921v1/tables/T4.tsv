@@ -1,0 +1,11 @@
+#table	T4
+#caption_e1_line	1050
+#e1_lines	1029-1049
+#e2_lines	1103-1132
+Side	Method	HR@5	HR@10
+Baseline	w/o Reasoning Argumented	0.4284	0.5812
+Baseline	w/o Interaction Chain	0.5245	0.6355
+Baseline	AgentExpt(full)	0.5933	0.6938
+Dataset	w/o Reasoning Argumented	0.3641	0.4248
+Dataset	w/o Interaction Chain	0.4126	0.5047
+Dataset	AgentExpt(full)	0.4557	0.5549

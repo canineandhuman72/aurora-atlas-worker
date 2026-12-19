@@ -1,0 +1,43 @@
+value	e1_line	reason	note
+2024	26	CITE	citation year, Farquhar et al., 2024
+2025	26	CITE	citation year, Gibney, 2025
+2025	27	CITE	citation year, Jain et al., 2025
+2026	27	CITE	citation year, Lee et al., 2026
+2026	30	CITE	citation year, Chen et al., 2026
+2023	31	CITE	citation year, Emsley, 2023
+2026	31	CITE	citation year, Spennemann, 2026
+2026	34	CITE	citation year, Naddaf & Quill, 2026
+2026	36	CITE	citation year, Topaz et al., 2026
+2026	37	CITE	citation year, Zhao et al., 2026
+2023	39	CITE	citation year, Walters & Wilder, 2023
+2026	42	NAME	conference edition name, ICLR 2026
+2025	42	CITE	citation year, Esau et al., 2025
+2026	42	CITE	citation year, Shmatko et al., 2026
+2026	43	NAME	conference edition name, ACL 2026
+2026	44	CITE	citation year, Jurgens et al., 2026
+2025	46	CITE	citation year, Erdem et al., 2025
+2026	46	CITE	citation year, Sakai et al., 2026a
+2024	46	CITE	citation year, Watson, 2024
+2025	46	DUP	repeats occurrence 1 on this line (Erdem et al., 2025), which is a skipped citation year
+2026	49	CITE	citation year, Topaz et al., 2026
+2026	50	CITE	citation year, Zhao et al., 2026
+2607.22693	53	ID	arXiv identifier arXiv:2607.22693v2
+2026	58	CITE	citation year, Chawla, 2026
+2.1	74	SECTION	section number 2.1 (heading, Evidence from recent studies)
+2026	191	CITE	citation year, Topaz et al., 2026 (line break before the year)
+2023	192	DUP	repeats N007 (occurrence 1 on this line)
+2026	194	CITE	citation year, Zhao et al., 2026 (line break before the year)
+2025	195	DUP	repeats N017 (occurrence 1 on this line)
+2.2	204	SECTION	section number 2.2 (heading, Evidence from tool comparison)
+2026	206	CITE	citation year, Abbonato, 2026
+2026	207	CITE	citation year, Sakai et al., 2026b
+2026	207	DUP	repeats occurrence 1 on this line (Sakai et al., 2026b), a skipped citation year
+2026	208	CITE	citation year, Jurgens, 2026
+2026	208	DUP	repeats occurrence 1 on this line (Jurgens, 2026), a skipped citation year
+2026	208	DUP	repeats occurrence 1 on this line (Jurgens, 2026), a skipped citation year
+2.3	377	SECTION	section number 2.3 (heading, Evidence from practical testing)
+2026	462	CITE	citation year, Pangram, 2026
+2026	481	CITE	citation year, Badalova & Mayr, 2026
+101086321	493	ID	EU grant number (identifier; closest reason code available)
+3964	497	ID	DFG grant identifier MA 3964/15-3 (identifier; closest reason code available)
+15	497	ID	DFG grant identifier MA 3964/15-3 (identifier; closest reason code available)

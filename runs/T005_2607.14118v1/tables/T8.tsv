@@ -1,0 +1,14 @@
+#table	T8
+#caption_e1_line	972
+#e1_lines	974-1015
+#e2_lines	1093-1137
+#note	No bold or underline is printed in raw/paper.html tabular A8.T8.2, so no * marks.
+#note	Cell text is the visible text of raw/paper.html; every cell was matched in order to text/E1.txt lines 974-1015.
+#note	No #avg_rule: End-to-end is a sum of the printed parts, not an average. Arithmetic check on the printed one-decimal values: End-to-end equals Raw pool + Micro pool + Downstream exactly in 2 rows (Raw first-n, Fixed refine all) and differs by 0.1 in the other 4 rows (Rerank only, Random-k refinement, MMR-k refinement, Micro-low to heavy-k).
+Method	Raw pool	Micro pool	Downstream	End-to-end	Refined count
+Raw first-n	42.2	0.0	18.5	60.7	0
+Rerank only	42.2	0.0	35.3	77.4	0
+Fixed refine all	42.2	0.0	73.2	115.4	50
+Random-k refinement	42.2	0.0	62.9	105.0	40
+MMR-k refinement	42.2	0.0	63.1	105.2	40
+Micro-low → heavy-k	42.2	6.6	64.6	113.3	40

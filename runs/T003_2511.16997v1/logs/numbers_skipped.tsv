@@ -1,0 +1,106 @@
+value	e1_line	reason	note
+1,2	11	REFNUM	author affiliation superscript on Fengli Xu, not a citation
+1,2	12	REFNUM	author affiliation superscript on Yong Li, not a citation
+27	50	REFNUM	citation [27]
+29	52	REFNUM	citation [29]
+12	52	REFNUM	citation [12]
+2511.16997	54	ID	arXiv identifier
+17	110	REFNUM	citation [17] (McClintock)
+2.1	169	SECTION	heading 2.1
+2.2	177	SECTION	section reference (Section 2.2)
+2.3	178	SECTION	section reference (Section 2.3)
+2.4	179	SECTION	section reference (Section 2.4)
+2.2	239	SECTION	heading 2.2
+22	243	REFNUM	citation [22] (PaperQA)
+2.2	264	SECTION	heading 2.2.1
+25	277	NAME	BM25 (algorithm name)
+25	281	NAME	BM25 (algorithm name)
+25	289	NAME	BM25 (algorithm name)
+2.2	295	SECTION	heading 2.2.2
+2.2	322	SECTION	heading 2.2.3
+2.2	347	SECTION	heading 2.2.4
+2.3	377	SECTION	heading 2.3
+2.3	407	SECTION	heading 2.3.1
+15	410	REFNUM	citation [15] (OpenAlex)
+2.3	419	SECTION	heading 2.3.2
+2.3	453	SECTION	heading 2.3.3
+2.4	470	SECTION	section reference (Sec. 2.4)
+2.4	472	SECTION	heading 2.4
+2.2	475	SECTION	section reference (Sec 2.2)
+2.3	476	SECTION	section reference (Sec 2.3)
+2.4	508	SECTION	heading 2.4.1
+2.4	523	SECTION	heading 2.4.2
+2.2	526	SECTION	section reference (Sections 2.2 and 2.3)
+2.3	526	SECTION	section reference (Sections 2.2 and 2.3)
+2.3	529	SECTION	section reference (Sec. 2.3)
+2.2	532	SECTION	section reference (Sec. 2.2)
+2.4	539	SECTION	heading 2.4.3
+3.1	584	SECTION	heading 3.1
+22	588	REFNUM	citation [22] (PaperQA)
+3.2	601	SECTION	heading 3.2
+10	615	SECTION	page number 10
+3.3	617	SECTION	heading 3.3
+3.4	631	SECTION	heading 3.4
+14	636	REFNUM	citation [14] (HLE)
+4.1	646	SECTION	heading 4.1
+15	648	REFNUM	citation [15] (OpenAlex Data)
+11	670	SECTION	page number 11
+4.2	672	SECTION	heading 4.2
+14	680	NAME	model name Qwen3-14B
+14	680	DUP	second Qwen3-14B on this line; first occurrence is a NAME skip with no num_id
+4.3	769	SECTION	heading 4.3
+14	773	NAME	model name Qwen3-14B
+14	779	NAME	model name Qwen3-14B
+5.1	789	SECTION	heading 5.1
+12	797	SECTION	page number 12
+5.2	845	SECTION	heading 5.2
+14	848	NAME	model name Qwen3-14B
+14	853	NAME	model name Qwen3-14B
+13	854	SECTION	page number 13
+5.3	864	SECTION	heading 5.3
+14	868	NAME	model name Qwen3-14B
+6.1	929	SECTION	heading 6.1
+14	943	SECTION	page number 14
+15	945	REFNUM	citation [15] (OpenAlex)
+5100333326	968	ID	author identifier in the prompt example
+5066473925	978	ID	candidate author identifier in the prompt example
+5076821327	979	ID	candidate author identifier in the prompt example
+5113600509	980	ID	candidate author identifier in the prompt example
+5100307788	981	ID	candidate author identifier in the prompt example
+5101883449	982	ID	candidate author identifier in the prompt example
+5102421789	983	ID	candidate author identifier in the prompt example
+5100736081	984	ID	candidate author identifier in the prompt example
+5011888094	985	ID	candidate author identifier in the prompt example
+5074103823	986	ID	candidate author identifier in the prompt example
+5101822148	987	ID	candidate author identifier in the prompt example
+5049245418	988	ID	candidate author identifier in the prompt example
+5066473925	990	ID	Author ID line in the prompt example
+6.2	1003	SECTION	heading 6.2
+15	1008	SECTION	page number 15
+2.3	1010	SECTION	section reference (Section 2.3.2)
+14	1013	NAME	model name Qwen3-14B
+6.3	1022	SECTION	heading 6.3
+14	1078	NAME	model name Qwen3-14B
+14	1079	NAME	model name Qwen3-14B
+7.1	1087	SECTION	heading 7.1
+16	1091	SECTION	page number 16
+30	1122	NAME	model name tongyi-deepresearch-30b-a3b
+7.2	1126	SECTION	heading 7.2
+17	1144	SECTION	page number 17
+8.1	1153	SECTION	heading 8.1
+25	1159	REFNUM	citation [25] (A-Mem)
+10	1161	REFNUM	citation [10] (RAG)
+28	1161	REFNUM	citation [28] (MemoryBank)
+13	1163	REFNUM	citation [13] (MemGPT)
+23	1163	REFNUM	citation [23] (SCM)
+8.2	1170	SECTION	heading 8.2
+19	1173	REFNUM	citation [19]
+24	1174	REFNUM	citation list [24, 11, 16]
+11	1174	REFNUM	citation list [24, 11, 16]
+16	1174	REFNUM	citation list [24, 11, 16]
+18	1174	REFNUM	citation list [18, 21]
+21	1174	REFNUM	citation list [18, 21]
+12	1176	REFNUM	citation list [12, 26]
+26	1176	REFNUM	citation list [12, 26]
+20	1179	REFNUM	citation [20] (AgentRxiv)
+18	1201	SECTION	page number 18

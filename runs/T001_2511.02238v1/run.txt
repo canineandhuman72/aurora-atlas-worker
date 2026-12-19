@@ -1,0 +1,3 @@
+init_utc	20261215T215105Z
+task_file	tasks/T001_calibration_2511.02238.md
+task_sha256	984e6711f39f3b2e69c15fb51ba97c35a83b3488943441784f7ce80adb1fc1a6

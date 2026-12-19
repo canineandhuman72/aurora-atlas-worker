@@ -1,0 +1,9 @@
+#table	T5
+#caption_e1_line	1066
+#e1_lines	1051-1065
+#e2_lines	1134-1156
+Side	Method	HR@5	HR@10
+Baseline	w/o Reranker	0.5717	0.6757
+Baseline	AgentExpt(full)	0.5933	0.6938
+Dataset	w/o Reranker	0.4250	0.5308
+Dataset	AgentExpt(full)	0.4557	0.5549

@@ -1,0 +1,18 @@
+#table	T2
+#caption_e1_line	878
+#e1_lines	880-926
+#e2_lines	918-974
+#avg_rule	Average	Accuracy	Hit Rate@3
+#note	* marks a numeric cell that is bold or underlined in raw/paper.html (tabular 2). Bold and underline are not told apart.
+#note	NA = empty cell (the printed table gives the Model label once per group).
+Model	Method	Accuracy	Hit Rate@3	Average
+Qwen3-14B	no memory	0.4901	0.6689	0.5795
+NA	HippoRAG2	0.5099*	0.6490	0.5795
+NA	mem0	0.5298*	0.6887	0.6093*
+NA	MemoryOS	0.4967	0.7020*	0.5994
+NA	MirrorMind	0.5298*	0.7285*	0.6292*
+GPT-4o-mini	no memory	0.5232	0.6159	0.5696
+NA	HippoRAG2	0.5430*	0.7020	0.6225
+NA	mem0	0.4901	0.6424	0.5663
+NA	MemoryOS	0.5364	0.7219*	0.6292*
+NA	MirrorMind	0.5497*	0.7351*	0.6424*

@@ -1,0 +1,18 @@
+#table	T2
+#caption_e1_line	785
+#e1_lines	636-784
+#e2_lines	521-581
+#avg_rule	DL Avg.	DL Nov.	DL Fea.
+#avg_rule	NLP Avg.	NLP Nov.	NLP Fea.
+#avg_rule	CV Avg.	CV Nov.	CV Fea.
+#avg_rule	General AI Avg.	General AI Nov.	General AI Fea.
+#avg_rule	Overall Avg.	Overall Nov.	Overall Fea.
+Method	DL Nov.	DL Fea.	DL Avg.	NLP Nov.	NLP Fea.	NLP Avg.	CV Nov.	CV Fea.	CV Avg.	General AI Nov.	General AI Fea.	General AI Avg.	Overall Nov.	Overall Fea.	Overall Avg.
+Accepted Papers	3.57	3.74	3.66	3.63	3.80	3.72	3.70	3.56	3.63	3.54	3.72	3.63	3.61	3.71	3.66
+Sci. Net. Emb.	3.15	3.24	3.19	3.11	3.24	3.18	2.94	3.11	3.03	3.22	3.35	3.29	3.11	3.24	3.18
+Scimon	2.94	2.85	2.90	2.96	2.91	2.94	3.15	3.17	3.16	2.89	3.24	3.07	2.99	3.04	3.02
+SciAgents	2.87	3.20	3.04	3.11	3.15	3.13	3.24	3.26	3.25	2.72	3.09	2.91	2.99	3.18	3.09
+MOOSE-Chem	3.43	3.20	3.32	3.07	3.19	3.13	3.35	3.38	3.37	3.35	3.48	3.39	3.30	3.31	3.31
+Zero-Shot HP	2.72	2.93	2.83	2.64	3.22	2.93	3.22	3.31	3.27	2.76	3.11	2.94	2.84	3.14	2.99
+ResearchAgent	3.22	3.26	3.24	3.24	3.41	3.33	3.11	3.19	3.15	3.43	3.63	3.53	3.25	3.37	3.31
+Deep Ideation	3.65	3.72	3.69	3.61	3.76	3.69	3.74	3.57	3.66	3.61	3.81	3.71	3.65	3.72	3.69

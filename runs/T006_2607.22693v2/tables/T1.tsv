@@ -1,0 +1,17 @@
+#table	T1
+#caption_e1_line	78
+#e1_lines	80-187
+#e2_lines	90-196
+#note	Cell text is from text/E1.txt lines 80-187. Line-break hyphens are joined into the word (Ap- and proximately are written Approximately).
+#note	No cell in this table is a bare number, so the G4 table gate checks no cell here. Every numeric token in every cell was checked by script against E1 lines 80-187 and E2 lines 90-196.
+#note	E2 lines 137-150 (the Main methods cell of Study 1) are in a different order in E2, so the text cells were checked against E1 only.
+#note	Cell for cell equal to the ltx_tabular table 1 in raw/paper.html.
+Aspect	Study 1: The Lancet (Topaz et al., 2026)	Study 2: The multi-corpus study (Zhao et al., 2026)
+Scale	Approximately 2.5 million papers and 125.6 million references. Approximately 97.1 million references with a DOI or PubMed ID were verified.	Approximately 2.5 million papers and 111 million references across four corpora.
+Data sources	PubMed Central Open Access articles.	arXiv, bioRxiv, SSRN, and PubMed Central.
+Disciplinary coverage	Biomedical and medical literature.	Computer science, physics, mathematics, biology, social sciences, law, humanities, and biomedical literature.
+Time period	January 2023 to February 2026.	Mainly a comparison between the pre-LLM period and the post-LLM period, especially 2020–2025.
+Definition of problematic reference	A reference was considered suspicious or fabricated if the DOI/PMID metadata did not match the cited bibliographic information and the cited title could not be found in major scholarly databases.	A reference was considered potentially hallucinated if its title could not be matched in major scholarly databases and if the unmatched-reference rate increased beyond the pre-LLM baseline.
+Detection approach	Identifier-based verification: DOI and PubMed ID resolution, metadata comparison, title verification, filtering of false positives, and manual validation.	Title-based matching: extraction of reference titles, database matching, comparison with the pre-LLM baseline, and estimation of excess unmatched references after 2023.
+Databases used for verification	PubMed, Crossref, OpenAlex, and Google Scholar.	Semantic Scholar, OpenAlex, and Google Scholar.
+Main methods	XML reference extraction, DOI/PMID resolution, metadata comparison, text similarity, automated filtering, LLM-assisted screening, and manual validation.	Reference extraction, title parsing, scholarly database matching, unmatched-reference rate calculation, and pre/post-LLM baseline comparison.

@@ -1,0 +1,1432 @@
+5
+2
+0
+2
+
+v
+o
+N
+7
+
+]
+L
+C
+.
+s
+c
+[
+
+1
+v
+1
+2
+9
+4
+0
+.
+1
+1
+5
+2
+:
+v
+i
+X
+r
+a
+
+AgentExpt: Automating AI Experiment Design with LLM-based
+Resource Retrieval Agent
+
+Yu Li
+Tsinghua University
+Beijing, China
+
+Lehui Li
+Shandong University
+Jinan, China
+
+Qingmin Liao
+Tsinghua University
+Beijing, China
+
+Fengli Xu
+Tsinghua University
+Beijing, China
+
+Yong Li
+Tsinghua University
+Beijing, China
+
+Abstract
+
+Keywords
+
+Large language model agents are becoming increasingly capable at
+web-centric tasks such as information retrieval, complex reasoning
+and online navigation. These emerging capabilities have given rise
+to surge research interests in developing LLM agents for facilitating
+scientific quest, which is often known as AI Scientist systems.
+One key application in AI research is to automate AI experiment
+design through agentic dataset and baseline retrieval, which have
+the potential to largely accelerate AI experiments and assist peer
+review. However, prior efforts suffer from limited data coverage, as
+recommendation datasets primarily harvest candidates from public
+portals and omit many datasets actually used in published papers,
+and from an overreliance on content similarity that biases models
+toward superficial similarity and overlooks experimental suitability.
+Harnessing collective perception embedded in the baseline and
+dataset citation network, we present a comprehensive framework
+for baseline and dataset recommendation. First, we design an
+automated data-collection pipeline that links roughly one hundred
+thousand accepted papers to the baselines and datasets they actually
+used. Second, we propose a collective perception enhanced retriever.
+To represent the position of each dataset or baseline within the
+scholarly network, it concatenates self-descriptions with aggre-
+gated citation contexts. To achieve efficient candidate recall, we
+finetune an embedding model on these representations. Finally, we
+develop a reasoning-augmented reranker that exacts interaction
+chains to construct explicit reasoning chains and finetunes a large
+language model to produce interpretable justifications and refined
+rankings. The dataset we curated covers 85% of the datasets and
+baselines used at top AI conferences over the past five years. On
+our dataset, the proposed method outperforms the strongest prior
+baseline with average gains of +5.85% in Recall@20, +8.30% in
+HitRate@5, and +7.90% in HitRate@10. Taken together, our results
+advance reliable, interpretable automation of experimental design.
+
+Permission to make digital or hard copies of all or part of this work for personal or
+classroom use is granted without fee provided that copies are not made or distributed
+for profit or commercial advantage and that copies bear this notice and the full citation
+on the first page. Copyrights for components of this work owned by others than the
+author(s) must be honored. Abstracting with credit is permitted. To copy otherwise, or
+republish, to post on servers or to redistribute to lists, requires prior specific permission
+and/or a fee. Request permissions from permissions@acm.org.
+Conference’17, Washington, DC, USA
+© 2025 Copyright held by the owner/author(s). Publication rights licensed to ACM.
+ACM ISBN 978-x-xxxx-xxxx-x/YYYY/MM
+https://doi.org/10.1145/nnnnnnn.nnnnnnn
+
+baseline recommendation, dataset recommendation, citation con-
+texts, reranking, LLM agents
+
+ACM Reference Format:
+Yu Li, Lehui Li, Qingmin Liao, Fengli Xu, and Yong Li. 2025. AgentExpt:
+Automating AI Experiment Design with LLM-based Resource Retrieval
+Agent. In . ACM, New York, NY, USA, 10 pages. https://doi.org/10.1145/
+nnnnnnn.nnnnnnn
+
+1 Introduction
+
+Recent advances in large language models (LLMs) have rapidly
+expanded their capabilities[21, 36, 45, 46, 49, 50]. In particular,
+LLM-powered agents have been widely applied to web-centric tasks,
+including web navigation and browsing [23, 24, 39, 62], personalized
+recommendation and user modeling [31, 57, 60], and goal-oriented
+online shopping [59]. At the same time, there is growing interest
+in leveraging LLM agents to gather information from the web for
+scientific tasks such as literature review and idea generation [32, 53].
+Building on this trend, end-to-end research frameworks such as Carl
+[33], Zochi [34], and the AI Scientist [38, 58] have been proposed to
+automate the research pipeline. However, these systems typically
+operate within narrow, pre-defined problem settings and do not
+require careful selection of baselines or datasets, which limits their
+generality and rigor. Meanwhile, the number of available models
+and datasets in machine learning has grown dramatically, making it
+increasingly important and challenging to recommend appropriate
+baselines and datasets for a new research idea, see fig 1.
+
+Research on dataset and baseline recommendation spans two
+components: datasets and methods. On the dataset side, RecBase-
+lines2023 targets baseline recommendation within recommender
+systems [35], while DataFinder and DataHunter address dataset
+recommendation from problem statements or open retrieval [26,
+27, 54]. On the method side, representative approaches include
+supervised text classification [26, 27], dense bi encoder retrieval
+[54], graph based modeling over papers and datasets [17, 44], and
+collaborative filtering over baseline co occurrences [35]. Collec-
+tively, these strands establish initial tasks and evaluation setups.
+Despite progress, important gaps remain. On the data side, existing
+baseline recommendation dataset is limited to specific domains [35]
+and scales, while dataset recommendation benchmarks primarily
+harvest candidates from portals such as Papers with Code [54] or
+Wikidata [26, 27],omitting many datasets that are actually used
+in published papers. This limits coverage and reduces practical
+
+Conference’17, July 2017, Washington, DC, USA
+
+Yu Li, Lehui Li, Qingmin Liao, Fengli Xu, and Yong Li
+
+baseline–dataset synergy(see fig 2) and refine the shortlist, we
+develop a reasoning-augmented reranking framework that extracts
+paper–baseline–paper-dataset and paper–dataset–paper-baseline
+interaction chains and uses them to construct reasoning chains.
+To stimulate reasoning ability, We finetune a language model
+to generate these chains for reranking, producing interpretable
+judgments that leverage the interaction-chain prior and go beyond
+simple semantic matching. This two-stage pipeline couples collec-
+tive perception–enhanced retrieval with interaction chain–driven
+reasoning, yielding recommendations that are both semantically
+grounded and aligned with evaluation intent.
+
+We validate the proposed framework on AgentExpt, our new
+corpus linking papers (2015–2025, ten flagship AI venues) to base-
+lines and datasets. We evaluate two tasks—baseline and dataset
+recommendation—under Recall@𝑘 and HitRate@𝑘. Compared with
+the strongest prior baseline , our method achieves averaged im-
+provements across the two tasks of +5.85% in Recall@20, +8.30%
+in HitRate@5, and +7.90% in HitRate@10. Ablations show that
+collective perception contributes the largest share of retrieval gains,
+while interaction-chain reasoning drive consistent improvements
+in hitrate.
+
+The key contributions of this work are as follows:
+
+• We construct, to our knowledge, the first large-scale, high-
+quality dataset for baseline and dataset recommendation.
+Our dataset covers roughly 85% of the baselines and datasets
+used at top AI conferences over the past five years.
+
+• We propose a collective perception–enhanced retriever
+that represents each candidate by jointly encoding its self-
+description and the community’s perception of how it is
+positioned and used, yielding retrieval signals that go be-
+yond surface-level textual similarity and better reflect the
+evaluation intent.
+
+• We develop a reasoning-augmented reranking framework
+that leverages interaction chains to construct explicit reason-
+ing chains and finetunes a large language model to produce
+interpretable justifications and refined rankings.
+
+• We empirically demonstrate state-of-the-art performance on
+both baseline and dataset recommendation: averaged over
+the two tasks, HitRate@5 improves by 8.30%, HitRate@10
+by 7.90%, and Recall@20 by 5.85% over the strongest prior
+baseline.
+
+2 Related Work
+2.1 LLM-Based Agents for Research Assistance
+
+Recent efforts have explored the use of LLM-based agents to auto-
+mate scientific research, ranging from idea generation to full paper
+drafting. Systems such as ResearchAgent [18], IdeaSynth [43], and
+NovelSeek [53] focus on generating and refining research ideas with
+literature grounding and structured feedback. In parallel, a line of
+research targets algorithm optimization itself, where agents search
+for improved procedures or code, including AlphaEvolve [40], Fun-
+Search [28]. Building on this, end-to-end frameworks including The
+AI Scientist [38, 58], Zochi [34], Carl [33], AI-Researcher [52], Agent
+Laboratory [48], and domain-specific agents such as Biomni [32]
+attempt to close the entire loop by combining literature review,
+idea generation, and paper writing. While these systems represent
+
+Figure 1: Overview of the Research Problem
+
+utility for real research workflows. On the method side, most sys-
+tems [19, 26, 29, 30, 44] rely solely on first-person self-descriptions
+which biases models toward surface-level semantic similarity and
+yields items that appear topically related yet are ill-suited to the
+intended experimental setting. Moreover, prior work typically treats
+baseline and dataset recommendation independently, overlooking
+their synergy.
+
+Motivated by our day-to-day research practice, we typically
+begin from a set of closely related papers and follow their trails
+to the baselines and datasets they actually used, downloading
+artifacts directly rather than browsing portal listings. In choosing
+these components, we consider baselines and datasets jointly, since
+pairings that have been used together—or are methodologically
+compatible—are more likely to fit our intended evaluation setting.
+Moreover, when writing a paper we must justify these choices,
+situating a baseline or dataset relative to prior work. So the citation
+contexts constitute third-person signals that complement an asset’s
+first-person self-description. These observations motivate a unified
+formulation that links papers, baselines, and datasets and explicitly
+leverages community-level perception.
+
+Building on this motivation, to build a massive baseline and
+dataset recommendation dataset that explicitly links research pa-
+pers to the baselines and datasets they actually use, we design
+an automated data-collection pipeline that gathers roughly one
+hundred thousand accepted papers from the past decade across ten
+flagship AI venues. We convert PDFs to structured text, identify
+and parse experiment-centric sections, and apply LLM-assisted
+extraction to recognize true mentions of baseline methods and
+evaluation datasets. We then normalize naming variants, merge
+duplicates, and associate each entity with its introducing paper,
+yielding a high-precision mapping from papers to the experimental
+components they employ. On this dataset, to capture how the
+community actually positions and uses a baseline or dataset, we
+extract citation contexts as third-person perception signals that
+complement first-person self-descriptions. For each target (baseline
+or dataset), we summarize its citation contexts and represent
+it by concatenating its self-description with the aggregate com-
+munity perception. To efficiently recall relevant candidates, we
+finetune an embedding model on these representations. To exploit
+
+AI科学家会议筹划AIScientistLiteratureReviewIdeaGenerationRuningExperimentsPaperWritingExperimental Preparation`Research idea：We proposes a personalized federated learning framework that tailors models to individual client objectives by computing optimal weighted combinations…DatasetLibraryBaselineLibraryAppropriateBaselineAppropriateDatasetBaseline and Dataset RecommendationRetrieveRetrieve
+AgentExpt: Automating AI Experiment Design with LLM-based Resource Retrieval Agent
+
+Conference’17, July 2017, Washington, DC, USA
+
+Figure 2: Constructing chain-derived candidates and analysis. Left: From the interaction graph of papers, baselines and datasets,
+we extract interaction chains and aggregate the terminal items to form a chain-derived dataset/baseline pool. Right: (i) Recall
+(%) between a target paper’s actual baselines/datasets and candidates from each setting, and (ii) Precision (%) of overlapped
+items within the corresponding candidate pool. We evaluate three settings on both the baseline side and the dataset side:
+chain-derived top–100, same conference-derived top–100, embedding top- 100. Chain-derived candidates recover on average
+60.14% of baselines and 78.61% of datasets while occupying 2.52% and 5.63% of the respective chain-derived pools, indicating
+that interaction chains provide a compact yet highly informative prior for selecting baselines and datasets.
+
+significant progress toward autonomous scientific discovery, they
+overlook a crucial step in practical research, namely the selection
+of appropriate baselines and datasets.
+
+2.2 Benchmarks for Baseline and Dataset
+
+Recommendation
+
+Early work relied on general dataset search engines that index web
+metadata and support keyword queries, but they lack task-specific
+recommendation benchmarks tied to research problem descrip-
+tions or scientific contexts [20, 22]. For baseline recommendation,
+RecBaselines2023 is, to our knowledge, the only dataset that recom-
+mends baselines conditioned on a paper, but its scope is confined
+to the recommender systems domain and its scale is limited to on
+the order of several hundred papers and baselines [35]. For dataset
+recommendation, Färber and Leisinger [27] cast the task as multi
+label classification from natural language problem statements to a
+fixed inventory of datasets, which simplifies evaluation but cannot
+naturally handle unseen datasets at test time; Viswanathan et al.
+[54] instead formulate an open domain retrieval benchmark with a
+large automatically constructed training set and a smaller expert
+annotated test set, showing that bi encoder retrieval substantially
+outperforms keyword search and third party engines. However,
+both lines of work primarily source candidate datasets from portals
+such as Papers with Code, OpenAIRE, and Wikidata, which means
+many datasets actually used in published top venue papers but
+not indexed by these portals are omitted, reducing coverage and
+limiting practical utility for real research workflows.
+
+Table 1: Comparison of datasets for recommending baselines
+or datasets.
+
+Dataset
+
+# Papers # Baselines # Datasets Top conf Repo links
+
+AgentExpt
+
+108,825
+
+116,970
+
+68,316
+
+DataFinder
+RD4SPD
+RecBaselines
+
+17,495
+88,000
+903
+
+N/A
+N/A
+363
+
+7,000
+1,413
+N/A
+
+✓
+
+✗
+✗
+✗
+
+✓
+
+✗
+✗
+✗
+
+recommendation, for example via variational graph autoencoders;
+these approaches leverage co usage and citation topology but face
+cold start issues and are less natural for free form queries [17, 44].
+A third line adopts neural retrieval with dense encoders, where a
+bi encoder retrieves datasets for natural language ideas at open
+world scale and typically outperforms keyword search, though
+most systems optimize semantic similarity rather than experimen-
+tal suitability and offer limited explainability [54]. For baseline
+recommendation, collaborative filtering over paper baseline co
+occurrences has been shown effective but is domain bound and
+provides little semantic justification for new ideas [35].
+
+3 Preliminary
+
+We formalize baseline and dataset recommendation as a retrieval
+task in the context of scientific research. Given a research idea
+expressed as a natural language query 𝑞, the objective is to retrieve
+from a large candidate pool the most suitable subset of experimental
+components, including baselines and datasets, that are appropriate
+for evaluating the proposed idea.
+
+2.3 Methods for Baseline and Dataset
+
+3.1 Problem Formulation
+
+Recommendation
+
+Prior work spans three main paradigms. A first line treats dataset
+recommendation as supervised text classification from problem
+descriptions to a fixed label set of datasets, which is simple and
+effective on closed inventories but struggles with unseen labels and
+label drift at test time [26, 27]. A second line builds heterogeneous
+graphs over papers, methods, and datasets and learns links for
+
+Let Q denote the space of research ideas, B the inventory of
+available baselines, and D the inventory of datasets. For a given
+query 𝑞 ∈ Q, the system should return two subsets:
+
+𝑅𝐵 (𝑞) ⊆ B,
+
+𝑅𝐷 (𝑞) ⊆ D,
+
+where 𝑅𝐵 (𝑞) and 𝑅𝐷 (𝑞) represent the recommended baselines and
+datasets respectively. These outputs are intended to approximate
+
+Interaction graphPaperBaselineDatasetInteraction chainsChain-Derived Dataset Pool1221Construction of Chain-Derived Dataset/BaselinePoolAnalysis
+Conference’17, July 2017, Washington, DC, USA
+
+Yu Li, Lehui Li, Qingmin Liao, Fengli Xu, and Yong Li
+
+Figure 3: Pipeline for constructing the AgentExpt knowledge base. We (1) download and parse papers (from flagship AI
+conferences), (2) identify baselines and datasets by locating experiment sections, (3) apply rule-based and LLM-based filtering
+using citation frequency, naming consistency, and contextual positioning to prune false positives. The final dataset contains
+108,825 papers, 116,970 baseline entities, 68,316 dataset entities, and their respective cross-entity connections.
+
+the ground-truth relevance sets
+
+𝐺𝐵 (𝑞), 𝐺𝐷 (𝑞),
+
+Unlike generic document retrieval, this task requires reasoning
+not only about topical similarity but also about experimental
+suitability.
+
+3.2 Input Representation
+We instantiate the query 𝑞 using the abstract summary of a paper
+that expresses the research idea. Formally, for a paper 𝑝 with
+abstract 𝑎(𝑝), we set
+
+𝑞 = Summ(cid:0)𝑎(𝑝)(cid:1),
+where Summ(·) is implemented with GPT4o [41] to produce a
+concise synopsis that preserves the problem setting, assumptions,
+and evaluation intent. This abstract based representation captures
+the key scientific context.
+
+3.3 Evaluation Metrics
+
+Following conventions in information retrieval, we evaluate rec-
+ommendation performance by comparing the retrieved subsets
+(𝑅𝐵 (𝑞), 𝑅𝐷 (𝑞)) against the gold sets (𝐺𝐵 (𝑞), 𝐺𝐷 (𝑞)). The primary
+metrics are:
+
+• Recall@𝑘: The fraction of gold items (baselines or datasets)
+that appear in the top-𝑘 retrieved results. High recall ensures
+that critical experimental components are not missed.
+• HitRate@𝑘: A binary measure that equals 1 if at least one
+relevant item is retrieved within the top-𝑘, and 0 otherwise.
+This reflects a user-centric view of success: whether the
+system surfaces some useful component early.
+
+4 Data Collection
+4.1 Overview
+
+To effectively support the retrieval and recommendation of state-of-
+the-art baselines and suitable evaluation datasets corresponding to
+
+robust
+
+Specifically,
+
+specific research topics, it is imperative to precisely extract baselines
+and datasets utilized in empirical evaluations reported in scholarly
+literature. Accomplishing this task requires extensive extraction
+of structured entities accompanied by comprehensive metadata
+associated with respective papers, baselines, and datasets. However,
+current academic resources (e.g., Papers with Code[15], Hugging
+Face[6]) and automated information extraction methodologies (e.g.,
+DataFinder[55], DataHunter[25]) exhibit substantial limitations
+concerning dataset coverage comprehensiveness, entity metadata
+completeness, and the accuracy of identifying Paper–Baseline,
+Paper–Dataset associations.
+establishing
+
+high-quality
+a
+Paper-Baseline-Dataset data involves addressing two primary
+challenges. First, significant heterogeneity in data sources and
+formats complicates information extraction efforts. Baselines often
+appear in abbreviated or inconsistent terminologies across different
+publications, while datasets frequently suffer from ambiguous
+naming conventions and inconsistent references. Moreover,
+the absence of explicit links within papers to original baseline
+implementations and dataset repositories further complicates
+automated text parsing, entity recognition, and information
+alignment processes. Second, the exponential growth of artificial
+intelligence research outputs exacerbates inefficiencies and
+scalability constraints inherent to manual or semi-automated
+annotation methods. Leading AI conferences receive tens of
+thousands of submissions annually, making traditional annotation
+approaches impractical and highlighting the need for scalable
+automation.
+
+and
+
+Motivated by recent advancements in automated scientific in-
+formation extraction methodologies such as DataFinder [55], we
+have developed and implemented a comprehensive, end-to-end
+automated pipeline for scholarly data extraction and validation.
+Our pipeline specifically targets research papers published between
+2015 and 2025 across ten prominent artificial intelligence confer-
+ences: NeurIPS [5], ICML [10], ICLR [9], ACL [2], NAACL [13],
+
+AI科学家会议筹划Paper Acquisition and ParsingDownloadIntroRelated workMethodExperimentsConclusionReferenceBaseline & Dataset IdentificationIdentify baselinesExprimentSectionBaselinesExprimentSectionDatasetsDataStetRule-based and LLM-based Filteringcitation frequencynaming consistencycontextual positioningAgentExptDataset108,825AI Research Papers116,970 Baselines396474 Connections68,316 Datasets 274158Connections123
+AgentExpt: Automating AI Experiment Design with LLM-based Resource Retrieval Agent
+
+Conference’17, July 2017, Washington, DC, USA
+
+as primary anchors. Baseline methods were extracted by analyz-
+ing citation contexts and adjacent text, with additional metadata,
+such as introductory papers and repository links, collected from
+resources like Papers with Code (PWC) [16] and OpenAlex [42].
+For dataset identification, we used the DataStet [37] model to auto-
+matically extract dataset entities from the experimental sections,
+validating them through metadata from platforms like Hugging
+Face [6] and Kaggle [12]. This process included entity normal-
+ization, alias resolution, and filtering, ensuring high-quality and
+accurate data for subsequent validation stages.
+
+Rule-based and LLM-based Filtering. To further enhance extrac-
+tion accuracy and effectively mitigate false-positive candidates,
+we introduced a two-stage filtering strategy. Initially, rule-based
+filtering mechanisms were formulated to preliminarily evaluate
+baseline and dataset candidates by leveraging multiple criteria,
+such as contextual positioning, citation frequency, and naming
+consistency. Subsequently, entities situated near decision threshold
+boundaries underwent additional verification through few-shot
+prompting using large language models (LLMs). Specifically, base-
+line entities were subjected to LLM-based context-aware evaluation,
+integrating external metadata, while dataset entities initially under-
+went metadata-driven normalization and deduplication, followed
+by high-confidence LLM-based verification combining textual con-
+text and metadata. This dual-stage filtering strategy substantially
+improved overall dataset accuracy and reliability.
+
+4.3 Data Analysis
+
+We conducted an extensive quality assessment and statistical anal-
+ysis of the finalized scholarly dataset. This comprehensive dataset
+comprises 108,825 research papers published between 2015 and 2025
+across ten leading artificial intelligence conferences, associated with
+116,970 distinct baseline methods and 68,316 evaluation datasets.
+On average, each paper is linked to 5 baselines and 3 datasets, with
+the completeness ratio of repository links achieving 13%.
+
+A key finding from our analysis is the remarkably high reuse
+rate of established resources within the community. As illustrated
+in Figure 4, both baselines and datasets exhibit strong recurring
+adoption patterns over time. For instance, the baseline reuse rate
+consistently remains above 70% in recent years, with several periods
+even exceeding the 90% threshold. This indicates that our dataset
+successfully captures the core set of canonical methods and bench-
+marks that form the foundation for experimental comparisons in
+AI research, rather than just a superficial collection of mentioned
+names.
+
+These results underscore that our automated extraction and
+validation pipeline notably surpasses existing methodologies in
+terms of informational completeness and its ability to map the
+central, actively-used research components. Consequently, our
+approach substantially enhances dataset scale, information richness,
+and breadth of coverage, offering more reliable and comprehensive
+support for academic recommendation systems and reproducibility
+initiatives.
+
+Figure 4: The coverage of experiment baselines and datasets.
+The vertical axis indicates the coverage, calculated as the frac-
+tion of resources employed in year N that were introduced
+in preceding years (1 to N-1), reflecting the dependency on
+established experimental components over time.
+EMNLP [4], CVPR [7], ICCV [8], AAAI [1], and IJCAI [11]. As
+a result, we have constructed a scholarly knowledge repository
+distinguished by extensive data coverage and remarkable accuracy.
+
+4.2 Automated Data Collection Pipeline
+
+The proposed automated pipeline comprises critical stages includ-
+ing paper acquisition and metadata extraction, structured content
+parsing, candidate entity recognition for baseline methods and
+datasets, and a rigorous validation process employing both rule-
+based filtering and large language model (LLM)-based verification.
+This pipeline significantly enhances entity extraction precision and
+recall. Furthermore, it systematically integrates essential metadata
+attributes for each entity, such as repository links, publication
+year, original data sources, evidence supporting entity recognition,
+and standardized canonical naming conventions. The end-to-end
+automation effectively mitigates challenges associated with data
+heterogeneity and substantially alleviates scalability issues encoun-
+tered by manual annotation methodologies, thereby providing
+robust, accurate, and valuable data for academic recommendation
+and literature retrieval tasks.
+
+Acquisition and Parsing. We systematically acquired research
+papers and corresponding metadata published between 2015 and
+2025 from prominent AI academic repositories, including Open-
+Review [14], arXiv [3], and official conference websites of ten
+leading AI venues. The collected metadata includes comprehensive
+information such as paper titles, authors, abstracts, publication
+years, conference affiliations, and direct links to publications. After
+rigorous deduplication and cleaning, the corpus exceeding one
+hundred thousand papers was refined into a high-quality dataset
+suitable for subsequent analyses. Utilizing the MinerU tool [56], we
+performed structured parsing on each paper, accurately extracting
+chapter structures, paragraph boundaries, table arrangements, and
+citation anchors, thereby ensuring reliable downstream entity
+extraction.
+
+Baseline and Dataset Identification. To identify baseline methods
+and datasets used in experiments, we analyzed citations within
+experiment-centric sections (e.g., Experiments, Results, Evaluation)
+
+Conference’17, July 2017, Washington, DC, USA
+
+Yu Li, Lehui Li, Qingmin Liao, Fengli Xu, and Yong Li
+
+Figure 5: Illustration of Collective Perception Augmented Retrieval
+
+5 Method
+5.1 Overview
+
+We aim to recommend experimentally suitable baselines and
+datasets for a target research idea, rather than merely retrieving
+items with high topical similarity. Most prior approaches [19, 25, 26,
+29, 30, 44, 55] represent each candidate only from a first–person per-
+spective (its self–description in the introducing paper or repository
+card). Such views often diverge from how the community actually
+positions and uses the candidate, omitting crucial third–person
+signals from citation and usage contexts. In addition, baseline
+and dataset recommendation are typically treated independently,
+whereas in real workflows the two are tightly coupled: when select-
+ing datasets we routinely consider those that co–occur with plausi-
+ble baselines (and vice versa), reflecting a strong baseline–dataset
+synergy.
+
+by
+
+concatenating
+
+[51], we propose a
+Motivated by these observations
+(1) Collective
+framework.
+recommendation
+two–stage
+Perception–Augmented Retrieval. We
+represent
+each
+candidate
+self–description with
+collective perception, and finetune an embedding model
+on these representations to improve recall of components.
+(2) Reasoning–Augmented Reranking. We
+extract
+paper-baseline–paper-dataset(paper-dataset–paper-baseline)
+interaction chains from the literature and train a language model
+to generate reasoning chains over these interactions to rerank the
+shortlist.
+
+its
+
+5.2 Citation Context Augmented Retrieval
+
+This stage builds retrieval representations that jointly encode a can-
+didate’s first–person self–description and third–person collective
+perception distilled from citation contexts, and then finetunes a
+dense retriever to maximize recall of baselines and datasets, see
+fig 5.
+
+Citation Context Extraction. Extracting faithful citation contexts
+is non-trivial. Mentions of a target 𝑡 (baseline or dataset) are
+often ambiguous (acronyms and aliases) and non-indicative of
+
+use (generic related-work prose) with multiple targets sometimes
+packed into one sentence. Naively collecting surrounding sentences
+therefore injects noise and dilutes the signal about how 𝑡 is actually
+positioned and used. To reduce this noise, given a corpus paper 𝑝, we
+first locate experiment-centric sections. For each mention of a target
+𝑡 (baseline or dataset) in 𝑝, we extract a localized window around the
+mention consisting of the containing sentence plus its immediate
+neighbors to capture the stated purpose, setting, and outcome of
+using 𝑡. We keep these windows as raw citation contexts without
+further post-processing. This yields a set 𝐶𝑝 (𝑡) = {𝑐1, . . . , 𝑐𝑚 } for
+𝑝. Because a given target 𝑡 may be used across many papers, we
+aggregate all contexts over the corpus as 𝐶 (𝑡) = (cid:208)𝑝 𝐶𝑝 (𝑡), which
+provides multiple, potentially diverse, evidence snippets about
+when and how 𝑡 is used in practice.
+
+Collective Perception. Our goal is to capture a target’s collective
+perception. A naive choice is to treat the pooled citation contexts
+𝐶 (𝑡) as this signal. We avoid this because a popular target may
+accrue thousands of mentions, far beyond the embedding model’s
+context window. To address these issues, We instantiate a target’s
+Collective Perception(CP) as a citation context summary. For each
+target 𝑡, we use GPT4o [41] to synthesize CP(𝑡) from its pooled
+citation contexts 𝐶 (𝑡). The summary answers when and why
+the baseline or dataset is used, distilling recurring signals about
+task assumptions, evaluation protocols (metrics, splits, scales),
+typical configurations, and common co-usage patterns. During
+synthesis, we de-duplicate paraphrases, discard background or
+non-experimental mentions, and enforce an evidence-grounded
+prompt that favors majority-supported observations and avoids
+speculation.
+
+Target Representation. We adopt early text-level fusion by con-
+catenating the target’s self-description with its collective perception
+CP(𝑡):
+
+𝑥𝑡 = [Description(𝑡)] ∥ [CP(𝑡)].
+
+This single-pass encoding lets the encoder’s global self-attention
+align fine-grained signals across the two segments.
+
+We compared our proposed method with sota image to 3D approaches:GeoWizard…To lift an image to 3D, we use GeoWizardto estimate its relative depth…Paper A: ExprimentPaper B: ExprimentWe introduce GeoWizard, a new generative foundation model designed…Baseline A: AbstractsummaryItempositioning Citation context ACitation context B……ItemextractingCitation context CBaseline Self-descriptionsummaryCollective perceptionDocument RepresentationEmbedding modelPaper Research ideacosine similarityLoss Diagonal LossIn-batch Contrastive LossPapers Citing Baseline ACitation Context ExactingQuery RepresentationQuery VectorDocument VectorRetriever training
+AgentExpt: Automating AI Experiment Design with LLM-based Resource Retrieval Agent
+
+Conference’17, July 2017, Washington, DC, USA
+
+Retriever Finetuning. We finetune a Qwen-based bi-encoder
+retriever(Qwen3-Embedding-0.6B [61]) with contrastive supervi-
+sion.
+
+Query and candidate formatting. For a query paper 𝑝, we form
+a synopsis 𝑞 = Summ(𝑎(𝑝)) as in §3. We prepend an instruction
+prefix to queries only:
+
+Instruct: T Query: 𝑞,
+where T describes the task (e.g., “Given a research idae, retrieve rele-
+vant baseline methods or datasets that are most suitable.”). Candidates
+remain in their native form without an instruction:
+𝑥𝑡 = [Description(𝑡)] ∥ [CP(𝑡)].
+Let 𝑓𝜃 (·) denote the encoder and ⊕ denote string concatenation.
+We obtain embeddings ℎ𝑞 = 𝑓𝜃 (Instruct ⊕ 𝑞) and ℎ𝑡 = 𝑓𝜃 (𝑥𝑡 ), and
+define the temperature-scaled similarity
+
+𝑠 (𝑞, 𝑡) = 𝜏 ⟨ℎ𝑞, ℎ𝑡 ⟩,
+
+𝜏 > 0.
+
+Loss. Given a batch {(𝑞𝑖, 𝑡𝑖, 𝑦𝑖 )}𝐵
+
+𝑖=1 with one aligned positive per
+row (non-diagonal entries serve as in-batch negatives), we compute
+the similarity matrix 𝑆𝑖 𝑗 = 𝜏 ⟨ℎ𝑞𝑖 , ℎ𝑡 𝑗 ⟩ and optimize a diagonal
+binary cross-entropy with an in-batch contrastive regularizer:
+
+L =
+
+𝐵
+∑︁
+
+1
+𝐵
+𝑖=1
+(cid:32)(cid:32)(cid:32)(cid:32)(cid:32)(cid:32)(cid:32)(cid:32)(cid:32)(cid:32)(cid:32)(cid:32)(cid:32)(cid:32)(cid:32)(cid:32)(cid:32)
+
+BCE(cid:0)𝑆𝑖𝑖, 𝑦𝑖 (cid:1)
+(cid:32)(cid:32)(cid:32)(cid:32)(cid:32)(cid:32)(cid:32)(cid:32)(cid:32)(cid:32)(cid:32)(cid:32)(cid:32)(cid:32)(cid:32)(cid:32)(cid:32)
+
+(cid:123)(cid:122)
+diagonal (main)
+
+(cid:125)
+
+(cid:124)
+
++ 𝜆
+
+BCE(cid:0)𝑆𝑖 𝑗, 0(cid:1)
+
+.
+
+∑︁
+
+1
+𝐵(𝐵 − 1)
+(cid:32)(cid:32)(cid:32)(cid:32)(cid:32)(cid:32)(cid:32)(cid:32)(cid:32)(cid:32)(cid:32)(cid:32)(cid:32)(cid:32)(cid:32)(cid:32)(cid:32)(cid:32)(cid:32)(cid:32)(cid:32)(cid:32)(cid:32)(cid:32)(cid:32)(cid:32)
+
+(cid:124)
+
+𝑖≠𝑗
+(cid:123)(cid:122)
+in-batch contrastive
+
+(cid:32)(cid:32)(cid:32)(cid:32)(cid:32)(cid:32)(cid:32)(cid:32)(cid:32)(cid:32)(cid:32)(cid:32)(cid:32)(cid:32)(cid:32)(cid:32)(cid:32)(cid:32)(cid:32)(cid:32)(cid:32)(cid:32)(cid:32)(cid:32)(cid:32)(cid:32)
+
+(cid:125)
+
+This objective pulls each query toward its paired positive while
+pushing it away from other candidates in the batch, without explicit
+hard-negative mining.
+
+5.3 Reasoning–Augmented Reranking
+
+This stage constructs reasoning chain representations from ob-
+served P-B-P-D(P-D-P-B) interactions and finetunes a language
+model to rerank the shortlist with interpretable, chain-based justifi-
+cations.
+
+Interaction Chain. Because baselines and datasets do not
+form direct citation links, we construct
+interaction chains
+centered on papers. We maintain a heterogeneous graph
+with nodes V = {papers, baselines, datasets} and typed edges:
+paper→baseline (used-as), paper→dataset (evaluated-on), and
+co-usage links. Because our extraction is paper-centric, we build
+chains by expanding small ego-nets around the query paper 𝑝:
+used-by
+−−−−−−−→ 𝑝 ′
+which supports baseline recommendation via 𝑝 → 𝑑 → 𝑝 ′ → 𝑏.
+Dataset recommendation is symmetric: 𝑝 →𝑏 →𝑝 ′′ →𝑑. For each
+hop we attach evidential snippets.
+
+baseline
+−−−−−−−→ 𝑏,
+
+dataset
+−−−−−−→ 𝑑
+
+𝑝
+
+Reasoning Chain. To unlock LLM reasoning and enable reasoning
+reranking based on interaction chains, we use GPT4o [41] to gener-
+ate reasoning Chain trajectories. For each query and each candidate
+baseline 𝑏, we enumerate chains of the form 𝑝 →𝑑 → 𝑝 ′ →𝑏 and
+score each chain by
+
+𝑚𝐷→𝐵 (𝑑, 𝑏) = (cid:12)
+
+(cid:12){ 𝑝 ′
+
+: 𝑝 ′ uses 𝑑 and 𝑏 }(cid:12)
+(cid:12)
+
+We retain only the three chains with the largest 𝑚𝐷→𝐵 (𝑑, 𝑏) per
+candidate baseline and expose these chains and their counts to the
+
+LLM as the primary evidence. Symmetrically, for each candidate
+dataset 𝑑, we enumerate 𝑝 →𝑏 →𝑝 ′′ →𝑑 and score by
+: 𝑝 ′ uses 𝑏 and 𝑑 }(cid:12)
+(cid:12)
+
+𝑚𝐵→𝐷 (𝑏, 𝑑) = (cid:12)
+
+(cid:12){ 𝑝 ′
+
+again keeping only the top three chains per candidate dataset. A
+teacher LLM (GPT-4o) is prompted to reason step-by-step and
+produce a final ordering, with instructions to rely primarily on
+the top-three chains and their co-usage metrics, thereby yielding
+interpretable reranking.
+
+ReRanker Training. To endow the LLM with interaction-chain
+reasoning, we finetune it as a listwise reranker via supervised
+finetuning (SFT). Each training instance is a triplet (𝑄, 𝑅, 𝐴): 𝑄
+is the query, 𝑅 is the chain evidence for each candidate (top-3
+interaction chains with co-usage counts 𝑚𝐷→𝐵 or 𝑚𝐵→𝐷 ), and 𝐴
+is the target reasoning chain ending with a normalized decision.
+The model takes (𝑄, 𝑅) as input and is trained to generate 𝐴 via
+token-level negative log-likelihood:
+
+𝜃 ∗ = arg min
+
+𝜃
+
+E(𝑄,𝑅,𝐴)∼D
+
+(cid:104)
+
+−
+
+|𝐴|
+∑︁
+
+𝑡 =1
+
+log 𝑝𝜃 (𝑎𝑡 | 𝑎<𝑡, 𝑄, 𝑅)
+
+(cid:105)
+
+.
+
+At inference, given (𝑄, 𝑅) the LLM outputs a brief justification and
+calibrated ranked list, from which we read off the final ranking.
+
+6 Experiment
+6.1 Experimental Setup
+
+Baselines. We compare our method against five representative
+families: (i) the lexical matching baseline BM25 [47]; (ii) the
+graph/contrastive approach Textual-GCL [44]; (iii) the scientific-
+domain encoder SciBERT [19]; (iv) the attention-based model HAt-
+ten [30]; and (v) the structure-aware method SymTax [29]. These
+cover lexical, dense, graph/contrastive, and attention/structure-
+aware paradigms commonly used for scientific retrieval and rec-
+ommendation.
+
+Implementation Details. After Stage-1 retrieval, we pass
+the top 20 candidates to Stage-2 for reasoning-augmented
+reranking. For Stage-1 retrieval, we use Qwen3-Embedding-0.6B
+as the base encoder;
+for Stage-2 reranking, we fine-tune
+DeepSeek-R1-Distill-Qwen-7B as the backbone. All models are
+trained on a single node with 2×A100 GPUs. Additional training
+schedules and hyperparameters are provided in the Appendix.
+
+6.2 Main Result
+
+On both baseline and dataset recommendation, our method attains
+the best results in the main comparison. On the baseline side, our re-
+triever improves Recall@20 from 0.4218 (SymTax) to 0.4523 (+0.0305,
++7.23%), and the full two-stage model further lifts precision-oriented
+metrics: HitRate@5 from 0.5476 to 0.5933 (+0.0457, +8.35%) and
+HitRate@10 from 0.6453 to 0.6938 (+0.0485, +7.52%). Relative to
+BM25, Recall@20 rises from 0.2971 to 0.4523 (+52.2%). On the
+dataset side, our retriever increases Recall@20 over SymTax from
+0.2873 to 0.3001 (+0.0128, +4.46%), while the full model reaches
+HitRate@5 0.4557 vs. 0.4210 (+0.0347, +8.24%) and HitRate@10
+0.5549 vs. 0.5125 (+0.0424, +8.27%). Compared to BM25, Recall@20
+improves from 0.1906 to 0.3001 (+57.5%). As expected, reranking the
+top-20 does not change Recall@20 but consistently boosts HitRate,
+
+Conference’17, July 2017, Washington, DC, USA
+
+Yu Li, Lehui Li, Qingmin Liao, Fengli Xu, and Yong Li
+
+Table 2: Comparison on paper–baseline and paper–dataset recommendation with conservatively estimated Recall@10/20/30
+and Hitrate@5/10/15.
+
+Method
+
+R@10 R@20 R@30 HR@5 HR@10 HR@15 R@10 R@20 R@30 HR@5 HR@10 HR@15
+
+Paper–Baseline
+
+Paper–Dataset
+
+BM25 [47]
+Textual-GCL [44]
+SciBERT [19]
+HAtten [30]
+SymTax [29]
+AgentExpt
+
+0.2080
+0.2516
+0.2734
+0.2918
+0.2953
+0.3422
+
+0.2971
+0.3594
+0.3905
+0.4168
+0.4218
+0.4523
+
+0.3417
+0.4133
+0.4491
+0.4793
+0.4851
+0.5036
+
+0.4239
+0.4457
+0.5241
+0.5360
+0.5476
+0.5933
+
+0.5171
+0.5696
+0.5965
+0.6216
+0.6453
+0.6938
+
+0.5730
+0.6439
+0.6399
+0.6730
+0.7039
+0.7387
+
+0.1334
+0.1168
+0.1601
+0.1803
+0.2011
+0.2236
+
+0.1906
+0.1668
+0.2287
+0.2575
+0.2873
+0.3001
+
+0.2192
+0.1918
+0.2630
+0.2961
+0.3304
+0.3533
+
+0.3143
+0.3273
+0.3452
+0.3912
+0.4210
+0.4557
+
+0.4107
+0.4309
+0.4674
+0.4778
+0.5125
+0.5549
+
+0.4685
+0.4931
+0.5407
+0.5298
+0.5674
+0.5968
+
+especially for datasets (from 0.4250 to 0.4557 at @5, +7.22%; and
+from 0.5308 to 0.5549 at @10, +4.54%). These gains align with our
+design: collective perception–enhanced retrieval raises recall, and
+interaction chain–guided reasoning improves precision by selecting
+components that are experimentally suitable rather than merely
+topically similar.
+
+6.3 Ablation Study
+
+Ablation Study of Retriever. Removing collective perception
+(CP) causes the largest drop. On the baseline side, adding CP
+over “w/o CP” yields +0.0807 Recall@20 (+21.72%), +0.0998 Hi-
+tRate@5 (+21.15%), and +0.1066 HitRate@10 (+18.73%); adding
+self-description on top of CP still contributes (+0.0326 Recall@20,
++7.77%; +0.0368 @5, +6.88%; +0.0546 @10, +8.79%). The dataset side
+shows the same pattern: CP accounts for the majority of the gains
+(+0.0508 Recall@20, +20.38%; +0.0958 @5, +29.10%; +0.1146 @10,
++27.53%), while self-description brings steady, smaller improve-
+ments (+0.0292 Recall@20, +10.78%; +0.0234 @5, +5.83%; +0.0330
+@10, +6.63%). This confirms that community citation contexts
+supply decisive third-person signals about how components are
+used, beyond first-person descriptions.
+
+Ablation Study of Reranker. Both interaction chains and super-
+vised fine-tuning (SFT) are crucial. On the baseline side, removing
+interaction chains reduces HitRate@5 by 0.0688 (-13.12% relative)
+and HitRate@10 by 0.0583 (-9.17% relative); removing SFT yields an
+even larger drop (-0.1649 @5, -38.49% relative; -0.1126 @10, 19.37%
+relative). The dataset side mirrors this: -0.0431 @5 (-10.45% relative)
+and -0.0502 @10 (-9.95% relative) without chains; and -0.0916 @5
+(-25.16% relative) and -0.1301 @10 (-30.63% relative) without SFT.
+Overall, interaction chains provide high-precision evidential priors
+about co-usage, and SFT teaches the model to exploit these priors
+to make calibrated, interpretable decisions—together delivering the
+observed precision gains.
+
+Ablation Study of Recommendation Pipeline. To assess the impact
+of the reranking module, we performed an ablation by removing
+the reranker (denoted w/o Reranker) and comparing its performance
+to the full model. As shown in Table 5, removing the reranker
+caused a notable drop in HitRate@5 and HitRate@10 for both
+the baseline and dataset recommendation tasks. This performance
+loss shows that while the retriever identifies candidate items, it
+cannot effectively prioritize the most relevant ones. In contrast, the
+reranking component, utilizing interaction chains and contextual
+
+Method
+
+R@20 HR@5 HR@10
+
+Baseline
+
+w/o Collective Perception 0.3716
+0.4197
+w/o Self-Description
+0.4523
+AgentExpt(full)
+
+Dataset
+
+w/o Collective Perception 0.2493
+0.2709
+w/o Self-Description
+0.3001
+AgentExpt(full)
+
+0.4719
+0.5349
+0.5717
+
+0.3292
+0.4016
+0.4250
+
+0.5691
+0.6211
+0.6757
+
+0.4162
+0.4978
+0.5308
+
+Table 3: Ablation study of retriever
+
+Method Hitrate@5 Hitrate@10
+
+Baseline
+
+w/o Reasoning Argumented
+w/o Interaction Chain
+AgentExpt(full)
+
+0.4284
+0.5245
+0.5933
+
+Dataset
+
+w/o Reasoning Argumented
+w/o Interaction Chain
+AgentExpt(full)
+
+0.3641
+0.4126
+0.4557
+Table 4: Ablation study of reranker
+
+0.5812
+0.6355
+0.6938
+
+0.4248
+0.5047
+0.5549
+
+Method Hitrate@5 Hitrate@10
+
+Baseline
+
+Dataset
+
+w/o Reranker
+AgentExpt(full)
+
+w/o Reranker
+AgentExpt(full)
+
+0.5717
+0.5933
+
+0.4250
+0.4557
+
+0.6757
+0.6938
+
+0.5308
+0.5549
+
+Table 5: Ablation study of recommendation pipeline
+
+reasoning, refines rankings and improves both ranking quality and
+recommendation precision. These results highlight the importance of
+integrating retrieval and reranking, demonstrating that the reranker
+significantly enhances the recommendation pipeline’s effectiveness.
+
+7 Conclusion
+
+We proposed a unified framework for recommending baselines and
+datasets. On the data side, we built a large-scale resource linking
+papers to components across ten AI venues. On the method side, we
+
+AgentExpt: Automating AI Experiment Design with LLM-based Resource Retrieval Agent
+
+Conference’17, July 2017, Washington, DC, USA
+
+introduced collective perception and fine-tuned a dense retriever
+to improve recall. We also developed an interaction-chain-guided
+reranker to enhance reasoning and interpretability. Experiments
+and case studies show consistent improvements over baselines,
+highlighting the role of community signals and chain reasoning.
+
+References
+[1] [n. d.]. AAAI Conference on Artificial Intelligence. https://aaai.org/conference/
+
+aaai/. Accessed: 2025-09-30.
+
+[2] [n. d.]. Annual Meeting of the Association for Computational Linguistics (ACL).
+
+https://www.aclweb.org/. Accessed: 2025-09-30.
+
+[3] [n. d.]. arXiv e-Print Archive. https://arxiv.org/. Accessed: 2025-09-30.
+[4] [n. d.]. Conference on Empirical Methods in Natural Language Processing
+
+(EMNLP). https://2025.emnlp.org/. Accessed: 2025-09-30.
+
+[5] [n. d.]. Conference on Neural Information Processing Systems (NeurIPS). https:
+
+//neurips.cc/. Accessed: 2025-09-30.
+
+[6] [n. d.]. Hugging Face: The AI Community Building the Future.
+
+https://
+
+huggingface.co/. Accessed: 2025-09-30.
+
+[7] [n. d.].
+
+IEEE/CVF Conference on Computer Vision and Pattern Recognition
+
+(CVPR). https://cvpr.thecvf.com/. Accessed: 2025-09-30.
+
+[8] [n. d.]. IEEE/CVF International Conference on Computer Vision (ICCV). https:
+
+//iccv.thecvf.com/. Accessed: 2025-09-30.
+
+[9] [n. d.]. International Conference on Learning Representations (ICLR). https:
+
+//iclr.cc/. Accessed: 2025-09-30.
+
+[10] [n. d.]. International Conference on Machine Learning (ICML). https://icml.cc/.
+
+Accessed: 2025-09-30.
+
+[11] [n. d.]. International Joint Conference on Artificial Intelligence (IJCAI). https:
+
+//www.ijcai.org/. Accessed: 2025-09-30.
+
+[12] [n. d.]. Kaggle: Your Machine Learning and Data Science Community. https:
+
+//www.kaggle.com/. Accessed: 2025-09-30.
+
+[13] [n. d.]. NAACL: Nations of the Americas Chapter of the ACL. https://naacl.org/.
+
+Accessed: 2025-09-30.
+
+[14] [n. d.]. OpenReview.net: Open Peer Review Platform. https://openreview.net/.
+
+Accessed: 2025-09-30.
+
+[15] [n. d.]. Papers with Code. https://paperswithcode.com/. Accessed: 2025-09-30.
+[16] [n. d.]. Papers with Code (PWC). https://paperswithcode.com/. Accessed:
+
+2025-09-30.
+
+[17] Basmah Altaf, Uchenna Akujuobi, Lu Yu, and Xiangliang Zhang. 2019. Dataset
+recommendation via variational graph autoencoder. In 2019 IEEE International
+Conference on Data Mining (ICDM). IEEE, 11–20.
+
+[18] Jinheon Baek, Sujay Kumar Jauhar, Silviu Cucerzan, and Sung Ju Hwang. 2024.
+Researchagent: Iterative research idea generation over scientific literature with
+large language models. arXiv preprint arXiv:2404.07738 (2024).
+
+[19] Iz Beltagy, Kyle Lo, and Arman Cohan. 2019. SciBERT: A pretrained language
+
+model for scientific text. arXiv preprint arXiv:1903.10676 (2019).
+
+[20] Dan Brickley, Matthew Burgess, and Natasha Noy. 2019. Google dataset search:
+Building a search engine for datasets in an open web ecosystem. In The world
+wide web conference. 1365–1375.
+
+[21] Tom Brown, Benjamin Mann, Nick Ryder, Melanie Subbiah, Jared D Kaplan,
+Prafulla Dhariwal, Arvind Neelakantan, Pranav Shyam, Girish Sastry, Amanda
+Askell, et al. 2020. Language models are few-shot learners. Advances in neural
+information processing systems 33 (2020), 1877–1901.
+
+[22] Adriane Chapman, Elena Simperl, Laura Koesten, George Konstantinidis, Luis-
+Daniel Ibáñez, Emilia Kacprzak, and Paul Groth. 2020. Dataset search: a survey.
+The VLDB Journal 29, 1 (2020), 251–272.
+
+[23] De Chezelles, Thibault Le Sellier, Sahar Omidi Shayegan, Lawrence Keunho Jang,
+Xing Han Lù, Ori Yoran, Dehan Kong, Frank F Xu, Siva Reddy, Quentin Cappart,
+et al. 2024. The browsergym ecosystem for web agent research. arXiv preprint
+arXiv:2412.05467 (2024).
+
+[24] Xiang Deng, Yu Gu, Boyuan Zheng, Shijie Chen, Sam Stevens, Boshi Wang,
+Huan Sun, and Yu Su. 2023. Mind2web: Towards a generalist agent for the web.
+Advances in Neural Information Processing Systems 36 (2023), 28091–28114.
+[25] Michael Färber and Ann-Kathrin Leisinger. 2021. DataHunter: A System for
+Finding Datasets Based on Scientific Problem Descriptions. In Proceedings of
+the 15th ACM Conference on Recommender Systems (RecSys ’21). Association for
+Computing Machinery, New York, NY, USA. doi:10.1145/3460231.3478882
+[26] Michael Färber and Ann-Kathrin Leisinger. 2021. Datahunter: A system for
+finding datasets based on scientific problem descriptions. In Proceedings of the
+15th ACM Conference on Recommender Systems. 749–752.
+
+[27] Michael Färber and Ann-Kathrin Leisinger. 2021. Recommending datasets for
+scientific problem descriptions. In Proceedings of the 30th ACM International
+Conference on Information & Knowledge Management. 3014–3018.
+
+[28] Alhussein Fawzi and Bernardino Romera Paredes. 2023. FunSearch: Making new
+discoveries in mathematical sciences using Large Language Models. DeepMind
+Google (2023).
+
+[29] Karan Goyal, Mayank Goel, Vikram Goyal, and Mukesh Mohania. 2024. SymTax:
+Symbiotic Relationship and Taxonomy Fusion for Effective Citation Recommen-
+dation. arXiv preprint arXiv:2406.01606 (2024).
+
+[30] Nianlong Gu, Yingqiang Gao, and Richard HR Hahnloser. 2022. Local citation
+recommendation with hierarchical-attention text encoder and scibert-based
+reranking. In European conference on information retrieval. Springer, 274–288.
+
+[31] Chao Hao, Shuai Wang, and Kaiwen Zhou. 2025. Uncertainty-aware gui agent:
+Adaptive perception through component recommendation and human-in-the-
+loop refinement. arXiv preprint arXiv:2508.04025 (2025).
+
+[32] Kexin Huang, Serena Zhang, Hanchen Wang, Yuanhao Qu, Yingzhou Lu, Yusuf
+Roohani, Ryan Li, Lin Qiu, Gavin Li, Junze Zhang, et al. 2025. Biomni: A
+general-purpose biomedical ai agent. biorxiv (2025).
+
+[33] Autoscience Institute. 2025. Carl Technical Report. www.autoscience.ai/blog (Mar
+2025). https://drive.google.com/file/d/1iVedOdZDuEdjS4lcm9Z7i8oEDGWfzVJq/
+view
+
+[34] Intology. 2025. Zochi Technical Report. arXiv (2025).
+[35] Veronika Ivanova, Oleg Lashinin, Marina Ananyeva, and Sergey Kolesnikov. 2023.
+RecBaselines2023: a new dataset for choosing baselines for recommender models.
+arXiv preprint arXiv:2306.14292 (2023).
+
+[36] Yu Li, Lehui Li, Zhihao Wu, Qingmin Liao, Jianye Hao, Kun Shao, Fengli Xu,
+and Yong Li. 2025. AgentSwift: Efficient LLM Agent Design via Value-guided
+Hierarchical Search. arXiv preprint arXiv:2506.06017 (2025).
+
+[37] Patrice Lopez. 2025. DataStet: Finding mentions and citations to named and
+implicit research datasets from within the academic literature. https://github.
+com/kermitt2/datastet. GitHub repository, version 0.8.1. Accessed: 2025-09-18.
+[38] Chris Lu, Cong Lu, Robert Tjarko Lange, Jakob Foerster, Jeff Clune, and David Ha.
+2024. The ai scientist: Towards fully automated open-ended scientific discovery.
+arXiv preprint arXiv:2408.06292 (2024).
+
+[39] Xing Han Lù, Zdeněk Kasner, and Siva Reddy. 2024. Weblinx: Real-world website
+navigation with multi-turn dialogue. arXiv preprint arXiv:2402.05930 (2024).
+[40] Alexander Novikov, Ngân V ˜u, Marvin Eisenberger, Emilien Dupont, Po-Sen
+Huang, Adam Zsolt Wagner, Sergey Shirobokov, Borislav Kozlovskii, Francisco JR
+Ruiz, Abbas Mehrabian, et al. 2025. AlphaEvolve: A coding agent for scientific
+and algorithmic discovery. arXiv preprint arXiv:2506.13131 (2025).
+[41] OpenAI. 2024. Hello GPT-4o. https://openai.com/index/hello-gpt-4o/.
+[42] Jason Priem, Heather Piwowar, and Richard Orr. 2022. OpenAlex: A fully-open
+index of scholarly works, authors, venues, institutions, and concepts. arXiv
+preprint arXiv:2205.01833 (2022). doi:10.48550/arXiv.2205.01833
+
+[43] Kevin Pu, KJ Kevin Feng, Tovi Grossman, Tom Hope, Bhavana Dalvi Mishra,
+Matt Latzke, Jonathan Bragg, Joseph Chee Chang, and Pao Siangliulue. 2025.
+Ideasynth: Iterative research idea development through evolving and composing
+idea facets with literature-grounded feedback. In Proceedings of the 2025 CHI
+Conference on Human Factors in Computing Systems. 1–31.
+
+[44] Ammar Qayyum, Bassamtiano Irnawan, Sheng Xu, Zihao Hu, Fumiyo Fukumoto,
+and Yoshimi Suzuki. 2025. Textual Graph Contrastive Learning for Enhanced
+Dataset Recommendation. In 2025 19th International Conference on Ubiquitous
+Information Management and Communication (IMCOM). IEEE, 1–4.
+
+[45] Alec Radford, Karthik Narasimhan, Tim Salimans, Ilya Sutskever, et al. 2018.
+Improving language understanding by generative pre-training. OpenAI blog 1, 1
+(2018), 1.
+
+[46] Alec Radford, Jeffrey Wu, Rewon Child, David Luan, Dario Amodei, Ilya Sutskever,
+et al. 2019. Language models are unsupervised multitask learners. OpenAI blog
+1, 8 (2019), 9.
+
+[47] Stephen Robertson, Hugo Zaragoza, et al. 2009. The probabilistic relevance
+framework: BM25 and beyond. Foundations and Trends® in Information Retrieval
+3, 4 (2009), 333–389.
+
+[48] Samuel Schmidgall, Yusheng Su, Ze Wang, Ximeng Sun, Jialian Wu, Xiaodong Yu,
+Jiang Liu, Michael Moor, Zicheng Liu, and Emad Barsoum. 2025. Agent laboratory:
+Using llm agents as research assistants. arXiv preprint arXiv:2501.04227 (2025).
+[49] Yu Shang, Yu Li, Fengli Xu, and Yong Li. 2024. Synergy-of-thoughts: Eliciting
+efficient reasoning in hybrid language models. arXiv preprint arXiv:2402.02563
+(2024).
+
+[50] Yu Shang, Yu Li, Keyu Zhao, Likai Ma, Jiahe Liu, Fengli Xu, and Yong Li. 2024.
+Agentsquare: Automatic llm agent search in modular design space. arXiv preprint
+arXiv:2410.06153 (2024).
+
+[51] Hua-Wei Shen and Albert-László Barabási. 2014. Collective credit allocation
+in science. Proceedings of the National Academy of Sciences 111, 34 (2014),
+12325–12330.
+
+[52] Jiabin Tang, Lianghao Xia, Zhonghang Li, and Chao Huang. 2025. AI-Researcher:
+Autonomous Scientific Innovation. arXiv preprint arXiv:2505.18705 (2025).
+[53] NovelSeek Team, Bo Zhang, Shiyang Feng, Xiangchao Yan, Jiakang Yuan, Zhiyin
+Yu, Xiaohan He, Songtao Huang, Shaowei Hou, Zheng Nie, et al. 2025. Novel-
+Seek: When Agent Becomes the Scientist–Building Closed-Loop System from
+Hypothesis to Verification. arXiv preprint arXiv:2505.16938 (2025).
+
+[54] Vijay Viswanathan, Luyu Gao, Tongshuang Wu, Pengfei Liu, and Graham Neubig.
+2023. DataFinder: Scientific dataset recommendation from natural language
+descriptions. arXiv preprint arXiv:2305.16636 (2023).
+
+Conference’17, July 2017, Washington, DC, USA
+
+Yu Li, Lehui Li, Qingmin Liao, Fengli Xu, and Yong Li
+
+[55] Vijay Viswanathan, Luyu Gao, Tongshuang Wu, Pengfei Liu, and Graham Neubig.
+2023. DataFinder: Scientific Dataset Recommendation from Natural Language
+Descriptions. In Proceedings of the 61st Annual Meeting of the Association for
+Computational Linguistics (Volume 1: Long Papers). Association for Computational
+Linguistics, Toronto, Canada, 10288–10303. doi:10.18653/v1/2023.acl-long.573
+
+[56] Bin Wang, Chao Xu, Xiaomeng Zhao, Linke Ouyang, Fan Wu, Zhiyuan Zhao,
+Rui Xu, Kaiwen Liu, Yuan Qu, Fukai Shang, Bo Zhang, Liqun Wei, Zhihao Sui,
+Wei Li, Botian Shi, Yu Qiao, Dahua Lin, and Conghui He. 2024. MinerU: An
+Open-Source Solution for Precise Document Content Extraction. arXiv preprint
+arXiv:2409.18839 (2024). doi:10.48550/arXiv.2409.18839
+
+[57] Yancheng Wang, Ziyan Jiang, Zheng Chen, Fan Yang, Yingxue Zhou, Eunah Cho,
+Xing Fan, Xiaojiang Huang, Yanbin Lu, and Yingzhen Yang. 2023. Recmind:
+Large language model powered agent for recommendation. arXiv preprint
+arXiv:2308.14296 (2023).
+
+[58] Yutaro Yamada, Robert Tjarko Lange, Cong Lu, Shengran Hu, Chris Lu, Jakob
+Foerster, Jeff Clune, and David Ha. 2025. The ai scientist-v2: Workshop-level auto-
+mated scientific discovery via agentic tree search. arXiv preprint arXiv:2504.08066
+
+(2025).
+
+[59] Shunyu Yao, Howard Chen, John Yang, and Karthik Narasimhan. 2022. Webshop:
+Towards scalable real-world web interaction with grounded language agents.
+Advances in Neural Information Processing Systems 35 (2022), 20744–20757.
+[60] An Zhang, Yuxin Chen, Leheng Sheng, Xiang Wang, and Tat-Seng Chua. 2024.
+On generative agents in recommendation. In Proceedings of the 47th international
+ACM SIGIR conference on research and development in Information Retrieval.
+1807–1817.
+
+[61] Yanzhao Zhang, Mingxin Li, Dingkun Long, Xin Zhang, Huan Lin, Baosong Yang,
+Pengjun Xie, An Yang, Dayiheng Liu, Junyang Lin, et al. 2025. Qwen3 Embedding:
+Advancing Text Embedding and Reranking Through Foundation Models. arXiv
+preprint arXiv:2506.05176 (2025).
+
+[62] Shuyan Zhou, Frank F Xu, Hao Zhu, Xuhui Zhou, Robert Lo, Abishek Sridhar,
+Xianyi Cheng, Tianyue Ou, Yonatan Bisk, Daniel Fried, et al. 2023. Webarena:
+A realistic web environment for building autonomous agents. arXiv preprint
+arXiv:2307.13854 (2023).

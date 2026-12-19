@@ -1,0 +1,14 @@
+T1.tsv: 9 rows, 135 numeric cells checked
+FINDING T1.tsv Improvement↑ DL Avg.=10.92 vs mean 6.5600: IMPOSSIBLE
+FINDING T1.tsv Scimon NLP Avg.=3.24 vs mean 3.4800: IMPOSSIBLE
+FINDING T1.tsv Improvement↑ NLP Avg.=9.48 vs mean 5.3750: IMPOSSIBLE
+FINDING T1.tsv Accepted Papers CV Avg.=3.78 vs mean 3.7950: IMPOSSIBLE
+FINDING T1.tsv Scimon CV Avg.=3.76 vs mean 2.7600: IMPOSSIBLE
+FINDING T1.tsv Improvement↑ CV Avg.=13.91 vs mean 8.0300: IMPOSSIBLE
+FINDING T1.tsv Improvement↑ General AI Avg.=9.48 vs mean 8.5200: IMPOSSIBLE
+T2.tsv: 8 rows, 120 numeric cells checked
+FINDING T2.tsv MOOSE-Chem General AI Avg.=3.39 vs mean 3.4150: IMPOSSIBLE
+T3.tsv: 3 rows, 45 numeric cells checked
+PROBLEMS:
+none
+GATE G4 PASS

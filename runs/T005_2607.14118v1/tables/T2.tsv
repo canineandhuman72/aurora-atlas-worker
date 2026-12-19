@@ -1,0 +1,11 @@
+#table	T2
+#caption_e1_line	345
+#e1_lines	346-357
+#e2_lines	381-397
+#note	Text-only table: no bold or underline is printed in raw/paper.html tabular S5.T2.2, so no * marks.
+#note	Cell text is the visible text of raw/paper.html; every cell was matched in order to text/E1.txt lines 346-357.
+#note	No #avg_rule: the table has no numeric column or average row.
+Policy	Primary role	Evidence
+Random-k	Low-cost successful baseline	Lowest total cost among successful methods: 105.0k
+MMR-k	Best overall portfolio tradeoff	23.7 strong nonduplicates, 4492 cost/strong, 0.172 duplicate rate
+Micro-low → heavy-k	Recoverable-idea triage variant	Competitive with fixed, but lower yield and higher cost than MMR

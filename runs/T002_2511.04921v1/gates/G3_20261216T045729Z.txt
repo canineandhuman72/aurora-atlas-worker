@@ -1,0 +1,4 @@
+logged 155, skipped 131, table lines exempt 182, body lines 1-1083, uncovered tokens 0
+PROBLEMS:
+none
+GATE G3 PASS
