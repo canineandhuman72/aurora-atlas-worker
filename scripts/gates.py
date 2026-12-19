@@ -195,6 +195,42 @@ def table_windows(run):
     return wins
 
 
+APPX_STRONG = re.compile(r"\s*(A\s?PPENDI(X|CES)|APPENDI(X|CES)|Appendi(x|ces)|SUPPLEMENTARY|Supplementary)\b")
+
+
+def appendix_scope(run, e1, end):
+    """Kit v1.3: the number log also covers any appendix after the References list.
+    logs/scope.tsv (header: item, e1_line, note) must hold one row `appendix_start` whose e1_line is the
+    appendix heading line, or `none` if the paper has no appendix after References."""
+    probs = []
+    rows, p = read_tsv(os.path.join(run, "logs", "scope.tsv"), ["item", "e1_line", "note"])
+    if rows is None:
+        return None, p + ["kit v1.3 needs logs/scope.tsv with an appendix_start row (a line number or none)"]
+    probs += p
+    r = [x for x in rows if x["item"] == "appendix_start"]
+    if len(r) != 1:
+        return None, probs + ["scope.tsv needs exactly one appendix_start row"]
+    val = r[0]["e1_line"].strip()
+    after = [i for i in range(end + 2, len(e1) + 1) if APPX_STRONG.match(e1[i - 1])]
+    if val == "none":
+        if after:
+            probs.append("scope.tsv says no appendix, but E1 line(s) " + ", ".join(map(str, after[:5]))
+                         + " look like an appendix heading after References")
+        return None, probs
+    if not val.isdigit() or not end + 1 < int(val) <= len(e1):
+        return None, probs + [f"appendix_start {val!r} must be an E1 line number after the References heading"]
+    a = int(val)
+    here = e1[a - 1]
+    nxt = e1[a] if a < len(e1) else ""
+    if not (APPX_STRONG.match(here) or re.fullmatch(r"\s*A(\.\d+)?\s*", here) and APPX_STRONG.match(nxt)
+            or re.match(r"\s*A(\.\d+)?\s+[A-Z]", here)):
+        probs.append(f"E1 line {a} does not look like an appendix heading: {here[:60]!r}")
+    early = [i for i in after if i < a - 1]
+    if early:
+        probs.append(f"an earlier appendix-like heading is at E1 line {early[0]}; start the appendix there")
+    return a, probs
+
+
 def g3(run):
     probs, rep = [], []
     e1, e2, e3 = lines(run, "E1"), lines(run, "E2"), lines(run, "E3")
@@ -239,15 +275,19 @@ def g3(run):
             else:
                 probs.append(f"skipped {s['value']}: not on E1 line {s['e1_line']}")
     wins, end = table_windows(run), body_end(e1)
+    astart, ap = appendix_scope(run, e1, end)
+    probs += ap
+    scope_lines = list(range(1, end + 1)) + (list(range(astart, len(e1) + 1)) if astart else [])
     missing = []
-    for i in range(1, end + 1):
+    for i in scope_lines:
         if any(a <= i <= b for a, b in wins):
             continue
         for t in tokens_in(e1[i - 1]):
             if sig2(t) and (i, t) not in covered:
                 missing.append(f"E1 line {i}: {t}")
     rep.append(f"logged {len(rows)}, skipped {len(skipped)}, table lines exempt {sum(b - a + 1 for a, b in wins)}, "
-               f"body lines 1-{end}, uncovered tokens {len(missing)}")
+               f"body lines 1-{end}" + (f" and appendix lines {astart}-{len(e1)}" if astart else ", no appendix")
+               + f", uncovered tokens {len(missing)}")
     probs += [f"not logged or skipped: {m}" for m in missing]
     finish(run, "G3", rep, probs)
 

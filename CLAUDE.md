@@ -77,7 +77,13 @@ file. Nothing else runs in parallel.
 ## 3. Number log (S4): read every line
 
 `text/E1_numbered.txt` shows E1 with line numbers. Read it **line by line from line 1 to the References
-heading**. Every numeric token with at least two significant digits (for example `0.85`, `107,443`, `10.67%`,
+heading, and then, if the paper has an appendix after its References list, from the appendix heading to the
+last line of E1** (kit v1.3; appendices hold dataset sizes, hyperparameters and extra results). Before you run
+G3, write `logs/scope.tsv` (header exactly `item\te1_line\tnote`) with one row: `appendix_start\t<E1 line of
+the appendix heading>\t<the heading text>`, or `appendix_start\tnone\tno appendix after References`. G3 checks
+the heading and fails if you wrote none while an appendix heading exists. The References list itself stays
+out of scope. Appendix tables follow section 4 like any table. Claims (section 5) still cover the body as
+G5 checks; Leo reads appendix claims himself. Every numeric token with at least two significant digits (for example `0.85`, `107,443`, `10.67%`,
 `54`, `3.82`) must end up in exactly one of two files:
 
 `logs/numbers.tsv` (tab-separated, this header exactly):

@@ -1,7 +1,9 @@
 # Run queue (Leo; kit v1.2, 2026-12-19)
 
 Before anything else in a session: `git fetch origin main && git merge origin/main`, then read CLAUDE.md
-again in full (sections 1.4, 6 and 8 changed in kit v1.2).
+again in full (sections 1.4, 6 and 8 changed in kit v1.2; section 3 changed in kit v1.3: the number log now
+also covers any appendix after References, declared in logs/scope.tsv). Kit v1.3 applies to every run whose
+G3 has not yet passed. Runs whose G3 already passed keep their earlier scope: do not rerun G3 on them.
 
 ## Order of work
 
